@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dò Mìn - Phiên bản Tiếng Việt</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-page: #0f172a;
+            --bg-card: #1e293b;
+            --bg-board: #0b1120;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+
+            /* Màu ô Dò Mìn */
+            --cell-hidden: #334155;
+            --cell-hidden-hover: #475569;
+            --cell-hidden-border-light: #475569;
+            --cell-hidden-border-dark: #1e293b;
+            --cell-revealed: #0f172a;
+            --cell-revealed-border: #1e293b;
+            --cell-size: 36px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 16px 12px 28px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        /* Header */
+        header {
+            width: 100%;
+            max-width: 560px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+        }
+
+        .brand h1 {
+            font-size: clamp(1.35rem, 4.5vw, 1.75rem);
+            font-weight: 900;
+            letter-spacing: -0.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .icon-btn:hover {
+            background-color: #334155;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Thanh chọn độ khó */
+        .difficulty-bar {
+            width: 100%;
+            max-width: 560px;
+            background-color: var(--bg-card);
+            padding: 5px;
+            border-radius: 12px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            border: 1px solid #334155;
+        }
+
+        .diff-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            padding: 9px 8px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .diff-btn span.sub {
+            font-size: 0.7rem;
+            font-weight: 500;
+            opacity: 0.8;
+        }
+
+        .diff-btn.active {
+            background-color: var(--accent);
+            color: #0f172a;
+            box-shadow: 0 2px 8px rgba(56, 189, 248, 0.35);
+        }
+
+        .diff-btn.active span.sub {
+            color: #0f172a;
+            opacity: 0.85;
+            font-weight: 600;
+        }
+
+        .diff-btn:not(.active):hover {
+            color: var(--text-main);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Bảng chỉ số (Mìn còn lại, Mặt cười Reset, Thời gian, Kỷ lục) */
+        .hud-panel {
+            width: 100%;
+            max-width: 560px;
+            background-color: var(--bg-card);
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stat-box {
+            display: flex;
+            flex-direction: column;
+            min-width: 68px;
+        }
+
+        .stat-box.right {
+            text-align: right;
+            align-items: flex-end;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-value.mines {
+            color: #f87171;
+        }
+
+        .stat-value.timer {
+            color: #38bdf8;
+        }
+
+        .stat-value.best {
+            color: #fbbf24;
+            font-size: 1.05rem;
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #334155, #1e293b);
+            border: 2px solid #475569;
+            border-radius: 12px;
+            width: 46px;
+            height: 46px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.2s;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+            flex-shrink: 0;
+        }
+
+        .reset-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .reset-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Công tắc chế độ Đào / Cắm Cờ tối ưu cho điện thoại */
+        .mode-switch-wrapper {
+            width: 100%;
+            max-width: 560px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background-color: var(--bg-card);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 6px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: 9px;
+            border: 2px solid transparent;
+            background-color: transparent;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.18s ease;
+        }
+
+        .mode-btn.active-dig {
+            background-color: rgba(56, 189, 248, 0.16);
+            border-color: var(--accent);
+            color: #e0f2fe;
+        }
+
+        .mode-btn.active-flag {
+            background-color: rgba(239, 68, 68, 0.18);
+            border-color: var(--danger);
+            color: #fee2e2;
+        }
+
+        /* Khung chứa bàn cờ (Hỗ trợ cuộn ngang mượt mà trên màn hình nhỏ với mức Khó) */
+        .board-outer {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        .board-scroll-container {
+            max-width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 10px;
+            background-color: var(--bg-card);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .board-grid {
+            display: grid;
+            gap: 3px;
+            background-color: var(--bg-board);
+            padding: 4px;
+            border-radius: 10px;
+            width: max-content;
+            margin: 0 auto;
+        }
+
+        /* Từng ô Dò Mìn */
+        .cell {
+            width: var(--cell-size);
+            height: var(--cell-size);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: calc(var(--cell-size) * 0.52);
+            cursor: pointer;
+            transition: background-color 0.1s ease, transform 0.08s ease;
+            position: relative;
+        }
+
+        /* Ô chưa mở */
+        .cell.hidden {
+            background-color: var(--cell-hidden);
+            border-top: 2px solid var(--cell-hidden-border-light);
+            border-left: 2px solid var(--cell-hidden-border-light);
+            border-right: 2px solid var(--cell-hidden-border-dark);
+            border-bottom: 2px solid var(--cell-hidden-border-dark);
+        }
+
+        .cell.hidden:hover {
+            background-color: var(--cell-hidden-hover);
+        }
+
+        .cell.hidden:active,
+        .cell.pressing {
+            transform: scale(0.92);
+            background-color: #1e293b;
+        }
+
+        /* Ô đã mở */
+        .cell.revealed {
+            background-color: var(--cell-revealed);
+            border: 1px solid var(--cell-revealed-border);
+            cursor: default;
+        }
+
+        .cell.revealed.has-number {
+            cursor: pointer;
+        }
+
+        .cell.revealed.has-number:active {
+            background-color: #1e293b;
+        }
+
+        /* Cắm cờ */
+        .cell.flagged {
+            background-color: #3b2832;
+            border-color: #7f1d1d;
+        }
+
+        /* Mìn nổ & Sai cờ */
+        .cell.mine-triggered {
+            background-color: #dc2626 !important;
+            border-color: #fca5a5 !important;
+            animation: shake 0.35s ease;
+        }
+
+        .cell.mine-revealed {
+            background-color: #1e293b;
+            border-color: #475569;
+        }
+
+        .cell.wrong-flag {
+            background-color: #451a03;
+            border-color: #d97706;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-4px); }
+            40% { transform: translateX(4px); }
+            60% { transform: translateX(-3px); }
+            80% { transform: translateX(3px); }
+        }
+
+        /* Màu chuẩn cho các con số 1 -> 8 (Tương phản cao trên nền tối) */
+        .num-1 { color: #38bdf8; } /* Xanh dương sáng */
+        .num-2 { color: #4ade80; } /* Xanh lá */
+        .num-3 { color: #f87171; } /* Đỏ san hô */
+        .num-4 { color: #a78bfa; } /* Tím */
+        .num-5 { color: #fbbf24; } /* Vàng hổ phách */
+        .num-6 { color: #2dd4bf; } /* Ngọc lam */
+        .num-7 { color: #f472b6; } /* Hồng */
+        .num-8 { color: #cbd5e1; } /* Xám bạc */
+
+        /* Banner kết thúc ván chơi */
+        .result-banner {
+            width: 100%;
+            max-width: 560px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            animation: slideDown 0.25s ease-out;
+        }
+
+        .result-banner.show {
+            display: flex;
+        }
+
+        .result-banner.win {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.3));
+            border: 1px solid #10b981;
+        }
+
+        .result-banner.lose {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.22), rgba(185, 28, 28, 0.3));
+            border: 1px solid #ef4444;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-info h2 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+
+        .result-banner.win .result-info h2 { color: #6ee7b7; }
+        .result-banner.lose .result-info h2 { color: #fca5a5; }
+
+        .result-info p {
+            font-size: 0.85rem;
+            color: var(--text-main);
+            opacity: 0.9;
+        }
+
+        .play-again-btn {
+            background-color: var(--text-main);
+            color: #0f172a;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 0.1s ease, opacity 0.15s;
+        }
+
+        .play-again-btn:hover {
+            opacity: 0.92;
+        }
+
+        .play-again-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Hướng dẫn nhanh */
+        .tips-box {
+            width: 100%;
+            max-width: 560px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            padding: 0 6px;
+        }
+
+        .tips-box strong {
+            color: #cbd5e1;
+        }
+
+        /* Responsive tinh chỉnh cho màn hình nhỏ */
+        @media (max-width: 480px) {
+            :root {
+                --cell-size: 34px;
+            }
+            .hud-panel {
+                padding: 8px 10px;
+            }
+            .stat-box {
+                min-width: 56px;
+            }
+            .stat-value {
+                font-size: 1.1rem;
+            }
+            .stat-value.best {
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Tiêu đề & Nút âm thanh -->
+        <header>
+            <div class="brand">
+                <div class="brand-icon">💣</div>
+                <h1>Dò Mìn</h1>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" id="sound-toggle-btn" title="Bật/Tắt âm thanh">🔊</button>
+            </div>
+        </header>
+
+        <!-- Chọn độ khó -->
+        <div class="difficulty-bar" role="tablist" aria-label="Chọn độ khó">
+            <button class="diff-btn active" data-diff="easy">
+                <span>Dễ</span>
+                <span class="sub">9×9 • 10 mìn</span>
+            </button>
+            <button class="diff-btn" data-diff="medium">
+                <span>Trung bình</span>
+                <span class="sub">16×16 • 40 mìn</span>
+            </button>
+            <button class="diff-btn" data-diff="hard">
+                <span>Khó</span>
+                <span class="sub" id="hard-sub-label">16×30 • 99 mìn</span>
+            </button>
+        </div>
+
+        <!-- Bảng thông số trận đấu -->
+        <div class="hud-panel">
+            <div class="stat-group">
+                <div class="stat-box">
+                    <span class="stat-label">Còn lại</span>
+                    <span class="stat-value mines" id="mines-count">🚩 010</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Thời gian</span>
+                    <span class="stat-value timer" id="timer-display">⏱️ 000</span>
+                </div>
+            </div>
+
+            <button class="reset-btn" id="reset-btn" title="Chơi ván mới">🙂</button>
+
+            <div class="stat-box right">
+                <span class="stat-label">Kỷ lục</span>
+                <span class="stat-value best" id="best-time-display">🏆 --</span>
+            </div>
+        </div>
+
+        <!-- Banner thông báo Thắng / Thua -->
+        <div class="result-banner" id="result-banner">
+            <div class="result-info">
+                <h2 id="result-title">Thắng rồi!</h2>
+                <p id="result-desc">Bạn đã dọn sạch bãi mìn an toàn.</p>
+            </div>
+            <button class="play-again-btn" id="banner-play-again">Chơi lại</button>
+        </div>
+
+        <!-- Công tắc chuyển chế độ Đào / Cắm cờ cho điện thoại & máy tính -->
+        <div class="mode-switch-wrapper">
+            <button class="mode-btn active-dig" id="mode-dig-btn">
+                <span>⛏️</span>
+                <span>Chế độ Đào</span>
+            </button>
+            <button class="mode-btn" id="mode-flag-btn">
+                <span>🚩</span>
+                <span>Cắm Cờ</span>
+            </button>
+        </div>
+
+        <!-- Bàn cờ chính -->
+        <div class="board-outer">
+            <div class="board-scroll-container" id="board-scroll">
+                <div class="board-grid" id="board-grid" oncontextmenu="return false;"></div>
+            </div>
+        </div>
+
+        <!-- Hướng dẫn điều khiển -->
+        <div class="tips-box">
+            <strong>Mẹo:</strong> Chạm vào <strong>ô số đã mở</strong> khi đã cắm đủ cờ xung quanh để mở nhanh các ô còn lại. Trên điện thoại có thể chuyển công tắc bên trên hoặc <strong>nhấn giữ</strong> để cắm cờ.
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Bộ tổng hợp âm thanh bằng Web Audio API (Không cần file âm thanh ngoài)
+         */
+        class SoundFX {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            play(type) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                if (type === 'reveal') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'flag') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.setValueAtTime(640, now + 0.045);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } else if (type === 'unflag') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(540, now);
+                    osc.frequency.setValueAtTime(340, now + 0.045);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } else if (type === 'boom') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(140, now);
+                    osc.frequency.exponentialRampToValueAtTime(32, now + 0.45);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                } else if (type === 'win') {
+                    const notes = [523.25, 659.25, 783.99, 1046.5];
+                    notes.forEach((freq, i) => {
+                        const o = this.ctx.createOscillator();
+                        const g = this.ctx.createGain();
+                        o.type = 'triangle';
+                        o.connect(g);
+                        g.connect(this.ctx.destination);
+                        o.frequency.setValueAtTime(freq, now + i * 0.09);
+                        g.gain.setValueAtTime(0.12, now + i * 0.09);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.25);
+                        o.start(now + i * 0.09);
+                        o.stop(now + i * 0.09 + 0.25);
+                    });
+                }
+            }
+        }
+
+        /**
+         * Lớp điều khiển chính của game Dò Mìn
+         */
+        class MinesweeperGame {
+            constructor() {
+                this.sound = new SoundFX();
+
+                // Cấu hình các mức độ khó
+                this.difficulties = {
+                    easy: { rows: 9, cols: 9, mines: 10, label: 'Dễ' },
+                    medium: { rows: 16, cols: 16, mines: 40, label: 'Trung bình' },
+                    hard: { rows: 16, cols: 30, mines: 99, label: 'Khó' }
+                };
+
+                this.currentDiff = 'easy';
+                this.rows = 9;
+                this.cols = 9;
+                this.totalMines = 10;
+
+                this.board = [];
+                this.cellElements = [];
+                this.firstClick = true;
+                this.gameOver = false;
+                this.flagsPlaced = 0;
+                this.revealedCount = 0;
+                this.inputMode = 'dig'; // 'dig' hoặc 'flag'
+
+                this.timer = 0;
+                this.timerInterval = null;
+
+                // DOM Elements
+                this.boardGridEl = document.getElementById('board-grid');
+                this.boardScrollEl = document.getElementById('board-scroll');
+                this.minesCountEl = document.getElementById('mines-count');
+                this.timerDisplayEl = document.getElementById('timer-display');
+                this.bestTimeDisplayEl = document.getElementById('best-time-display');
+                this.resetBtn = document.getElementById('reset-btn');
+                this.resultBannerEl = document.getElementById('result-banner');
+                this.resultTitleEl = document.getElementById('result-title');
+                this.resultDescEl = document.getElementById('result-desc');
+                this.bannerPlayAgainBtn = document.getElementById('banner-play-again');
+                this.modeDigBtn = document.getElementById('mode-dig-btn');
+                this.modeFlagBtn = document.getElementById('mode-flag-btn');
+                this.soundToggleBtn = document.getElementById('sound-toggle-btn');
+                this.diffButtons = document.querySelectorAll('.diff-btn');
+
+                this.adjustHardGridForDevice();
+                this.bindEvents();
+                this.startNewGame();
+            }
+
+            // Tự động xoay chiều lưới mức Khó (24x12 thay vì 16x30) nếu đang trên điện thoại màn hình dọc
+            // giúp người chơi dễ thao tác hơn mà vẫn giữ đủ mật độ mìn chuẩn
+            adjustHardGridForDevice() {
+                const isPortraitMobile = window.innerWidth < 640;
+                const hardSub = document.getElementById('hard-sub-label');
+                if (isPortraitMobile) {
+                    this.difficulties.hard = { rows: 24, cols: 12, mines: 60, label: 'Khó' };
+                    hardSub.textContent = '24×12 • 60 mìn';
+                } else {
+                    this.difficulties.hard = { rows: 16, cols: 30, mines: 99, label: 'Khó' };
+                    hardSub.textContent = '16×30 • 99 mìn';
+                }
+            }
+
+            // Khởi tạo ván chơi mới
+            startNewGame() {
+                this.stopTimer();
+                const config = this.difficulties[this.currentDiff];
+                this.rows = config.rows;
+                this.cols = config.cols;
+                this.totalMines = config.mines;
+
+                this.firstClick = true;
+                this.gameOver = false;
+                this.flagsPlaced = 0;
+                this.revealedCount = 0;
+                this.timer = 0;
+
+                this.resetBtn.textContent = '🙂';
+                this.resultBannerEl.classList.remove('show', 'win', 'lose');
+                this.updateMinesDisplay();
+                this.updateTimerDisplay();
+                this.updateBestTimeDisplay();
+                this.createEmptyBoard();
+                this.renderBoardDOM();
+            }
+
+            createEmptyBoard() {
+                this.board = Array.from({ length: this.rows }, (_, r) =>
+                    Array.from({ length: this.cols }, (_, c) => ({
+                        r,
+                        c,
+                        isMine: false,
+                        isRevealed: false,
+                        isFlagged: false,
+                        adjacentMines: 0
+                    }))
+                );
+            }
+
+            // Đặt mìn ngẫu nhiên sau cú click đầu tiên (Đảm bảo ô đầu tiên và 8 ô xung quanh không có mìn)
+            placeMines(safeR, safeC) {
+                let placed = 0;
+                while (placed < this.totalMines) {
+                    const r = Math.floor(Math.random() * this.rows);
+                    const c = Math.floor(Math.random() * this.cols);
+
+                    if (this.board[r][c].isMine) continue;
+                    // Vùng an toàn quanh cú click đầu tiên
+                    if (Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1) continue;
+
+                    this.board[r][c].isMine = true;
+                    placed++;
+                }
+
+                // Tính số lượng mìn xung quanh mỗi ô
+                for (let r = 0; r < this.rows; r++) {
+                    for (let c = 0; c < this.cols; c++) {
+                        if (!this.board[r][c].isMine) {
+                            this.board[r][c].adjacentMines = this.getNeighbors(r, c).filter(n => n.isMine).length;
+                        }
+                    }
+                }
+            }
+
+            getNeighbors(r, c) {
+                const neighbors = [];
+                for (let dr = -1; dr <= 1; dr++) {
+                    for (let dc = -1; dc <= 1; dc++) {
+                        if (dr === 0 && dc === 0) continue;
+                        const nr = r + dr;
+                        const nc = c + dc;
+                        if (nr >= 0 && nr < this.rows && nc >= 0 && nc < this.cols) {
+                            neighbors.push(this.board[nr][nc]);
+                        }
+                    }
+                }
+                return neighbors;
+            }
+
+            // Tạo giao diện lưới ô
+            renderBoardDOM() {
+                this.boardGridEl.innerHTML = '';
+                this.boardGridEl.style.gridTemplateColumns = `repeat(${this.cols}, var(--cell-size))`;
+                this.boardGridEl.style.gridTemplateRows = `repeat(${this.rows}, var(--cell-size))`;
+
+                // Tự động điều chỉnh kích thước ô vừa màn hình
+                this.fitCellSize();
+
+                this.cellElements = Array.from({ length: this.rows }, () => Array(this.cols));
+
+                for (let r = 0; r < this.rows; r++) {
+                    for (let c = 0; c < this.cols; c++) {
+                        const cellEl = document.createElement('div');
+                        cellEl.className = 'cell hidden';
+                        cellEl.dataset.r = r;
+                        cellEl.dataset.c = c;
+
+                        this.attachCellEvents(cellEl, r, c);
+                        this.boardGridEl.appendChild(cellEl);
+                        this.cellElements[r][c] = cellEl;
+                    }
+                }
+            }
+
+            // Tính toán kích thước ô tối ưu để vừa khít điện thoại / laptop
+            fitCellSize() {
+                const availableWidth = Math.min(window.innerWidth - 48, 1060);
+                const gapTotal = (this.cols - 1) * 3 + 16;
+                const idealSize = Math.floor((availableWidth - gapTotal) / this.cols);
+                // Giữ kích thước tối thiểu 32px để ngón tay bấm chính xác, tối đa 40px
+                const finalSize = Math.max(32, Math.min(40, idealSize));
+                document.documentElement.style.setProperty('--cell-size', `${finalSize}px`);
+            }
+
+            // Gắn sự kiện chuột và cảm ứng (kể cả nhấn giữ) cho từng ô
+            attachCellEvents(el, r, c) {
+                let pressTimer = null;
+                let longPressTriggered = false;
+                let touchMoved = false;
+
+                // Sự kiện chuột trên máy tính
+                el.addEventListener('mousedown', (e) => {
+                    if (this.gameOver) return;
+                    if (e.button === 0) {
+                        this.resetBtn.textContent = '😮';
+                    }
+                });
+
+                el.addEventListener('mouseup', (e) => {
+                    if (this.gameOver) return;
+                    this.resetBtn.textContent = '🙂';
+
+                    if (e.button === 0) {
+                        // Chuột trái
+                        this.handlePrimaryAction(r, c);
+                    } else if (e.button === 2) {
+                        // Chuột phải -> Cắm cờ
+                        this.toggleFlag(r, c);
+                    } else if (e.button === 1) {
+                        // Chuột giữa -> Mở nhanh xung quanh
+                        e.preventDefault();
+                        this.chordCell(r, c);
+                    }
+                });
+
+                // Sự kiện cảm ứng trên điện thoại / máy tính bảng
+                el.addEventListener('touchstart', (e) => {
+                    if (this.gameOver) return;
+                    longPressTriggered = false;
+                    touchMoved = false;
+                    el.classList.add('pressing');
+                    this.resetBtn.textContent = '😮';
+
+                    // Nhấn giữ 350ms để cắm/gỡ cờ nhanh
+                    pressTimer = setTimeout(() => {
+                        if (!touchMoved && !this.gameOver) {
+                            longPressTriggered = true;
+                            this.toggleFlag(r, c);
+                            if (navigator.vibrate) navigator.vibrate(35);
+                        }
+                    }, 350);
+                }, { passive: true });
+
+                el.addEventListener('touchmove', () => {
+                    touchMoved = true;
+                    clearTimeout(pressTimer);
+                    el.classList.remove('pressing');
+                }, { passive: true });
+
+                el.addEventListener('touchend', (e) => {
+                    clearTimeout(pressTimer);
+                    el.classList.remove('pressing');
+                    if (!this.gameOver) this.resetBtn.textContent = '🙂';
+
+                    if (touchMoved || longPressTriggered) {
+                        e.preventDefault();
+                        return;
+                    }
+
+                    // Ngăn sự kiện chuột giả lập bắn thêm lần nữa
+                    e.preventDefault();
+                    this.handlePrimaryAction(r, c);
+                });
+            }
+
+            // Xử lý hành động chính (Tùy theo chế độ Đào hoặc Cắm cờ đang chọn)
+            handlePrimaryAction(r, c) {
+                if (this.gameOver) return;
+                const cell = this.board[r][c];
+
+                // Nếu ô đã mở và có số -> Thực hiện mở nhanh (Chord)
+                if (cell.isRevealed) {
+                    if (cell.adjacentMines > 0) {
+                        this.chordCell(r, c);
+                    }
+                    return;
+                }
+
+                // Nếu đang bật Chế độ Cắm Cờ
+                if (this.inputMode === 'flag') {
+                    this.toggleFlag(r, c);
+                    return;
+                }
+
+                // Chế độ Đào bình thường
+                if (cell.isFlagged) return;
+                this.revealCell(r, c);
+            }
+
+            // Cắm hoặc gỡ cờ
+            toggleFlag(r, c) {
+                if (this.gameOver) return;
+                const cell = this.board[r][c];
+                if (cell.isRevealed) return;
+
+                const el = this.cellElements[r][c];
+                if (cell.isFlagged) {
+                    cell.isFlagged = false;
+                    this.flagsPlaced--;
+                    el.classList.remove('flagged');
+                    el.textContent = '';
+                    this.sound.play('unflag');
+                } else {
+                    cell.isFlagged = true;
+                    this.flagsPlaced++;
+                    el.classList.add('flagged');
+                    el.textContent = '🚩';
+                    this.sound.play('flag');
+                }
+
+                this.updateMinesDisplay();
+            }
+
+            // Mở một ô (kèm loang vùng trống Flood Fill)
+            revealCell(r, c) {
+                const cell = this.board[r][c];
+                if (cell.isRevealed || cell.isFlagged || this.gameOver) return;
+
+                // Khởi tạo mìn và đồng hồ ở cú click đầu tiên
+                if (this.firstClick) {
+                    this.firstClick = false;
+                    this.placeMines(r, c);
+                    this.startTimer();
+                }
+
+                // Trúng mìn!
+                if (cell.isMine) {
+                    this.triggerLoss(r, c);
+                    return;
+                }
+
+                // Loang BFS các ô trống liền kề
+                const queue = [cell];
+                cell.isRevealed = true;
+                this.sound.play('reveal');
+
+                while (queue.length > 0) {
+                    const curr = queue.shift();
+                    this.revealedCount++;
+                    this.renderRevealedCell(curr);
+
+                    if (curr.adjacentMines === 0) {
+                        const neighbors = this.getNeighbors(curr.r, curr.c);
+                        for (const n of neighbors) {
+                            if (!n.isRevealed && !n.isFlagged && !n.isMine) {
+                                n.isRevealed = true;
+                                queue.push(n);
+                            }
+                        }
+                    }
+                }
+
+                this.checkWin();
+            }
+
+            // Mở nhanh các ô xung quanh một ô số đã mở (Chording)
+            chordCell(r, c) {
+                const cell = this.board[r][c];
+                if (!cell.isRevealed || cell.adjacentMines === 0) return;
+
+                const neighbors = this.getNeighbors(r, c);
+                const flagCount = neighbors.filter(n => n.isFlagged).length;
+
+                if (flagCount === cell.adjacentMines) {
+                    let hitMine = null;
+                    let openedAny = false;
+
+                    for (const n of neighbors) {
+                        if (!n.isRevealed && !n.isFlagged) {
+                            if (n.isMine) {
+                                hitMine = n;
+                            } else {
+                                this.revealCell(n.r, n.c);
+                                openedAny = true;
+                            }
+                        }
+                    }
+
+                    if (hitMine) {
+                        this.triggerLoss(hitMine.r, hitMine.c);
+                    } else if (openedAny) {
+                        this.sound.play('reveal');
+                    }
+                }
+            }
+
+            renderRevealedCell(cell) {
+                const el = this.cellElements[cell.r][cell.c];
+                el.classList.remove('hidden', 'flagged');
+                el.classList.add('revealed');
+
+                if (cell.adjacentMines > 0) {
+                    el.classList.add('has-number', `num-${cell.adjacentMines}`);
+                    el.textContent = cell.adjacentMines;
+                } else {
+                    el.textContent = '';
+                }
+            }
+
+            // Xử lý Thua cuộc
+            triggerLoss(triggeredR, triggeredC) {
+                this.gameOver = true;
+                this.stopTimer();
+                this.sound.play('boom');
+                if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
+
+                this.resetBtn.textContent = '😵';
+
+                for (let r = 0; r < this.rows; r++) {
+                    for (let c = 0; c < this.cols; c++) {
+                        const cell = this.board[r][c];
+                        const el = this.cellElements[r][c];
+
+                        if (r === triggeredR && c === triggeredC) {
+                            el.classList.remove('hidden');
+                            el.classList.add('revealed', 'mine-triggered');
+                            el.textContent = '💥';
+                        } else if (cell.isMine && !cell.isFlagged) {
+                            el.classList.remove('hidden');
+                            el.classList.add('revealed', 'mine-revealed');
+                            el.textContent = '💣';
+                        } else if (!cell.isMine && cell.isFlagged) {
+                            el.classList.remove('hidden');
+                            el.classList.add('revealed', 'wrong-flag');
+                            el.textContent = '❌';
+                        }
+                    }
+                }
+
+                this.resultBannerEl.classList.remove('win');
+                this.resultBannerEl.classList.add('lose', 'show');
+                this.resultTitleEl.textContent = 'Bùng nổ!';
+                this.resultDescEl.textContent = 'Bạn đã dẫm phải mìn. Thử lại ván mới nhé!';
+            }
+
+            // Kiểm tra Thắng cuộc
+            checkWin() {
+                const totalSafeCells = this.rows * this.cols - this.totalMines;
+                if (this.revealedCount === totalSafeCells) {
+                    this.gameOver = true;
+                    this.stopTimer();
+                    this.sound.play('win');
+                    this.resetBtn.textContent = '😎';
+
+                    // Tự động cắm cờ các quả mìn còn lại
+                    for (let r = 0; r < this.rows; r++) {
+                        for (let c = 0; c < this.cols; c++) {
+                            const cell = this.board[r][c];
+                            if (cell.isMine && !cell.isFlagged) {
+                                cell.isFlagged = true;
+                                const el = this.cellElements[r][c];
+                                el.classList.add('flagged');
+                                el.textContent = '🚩';
+                            }
+                        }
+                    }
+                    this.flagsPlaced = this.totalMines;
+                    this.updateMinesDisplay();
+
+                    // Lưu kỷ lục nếu phá vỡ kỷ lục cũ
+                    const isNewRecord = this.saveBestTime(this.timer);
+                    this.updateBestTimeDisplay();
+
+                    this.resultBannerEl.classList.remove('lose');
+                    this.resultBannerEl.classList.add('win', 'show');
+                    this.resultTitleEl.textContent = isNewRecord ? 'Kỷ lục mới! 🎉' : 'Thắng rồi! 🎉';
+                    this.resultDescEl.textContent = `Hoàn thành mức ${this.difficulties[this.currentDiff].label} trong ${this.timer} giây.`;
+                }
+            }
+
+            // Quản lý đồng hồ đếm giây
+            startTimer() {
+                this.stopTimer();
+                this.timerInterval = setInterval(() => {
+                    if (this.timer < 999) {
+                        this.timer++;
+                        this.updateTimerDisplay();
+                    }
+                }, 1000);
+            }
+
+            stopTimer() {
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+            }
+
+            updateMinesDisplay() {
+                const remaining = this.totalMines - this.flagsPlaced;
+                const formatted = remaining < 0
+                    ? `-${String(Math.abs(remaining)).padStart(2, '0')}`
+                    : String(remaining).padStart(3, '0');
+                this.minesCountEl.textContent = `🚩 ${formatted}`;
+            }
+
+            updateTimerDisplay() {
+                this.timerDisplayEl.textContent = `⏱️ ${String(this.timer).padStart(3, '0')}`;
+            }
+
+            // Lưu & Đọc kỷ lục theo từng mức độ khó
+            getBestTimeKey() {
+                return `minesweeper_best_${this.currentDiff}_vi`;
+            }
+
+            loadBestTime() {
+                try {
+                    const val = localStorage.getItem(this.getBestTimeKey());
+                    return val ? parseInt(val, 10) : null;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            saveBestTime(seconds) {
+                const currentBest = this.loadBestTime();
+                if (currentBest === null || seconds < currentBest) {
+                    try {
+                        localStorage.setItem(this.getBestTimeKey(), seconds.toString());
+                    } catch (e) {}
+                    return true;
+                }
+                return false;
+            }
+
+            updateBestTimeDisplay() {
+                const best = this.loadBestTime();
+                this.bestTimeDisplayEl.textContent = best !== null ? `🏆 ${best}s` : '🏆 --';
+            }
+
+            // Chuyển đổi chế độ Đào / Cắm Cờ
+            setInputMode(mode) {
+                this.inputMode = mode;
+                if (mode === 'dig') {
+                    this.modeDigBtn.classList.add('active-dig');
+                    this.modeFlagBtn.classList.remove('active-flag');
+                } else {
+                    this.modeFlagBtn.classList.add('active-flag');
+                    this.modeDigBtn.classList.remove('active-dig');
+                }
+            }
+
+            bindEvents() {
+                // Chọn độ khó
+                this.diffButtons.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.diffButtons.forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        this.currentDiff = btn.dataset.diff;
+                        this.startNewGame();
+                    });
+                });
+
+                // Nút mặt cười Reset & nút Chơi lại
+                this.resetBtn.addEventListener('click', () => this.startNewGame());
+                this.bannerPlayAgainBtn.addEventListener('click', () => this.startNewGame());
+
+                // Nút chuyển chế độ Đào / Cắm cờ
+                this.modeDigBtn.addEventListener('click', () => this.setInputMode('dig'));
+                this.modeFlagBtn.addEventListener('click', () => this.setInputMode('flag'));
+
+                // Bật / Tắt âm thanh
+                this.soundToggleBtn.addEventListener('click', () => {
+                    this.sound.enabled = !this.sound.enabled;
+                    this.soundToggleBtn.textContent = this.sound.enabled ? '🔊' : '🔇';
+                });
+
+                // Tự động điều chỉnh kích thước ô khi thay đổi kích thước cửa sổ
+                window.addEventListener('resize', () => {
+                    this.fitCellSize();
+                });
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            new MinesweeperGame();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pikachu Kawai (Taiwan Connect) - Tiếng Việt</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-top: #fff7ed;
+            --bg-bottom: #e0f2fe;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --card-border: rgba(15, 23, 42, 0.08);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --accent: #0ea5e9;
+            --accent-dark: #0284c7;
+            --warm: #f97316;
+            --warm-dark: #ea580c;
+            --success: #10b981;
+            --danger: #ef4444;
+            --board-bg: #fefce8;
+            --board-border: #fde68a;
+            --cols: 10;
+            --rows: 8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: linear-gradient(160deg, var(--bg-top) 0%, #f0f9ff 52%, var(--bg-bottom) 100%);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 10px 10px 20px;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 980px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Header trên cùng */
+        .top-bar {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 10px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        .brand-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #fb923c, #f43f5e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(244, 63, 94, 0.28);
+            flex-shrink: 0;
+        }
+
+        .brand-text h1 {
+            font-size: clamp(1.15rem, 3.6vw, 1.45rem);
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1.15;
+            letter-spacing: -0.3px;
+        }
+
+        .brand-text p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        /* Thống kê & Kỷ lục */
+        .stats-cluster {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .stat-pill {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 5px 11px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 68px;
+            position: relative;
+        }
+
+        .stat-pill .lbl {
+            font-size: 0.63rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-muted);
+        }
+
+        .stat-pill .val {
+            font-size: 1.05rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        .stat-pill.level .val { color: #0284c7; }
+        .stat-pill.score .val { color: #ea580c; }
+        .stat-pill.best .val { color: #d97706; }
+
+        .float-bonus {
+            position: absolute;
+            top: -10px;
+            right: 4px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            color: #059669;
+            background: #d1fae5;
+            padding: 1px 6px;
+            border-radius: 999px;
+            pointer-events: none;
+            animation: bonusPop 850ms ease-out forwards;
+            z-index: 20;
+        }
+
+        @keyframes bonusPop {
+            0% { opacity: 1; transform: translateY(0) scale(0.9); }
+            100% { opacity: 0; transform: translateY(-20px) scale(1.05); }
+        }
+
+        /* Thanh thời gian & Combo */
+        .time-combo-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 9px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+        }
+
+        .time-row-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .time-label-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #334155;
+        }
+
+        .combo-badge {
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 900;
+            padding: 2px 9px;
+            border-radius: 999px;
+            opacity: 0;
+            transform: scale(0.85);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+
+        .combo-badge.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .timer-bar-track {
+            width: 100%;
+            height: 11px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .timer-bar-fill {
+            height: 100%;
+            width: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #10b981, #38bdf8);
+            transition: width 120ms linear, background 0.3s ease;
+        }
+
+        .timer-bar-fill.warning {
+            background: linear-gradient(90deg, #f59e0b, #f97316);
+        }
+
+        .timer-bar-fill.danger {
+            background: linear-gradient(90deg, #ef4444, #dc2626);
+        }
+
+        /* Thanh công cụ thao tác */
+        .toolbar {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 8px 10px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 7px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+        }
+
+        .tool-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tool-btn {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            border-radius: 11px;
+            padding: 7px 11px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.14s ease;
+            box-shadow: 0 2px 0 #e2e8f0;
+            touch-action: manipulation;
+        }
+
+        .tool-btn:hover:not(:disabled) {
+            background: #f8fafc;
+            border-color: #94a3b8;
+            transform: translateY(-1px);
+        }
+
+        .tool-btn:active:not(:disabled) {
+            transform: translateY(1px);
+            box-shadow: none;
+        }
+
+        .tool-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .tool-btn.hint-btn {
+            background: #fef9c3;
+            border-color: #facc15;
+            color: #854d0e;
+            box-shadow: 0 2px 0 #fde047;
+        }
+
+        .tool-btn.shuffle-btn {
+            background: #e0f2fe;
+            border-color: #38bdf8;
+            color: #075985;
+            box-shadow: 0 2px 0 #bae6fd;
+        }
+
+        .tool-btn.paused-state {
+            background: #ffedd5;
+            border-color: #fb923c;
+            color: #9a3412;
+        }
+
+        .badge-count {
+            background: rgba(15, 23, 42, 0.12);
+            padding: 1px 6px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 900;
+        }
+
+        .level-jump-select {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            border-radius: 10px;
+            padding: 7px 9px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* Băng thông báo sự kiện ngắn (Auto-shuffle, Gợi ý, Luật dồn ô...) */
+        .toast-banner {
+            min-height: 24px;
+            padding: 0 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .toast-banner .msg.highlight {
+            color: #0369a1;
+            font-weight: 800;
+        }
+
+        .toast-banner .msg.warn {
+            color: #dc2626;
+            font-weight: 800;
+        }
+
+        .toast-banner .msg.success {
+            color: #059669;
+            font-weight: 800;
+        }
+
+        .shift-tag {
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        /* Khung bàn cờ chính */
+        .board-stage-wrapper {
+            position: relative;
+            width: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 2px solid #fde68a;
+            border-radius: 22px;
+            padding: clamp(6px, 1.6vw, 14px);
+            box-shadow: 0 14px 34px rgba(217, 119, 6, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+
+        .board-inner {
+            position: relative;
+            width: 100%;
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .tile-grid {
+            display: grid;
+            grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+            grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+            gap: clamp(2px, 0.55vw, 6px);
+            width: 100%;
+        }
+
+        /* Từng ô thú cưng */
+        .pikachu-tile {
+            position: relative;
+            aspect-ratio: 1 / 1.06;
+            border-radius: clamp(6px, 1.3vw, 12px);
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border: 1.5px solid #e2e8f0;
+            box-shadow: 0 3px 0 #cbd5e1, 0 4px 8px rgba(15, 23, 42, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(2px, 0.7vw, 6px);
+            cursor: pointer;
+            transition: transform 0.13s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.24s ease;
+            touch-action: manipulation;
+        }
+
+        .pikachu-tile:hover:not(.empty):not(.matched-out) {
+            transform: translateY(-2px);
+            border-color: #38bdf8;
+            box-shadow: 0 5px 0 #7dd3fc, 0 8px 14px rgba(14, 165, 233, 0.16);
+        }
+
+        .pikachu-tile:active:not(.empty):not(.matched-out) {
+            transform: translateY(1px);
+            box-shadow: 0 1px 0 #cbd5e1;
+        }
+
+        .pikachu-tile.empty {
+            background: rgba(254, 249, 195, 0.25);
+            border: 1px dashed rgba(217, 119, 6, 0.14);
+            box-shadow: none;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .pikachu-tile.selected {
+            transform: translateY(-3px) scale(1.04);
+            border: 2.5px solid #0284c7;
+            background: #e0f2fe;
+            box-shadow: 0 5px 0 #0284c7, 0 0 16px rgba(14, 165, 233, 0.45);
+            z-index: 6;
+        }
+
+        .pikachu-tile.hinted {
+            border: 2.5px solid #f59e0b;
+            background: #fef3c7;
+            animation: hintPulse 0.65s ease-in-out infinite alternate;
+            z-index: 7;
+        }
+
+        @keyframes hintPulse {
+            0% { transform: scale(1); box-shadow: 0 0 8px rgba(245, 158, 11, 0.5); }
+            100% { transform: scale(1.06); box-shadow: 0 0 18px rgba(245, 158, 11, 0.9); }
+        }
+
+        .pikachu-tile.invalid-shake {
+            border-color: #ef4444 !important;
+            background: #fee2e2 !important;
+            animation: tileShake 0.28s ease;
+        }
+
+        @keyframes tileShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            50% { transform: translateX(4px); }
+            75% { transform: translateX(-3px); }
+        }
+
+        .pikachu-tile.matched-out {
+            transform: scale(0.25) rotate(12deg);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .pikachu-tile.shuffling-in {
+            animation: shufflePop 0.28s ease-out;
+        }
+
+        @keyframes shufflePop {
+            0% { transform: scale(0.65); opacity: 0.4; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .pikachu-tile svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;
+        }
+
+        /* Canvas vẽ đường nối phát sáng xuyên suốt toàn bàn cờ (kể cả viền ngoài) */
+        #connector-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 12;
+        }
+
+        /* Modal thông báo Tạm dừng / Hết giờ / Qua màn / Thắng tất cả */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+            animation: fadeModal 0.2s ease-out;
+        }
+
+        @keyframes fadeModal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 390px;
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 22px 20px;
+            text-align: center;
+            box-shadow: 0 22px 50px rgba(15, 23, 42, 0.28);
+            border: 2px solid #f1f5f9;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-icon {
+            font-size: 2.4rem;
+            line-height: 1;
+        }
+
+        .modal-title {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+
+        .modal-desc {
+            font-size: 0.88rem;
+            color: #475569;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        .modal-stats-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 10px 12px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .m-stat-lbl {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+
+        .m-stat-val {
+            display: block;
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .btn-primary {
+            flex: 1;
+            border: none;
+            border-radius: 13px;
+            padding: 11px 14px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            cursor: pointer;
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            transition: transform 0.12s ease, filter 0.15s ease;
+        }
+
+        .btn-primary.success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.32);
+        }
+
+        .btn-secondary {
+            border: 1px solid #cbd5e1;
+            border-radius: 13px;
+            padding: 11px 14px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+            background: #f1f5f9;
+            color: #334155;
+            transition: background 0.14s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-primary:active, .btn-secondary:active {
+            transform: scale(0.97);
+        }
+
+        /* Chú thích phím tắt dưới chân */
+        .footer-note {
+            text-align: center;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .footer-note kbd {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            padding: 1px 5px;
+            font-size: 0.69rem;
+            font-weight: 800;
+            color: #334155;
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 6px 6px 16px;
+            }
+            .app-shell {
+                gap: 7px;
+            }
+            .top-bar, .time-combo-card, .toolbar {
+                padding: 8px 10px;
+                border-radius: 14px;
+            }
+            .stat-pill {
+                min-width: 58px;
+                padding: 4px 8px;
+            }
+            .stat-pill .val {
+                font-size: 0.94rem;
+            }
+            .tool-btn {
+                padding: 6px 8px;
+                font-size: 0.74rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-shell">
+        <!-- Thanh tiêu đề & thông số -->
+        <header class="top-bar">
+            <div class="brand-area">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 32 32">
+                        <circle cx="9" cy="9" r="5" fill="#fef08a"/>
+                        <circle cx="23" cy="9" r="5" fill="#fef08a"/>
+                        <circle cx="16" cy="18" r="10" fill="#fef08a"/>
+                        <circle cx="12.5" cy="16.5" r="1.8" fill="#1e293b"/>
+                        <circle cx="19.5" cy="16.5" r="1.8" fill="#1e293b"/>
+                        <circle cx="16" cy="20" r="1.4" fill="#f43f5e"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>Pikachu Kawai</h1>
+                    <p>Taiwan Connect • Ghép thú tối đa 2 lần bẻ góc</p>
+                </div>
+            </div>
+
+            <div class="stats-cluster">
+                <div class="stat-pill level">
+                    <span class="lbl">Màn</span>
+                    <span class="val" id="hud-level">1</span>
+                </div>
+                <div class="stat-pill score" id="score-pill">
+                    <span class="lbl">Điểm</span>
+                    <span class="val" id="hud-score">0</span>
+                </div>
+                <div class="stat-pill best">
+                    <span class="lbl">Kỷ lục</span>
+                    <span class="val" id="hud-best">0</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="lbl">Màn cao</span>
+                    <span class="val" id="hud-max-level">1</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Thanh thời gian đếm ngược & Combo -->
+        <section class="time-combo-card" aria-label="Thời gian và chuỗi combo">
+            <div class="time-row-top">
+                <div class="time-label-group">
+                    <span>⏳ Thời gian:</span>
+                    <span id="time-text">02:00</span>
+                    <span id="pairs-left-text" style="color: #64748b; font-weight: 700;">• Còn 40 cặp</span>
+                </div>
+                <span class="combo-badge" id="combo-badge">🔥 Combo x2</span>
+            </div>
+            <div class="timer-bar-track">
+                <div class="timer-bar-fill" id="timer-bar-fill"></div>
+            </div>
+        </section>
+
+        <!-- Thanh công cụ hỗ trợ -->
+        <nav class="toolbar" aria-label="Công cụ trò chơi">
+            <div class="tool-group">
+                <button class="tool-btn hint-btn" id="hint-btn" title="Gợi ý một cặp ghép được (H)">
+                    <span>💡</span>
+                    <span>Gợi ý</span>
+                    <span class="badge-count" id="hint-count">3</span>
+                </button>
+                <button class="tool-btn shuffle-btn" id="shuffle-btn" title="Xáo trộn các ô còn lại (S)">
+                    <span>🔀</span>
+                    <span>Xáo trộn</span>
+                    <span class="badge-count" id="shuffle-count">3</span>
+                </button>
+                <button class="tool-btn" id="pause-btn" title="Tạm dừng / Tiếp tục (P / Space)">
+                    <span id="pause-icon">⏸️</span>
+                    <span id="pause-label">Tạm dừng</span>
+                </button>
+                <button class="tool-btn" id="restart-btn" title="Chơi lại màn hiện tại (R)">
+                    <span>🔄</span>
+                    <span>Chơi lại</span>
+                </button>
+            </div>
+
+            <div class="tool-group">
+                <select class="level-jump-select" id="level-select" aria-label="Chọn màn chơi">
+                    <option value="1">Màn 1 • Cổ điển</option>
+                    <option value="2">Màn 2 • Dồn trái</option>
+                    <option value="3">Màn 3 • Dồn xuống</option>
+                    <option value="4">Màn 4 • Dồn lên</option>
+                    <option value="5">Màn 5 • Dồn phải</option>
+                    <option value="6">Màn 6 • Dồn trái</option>
+                    <option value="7">Màn 7 • Dồn xuống</option>
+                    <option value="8">Màn 8 • Dồn lên</option>
+                    <option value="9">Màn 9 • Dồn phải</option>
+                    <option value="10">Màn 10 • Siêu cấp</option>
+                </select>
+                <button class="tool-btn" id="sound-btn" title="Bật / Tắt âm thanh (M)">
+                    <span id="sound-icon">🔊</span>
+                    <span>Tiếng</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Thông báo trạng thái & cơ chế dồn ô của màn -->
+        <div class="toast-banner">
+            <span class="msg" id="status-msg">Chọn 2 con vật giống nhau có đường nối tối đa 2 lần gấp khúc.</span>
+            <span class="shift-tag" id="shift-mode-tag">Cơ chế: Giữ nguyên vị trí</span>
+        </div>
+
+        <!-- Khu vực bàn cờ -->
+        <main class="board-stage-wrapper" id="board-stage-wrapper">
+            <div class="board-inner" id="board-inner">
+                <div class="tile-grid" id="tile-grid"></div>
+                <canvas id="connector-canvas"></canvas>
+            </div>
+        </main>
+
+        <!-- Hướng dẫn phím tắt -->
+        <footer class="footer-note">
+            Phím tắt trên laptop: <kbd>H</kbd> Gợi ý • <kbd>S</kbd> Xáo trộn • <kbd>P</kbd>/<kbd>Space</kbd> Tạm dừng • <kbd>R</kbd> Chơi lại màn • <kbd>M</kbd> Âm thanh.
+        </footer>
+    </div>
+
+    <!-- Modal thông báo Tạm dừng / Qua màn / Hết giờ / Thắng toàn bộ -->
+    <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <div class="modal-icon" id="modal-icon">🎉</div>
+            <h2 class="modal-title" id="modal-title">Qua màn!</h2>
+            <p class="modal-desc" id="modal-desc">Bạn đã ghép hết các cặp thú cưng đúng giờ.</p>
+
+            <div class="modal-stats-box" id="modal-stats-box">
+                <div>
+                    <span class="m-stat-lbl">Điểm hiện tại</span>
+                    <span class="m-stat-val" id="modal-score">0</span>
+                </div>
+                <div>
+                    <span class="m-stat-lbl">Thưởng thêm</span>
+                    <span class="m-stat-val" id="modal-bonus">+0</span>
+                </div>
+            </div>
+
+            <div class="modal-actions" id="modal-actions">
+                <button class="btn-secondary" id="modal-secondary-btn">Chơi lại</button>
+                <button class="btn-primary success" id="modal-primary-btn">Màn tiếp theo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Bộ 26 loài con vật hoạt hình ngộ nghĩnh vẽ trực tiếp bằng SVG vector sắc nét.
+         * Mỗi loài có bảng màu nền, viền, tai/sừng/mào đặc trưng và biểu cảm riêng.
+         */
+        const ANIMAL_CATALOG = [
+            { id: 0,  name: 'Mèo Vàng',      bg: '#fef9c3', border: '#facc15', main: '#fbbf24', dark: '#d97706', cheek: '#fb7185', kind: 'cat' },
+            { id: 1,  name: 'Cún Con',       bg: '#ffedd5', border: '#fb923c', main: '#f59e0b', dark: '#b45309', cheek: '#f87171', kind: 'dog' },
+            { id: 2,  name: 'Thỏ Trắng',      bg: '#fce7f3', border: '#f472b6', main: '#ffffff', dark: '#f9a8d4', cheek: '#fb7185', kind: 'bunny' },
+            { id: 3,  name: 'Gấu Trúc',      bg: '#f1f5f9', border: '#94a3b8', main: '#ffffff', dark: '#1e293b', cheek: '#fda4af', kind: 'panda' },
+            { id: 4,  name: 'Cáo Đỏ',        bg: '#fee2e2', border: '#f87171', main: '#f97316', dark: '#fff7ed', cheek: '#fb7185', kind: 'fox' },
+            { id: 5,  name: 'Cú Mèo',        bg: '#ede9fe', border: '#a78bfa', main: '#8b5cf6', dark: '#5b21b6', cheek: '#f472b6', kind: 'owl' },
+            { id: 6,  name: 'Ếch Xanh',      bg: '#dcfce7', border: '#4ade80', main: '#22c55e', dark: '#15803d', cheek: '#fb7185', kind: 'frog' },
+            { id: 7,  name: 'Heo Hồng',      bg: '#ffe4e6', border: '#fb7185', main: '#fda4af', dark: '#e11d48', cheek: '#f43f5e', kind: 'pig' },
+            { id: 8,  name: 'Cánh Cụt',      bg: '#e0f2fe', border: '#38bdf8', main: '#1e293b', dark: '#ffffff', cheek: '#fb7185', kind: 'penguin' },
+            { id: 9,  name: 'Bạch Tuộc',     bg: '#fae8ff', border: '#e879f9', main: '#ec4899', dark: '#be185d', cheek: '#fda4af', kind: 'octopus' },
+            { id: 10, name: 'Sóc Nâu',       bg: '#fef3c7', border: '#fbbf24', main: '#d97706', dark: '#92400e', cheek: '#fb7185', kind: 'squirrel' },
+            { id: 11, name: 'Lợn Rừng',      bg: '#f5f5f4', border: '#a8a29e', main: '#78716c', dark: '#44403c', cheek: '#fda4af', kind: 'boar' },
+            { id: 12, name: 'Cá Nóc',        bg: '#cffafe', border: '#22d3ee', main: '#06b6d4', dark: '#0e7490', cheek: '#fb7185', kind: 'puffer' },
+            { id: 13, name: 'Gà Con',        bg: '#fef08a', border: '#eab308', main: '#fde047', dark: '#f97316', cheek: '#fb7185', kind: 'chick' },
+            { id: 14, name: 'Hamster',       bg: '#fed7aa', border: '#fdba74', main: '#fb923c', dark: '#fff7ed', cheek: '#f43f5e', kind: 'hamster' },
+            { id: 15, name: 'Hổ Con',        bg: '#ffedd5', border: '#f97316', main: '#fb923c', dark: '#1e293b', cheek: '#fb7185', kind: 'tiger' },
+            { id: 16, name: 'Gấu Koala',     bg: '#e2e8f0', border: '#94a3b8', main: '#94a3b8', dark: '#475569', cheek: '#fda4af', kind: 'koala' },
+            { id: 17, name: 'Cừu Non',       bg: '#f8fafc', border: '#cbd5e1', main: '#ffffff', dark: '#334155', cheek: '#fda4af', kind: 'sheep' },
+            { id: 18, name: 'Khủng Long',    bg: '#d1fae5', border: '#34d399', main: '#10b981', dark: '#047857', cheek: '#fb7185', kind: 'dino' },
+            { id: 19, name: 'Bò Sữa',        bg: '#f1f5f9', border: '#64748b', main: '#ffffff', dark: '#1e293b', cheek: '#fda4af', kind: 'cow' },
+            { id: 20, name: 'Rùa Xanh',      bg: '#ccfbf1', border: '#2dd4bf', main: '#14b8a6', dark: '#0f766e', cheek: '#fb7185', kind: 'turtle' },
+            { id: 21, name: 'Vịt Vàng',      bg: '#fef9c3', border: '#fde047', main: '#facc15', dark: '#f97316', cheek: '#fb7185', kind: 'duck' },
+            { id: 22, name: 'Khỉ Con',       bg: '#fef3c7', border: '#d97706', main: '#b45309', dark: '#fde68a', cheek: '#fb7185', kind: 'monkey' },
+            { id: 23, name: 'Nhím Nhỏ',      bg: '#e7e5e4', border: '#78716c', main: '#57534e', dark: '#fde68a', cheek: '#fda4af', kind: 'hedgehog' },
+            { id: 24, name: 'Gấu Nâu',       bg: '#fde68a', border: '#d97706', main: '#a16207', dark: '#713f12', cheek: '#fb7185', kind: 'bear' },
+            { id: 25, name: 'Mèo Xám',       bg: '#e0e7ff', border: '#818cf8', main: '#94a3b8', dark: '#475569', cheek: '#fb7185', kind: 'graycat' }
+        ];
+
+        /**
+         * Sinh chuỗi SVG cho từng con vật với đặc điểm riêng biệt dễ phân biệt
+         */
+        function buildAnimalSVG(animal) {
+            const { main, dark, cheek, kind } = animal;
+            let features = '';
+
+            switch (kind) {
+                case 'cat':
+                case 'graycat':
+                    features = `
+                        <polygon points="10,22 14,6 24,15" fill="${main}" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                        <polygon points="38,22 34,6 24,15" fill="${main}" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                        <polygon points="13,18 15,9 21,15" fill="${cheek}"/>
+                        <polygon points="35,18 33,9 27,15" fill="${cheek}"/>
+                        <ellipse cx="24" cy="27" rx="15" ry="13" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="19" cy="26" r="2.2" fill="#1e293b"/>
+                        <circle cx="29" cy="26" r="2.2" fill="#1e293b"/>
+                        <circle cx="18.3" cy="25.2" r="0.8" fill="#fff"/>
+                        <circle cx="28.3" cy="25.2" r="0.8" fill="#fff"/>
+                        <polygon points="22.5,29 25.5,29 24,31" fill="#f43f5e"/>
+                        <path d="M20.5,32.5 Q22.2,34.5 24,32.5 Q25.8,34.5 27.5,32.5" fill="none" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round"/>
+                        <line x1="8" y1="27" x2="13" y2="28" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+                        <line x1="8" y1="31" x2="13" y2="30.5" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+                        <line x1="40" y1="27" x2="35" y2="28" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+                        <line x1="40" y1="31" x2="35" y2="30.5" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+                    `;
+                    break;
+                case 'dog':
+                case 'hamster':
+                    features = `
+                        <ellipse cx="10" cy="24" rx="5.5" ry="9" transform="rotate(18 10 24)" fill="${dark}" stroke="#1e293b" stroke-width="2"/>
+                        <ellipse cx="38" cy="24" rx="5.5" ry="9" transform="rotate(-18 38 24)" fill="${dark}" stroke="#1e293b" stroke-width="2"/>
+                        <ellipse cx="24" cy="26" rx="15" ry="13.5" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="19" cy="24" r="2.2" fill="#1e293b"/>
+                        <circle cx="29" cy="24" r="2.2" fill="#1e293b"/>
+                        <ellipse cx="24" cy="28.5" rx="3.2" ry="2.2" fill="#1e293b"/>
+                        <path d="M20.5,32 Q24,35.5 27.5,32" fill="none" stroke="#1e293b" stroke-width="1.7" stroke-linecap="round"/>
+                        <ellipse cx="24" cy="35.5" rx="2.4" ry="3" fill="#fb7185"/>
+                    `;
+                    break;
+                case 'bunny':
+                    features = `
+                        <ellipse cx="17" cy="13" rx="4.5" ry="11" transform="rotate(-8 17 13)" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <ellipse cx="31" cy="13" rx="4.5" ry="11" transform="rotate(8 31 13)" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <ellipse cx="17" cy="13" rx="2" ry="7" transform="rotate(-8 17 13)" fill="${dark}"/>
+                        <ellipse cx="31" cy="13" rx="2" ry="7" transform="rotate(8 31 13)" fill="${dark}"/>
+                        <ellipse cx="24" cy="29" rx="14.5" ry="12" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="19" cy="28" r="2.1" fill="#1e293b"/>
+                        <circle cx="29" cy="28" r="2.1" fill="#1e293b"/>
+                        <circle cx="24" cy="31" r="1.8" fill="#f43f5e"/>
+                        <path d="M21,34 Q24,36.5 27,34" fill="none" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round"/>
+                    `;
+                    break;
+                case 'panda':
+                case 'koala':
+                case 'bear':
+                    features = `
+                        <circle cx="12" cy="15" r="6" fill="${dark}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="36" cy="15" r="6" fill="${dark}" stroke="#1e293b" stroke-width="2"/>
+                        <ellipse cx="24" cy="27" rx="15.5" ry="13.5" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <ellipse cx="18.5" cy="25.5" rx="3.8" ry="3.2" fill="${kind === 'panda' ? dark : 'none'}"/>
+                        <ellipse cx="29.5" cy="25.5" rx="3.8" ry="3.2" fill="${kind === 'panda' ? dark : 'none'}"/>
+                        <circle cx="18.5" cy="25.5" r="2" fill="${kind === 'panda' ? '#fff' : '#1e293b'}"/>
+                        <circle cx="29.5" cy="25.5" r="2" fill="${kind === 'panda' ? '#fff' : '#1e293b'}"/>
+                        <ellipse cx="24" cy="29.5" rx="3.3" ry="2.4" fill="#1e293b"/>
+                        <path d="M20.5,33.5 Q24,36.5 27.5,33.5" fill="none" stroke="#1e293b" stroke-width="1.7" stroke-linecap="round"/>
+                    `;
+                    break;
+                case 'fox':
+                    features = `
+                        <polygon points="9,24 12,7 23,16" fill="${main}" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                        <polygon points="39,24 36,7 25,16" fill="${main}" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                        <ellipse cx="24" cy="28" rx="16" ry="12.5" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <path d="M9,29 Q17,27 24,39 Q31,27 39,29 Q35,40.5 24,40.5 Q13,40.5 9,29 Z" fill="#fff"/>
+                        <circle cx="18.5" cy="25.5" r="2.1" fill="#1e293b"/>
+                        <circle cx="29.5" cy="25.5" r="2.1" fill="#1e293b"/>
+                        <circle cx="24" cy="30.5" r="2.3" fill="#1e293b"/>
+                    `;
+                    break;
+                case 'owl':
+                    features = `
+                        <polygon points="11,15 16,9 19,17" fill="${dark}" stroke="#1e293b" stroke-width="1.8"/>
+                        <polygon points="37,15 32,9 29,17" fill="${dark}" stroke="#1e293b" stroke-width="1.8"/>
+                        <ellipse cx="24" cy="26.5" rx="15" ry="14" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="18.5" cy="25" r="5.2" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+                        <circle cx="29.5" cy="25" r="5.2" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+                        <circle cx="18.5" cy="25" r="2.3" fill="#1e293b"/>
+                        <circle cx="29.5" cy="25" r="2.3" fill="#1e293b"/>
+                        <polygon points="21.5,28.5 26.5,28.5 24,33" fill="#f59e0b" stroke="#1e293b" stroke-width="1.5"/>
+                    `;
+                    break;
+                case 'frog':
+                    features = `
+                        <circle cx="15" cy="15" r="6" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="33" cy="15" r="6" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="15" cy="15" r="3.2" fill="#ffffff"/>
+                        <circle cx="33" cy="15" r="3.2" fill="#ffffff"/>
+                        <circle cx="15" cy="15" r="1.7" fill="#1e293b"/>
+                        <circle cx="33" cy="15" r="1.7" fill="#1e293b"/>
+                        <ellipse cx="24" cy="28" rx="16" ry="12" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <path d="M15,31 Q24,37.5 33,31" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+                    `;
+                    break;
+                case 'pig':
+                case 'boar':
+                    features = `
+                        <polygon points="12,18 15,8 22,15" fill="${dark}" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                        <polygon points="36,18 33,8 26,15" fill="${dark}" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                        <ellipse cx="24" cy="27" rx="15.5" ry="13.5" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="18.5" cy="24.5" r="2.1" fill="#1e293b"/>
+                        <circle cx="29.5" cy="24.5" r="2.1" fill="#1e293b"/>
+                        <ellipse cx="24" cy="30" rx="5.5" ry="4" fill="${dark}" stroke="#1e293b" stroke-width="1.6"/>
+                        <circle cx="22" cy="30" r="1.3" fill="#1e293b"/>
+                        <circle cx="26" cy="30" r="1.3" fill="#1e293b"/>
+                    `;
+                    break;
+                case 'penguin':
+                    features = `
+                        <ellipse cx="24" cy="26" rx="15" ry="15" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <ellipse cx="24" cy="29.5" rx="10.5" ry="10.5" fill="${dark}"/>
+                        <circle cx="18.5" cy="22.5" r="2.2" fill="#ffffff"/>
+                        <circle cx="29.5" cy="22.5" r="2.2" fill="#ffffff"/>
+                        <circle cx="18.5" cy="22.5" r="1.2" fill="#1e293b"/>
+                        <circle cx="29.5" cy="22.5" r="1.2" fill="#1e293b"/>
+                        <polygon points="20.5,25.5 27.5,25.5 24,30" fill="#f97316" stroke="#1e293b" stroke-width="1.4"/>
+                    `;
+                    break;
+                case 'octopus':
+                    features = `
+                        <path d="M11,34 Q10,41 14,41 Q17,41 17,35" fill="none" stroke="${main}" stroke-width="3.6" stroke-linecap="round"/>
+                        <path d="M19,35 Q19,42 24,42 Q29,42 29,35" fill="none" stroke="${main}" stroke-width="3.6" stroke-linecap="round"/>
+                        <path d="M31,34 Q31,41 34,41 Q38,41 37,34" fill="none" stroke="${main}" stroke-width="3.6" stroke-linecap="round"/>
+                        <circle cx="24" cy="23" r="14.5" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="19" cy="23.5" r="2.2" fill="#1e293b"/>
+                        <circle cx="29" cy="23.5" r="2.2" fill="#1e293b"/>
+                        <path d="M21,28.5 Q24,31 27,28.5" fill="none" stroke="#1e293b" stroke-width="1.7" stroke-linecap="round"/>
+                    `;
+                    break;
+                case 'squirrel':
+                case 'monkey':
+                    features = `
+                        <circle cx="11" cy="23" r="5" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="37" cy="23" r="5" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <ellipse cx="24" cy="26.5" rx="14.5" ry="13.5" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <ellipse cx="24" cy="30" rx="10" ry="7.5" fill="${dark}"/>
+                        <circle cx="19" cy="24" r="2.1" fill="#1e293b"/>
+                        <circle cx="29" cy="24" r="2.1" fill="#1e293b"/>
+                        <path d="M20.5,32 Q24,35 27.5,32" fill="none" stroke="#1e293b" stroke-width="1.7" stroke-linecap="round"/>
+                    `;
+                    break;
+                case 'puffer':
+                    features = `
+                        <line x1="24" y1="6" x2="24" y2="11" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                        <line x1="9" y1="13" x2="13" y2="16.5" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                        <line x1="39" y1="13" x2="35" y2="16.5" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                        <line x1="6" y1="27" x2="10.5" y2="27" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                        <line x1="42" y1="27" x2="37.5" y2="27" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                        <circle cx="24" cy="27" r="14" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="18.5" cy="25" r="2.5" fill="#1e293b"/>
+                        <circle cx="29.5" cy="25" r="2.5" fill="#1e293b"/>
+                        <circle cx="24" cy="31" r="2.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+                    `;
+                    break;
+                case 'chick':
+                case 'duck':
+                    features = `
+                        <path d="M21,12 Q24,5 27,12 Q30,7 31,13" fill="none" stroke="#f97316" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="24" cy="26.5" r="14.5" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="18.5" cy="24.5" r="2.2" fill="#1e293b"/>
+                        <circle cx="29.5" cy="24.5" r="2.2" fill="#1e293b"/>
+                        <ellipse cx="24" cy="29.5" rx="4.2" ry="2.8" fill="${dark}" stroke="#1e293b" stroke-width="1.5"/>
+                    `;
+                    break;
+                case 'tiger':
+                    features = `
+                        <circle cx="12" cy="15" r="5.5" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="36" cy="15" r="5.5" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <ellipse cx="24" cy="27" rx="15.5" ry="13.5" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <path d="M21,14 L24,19 L27,14" fill="none" stroke="${dark}" stroke-width="2.2" stroke-linecap="round"/>
+                        <path d="M9,25 L13,26.5 L9,28" fill="none" stroke="${dark}" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M39,25 L35,26.5 L39,28" fill="none" stroke="${dark}" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="18.5" cy="25.5" r="2.1" fill="#1e293b"/>
+                        <circle cx="29.5" cy="25.5" r="2.1" fill="#1e293b"/>
+                        <polygon points="22,29 26,29 24,31.5" fill="#f43f5e"/>
+                    `;
+                    break;
+                case 'sheep':
+                    features = `
+                        <circle cx="15" cy="14" r="6" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="24" cy="12" r="6.5" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="33" cy="14" r="6" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <ellipse cx="24" cy="27.5" rx="14" ry="12" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="19" cy="26" r="2.1" fill="#1e293b"/>
+                        <circle cx="29" cy="26" r="2.1" fill="#1e293b"/>
+                        <path d="M21,31.5 Q24,34.5 27,31.5" fill="none" stroke="#1e293b" stroke-width="1.7" stroke-linecap="round"/>
+                    `;
+                    break;
+                case 'dino':
+                case 'turtle':
+                    features = `
+                        <polygon points="16,13 20,7 24,13 28,7 32,13" fill="${dark}" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+                        <ellipse cx="24" cy="27" rx="15.5" ry="13.5" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="18.5" cy="25" r="2.2" fill="#1e293b"/>
+                        <circle cx="29.5" cy="25" r="2.2" fill="#1e293b"/>
+                        <path d="M19,31.5 Q24,35.5 29,31.5" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+                    `;
+                    break;
+                case 'cow':
+                    features = `
+                        <path d="M14,16 Q11,9 17,11" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M34,16 Q37,9 31,11" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
+                        <ellipse cx="24" cy="27" rx="15.5" ry="13.5" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <circle cx="14" cy="21" r="4.5" fill="${dark}"/>
+                        <circle cx="18.5" cy="24.5" r="2.1" fill="#1e293b"/>
+                        <circle cx="29.5" cy="24.5" r="2.1" fill="#1e293b"/>
+                        <ellipse cx="24" cy="32.5" rx="9" ry="5.5" fill="#fbcfe8" stroke="#1e293b" stroke-width="1.6"/>
+                        <circle cx="21" cy="32.5" r="1.4" fill="#1e293b"/>
+                        <circle cx="27" cy="32.5" r="1.4" fill="#1e293b"/>
+                    `;
+                    break;
+                case 'hedgehog':
+                default:
+                    features = `
+                        <polygon points="10,20 14,9 19,15 24,7 29,15 34,9 38,20" fill="${main}" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                        <ellipse cx="24" cy="28" rx="15" ry="12" fill="${main}" stroke="#1e293b" stroke-width="2"/>
+                        <ellipse cx="24" cy="31" rx="10.5" ry="7.5" fill="${dark}"/>
+                        <circle cx="19" cy="26" r="2" fill="#1e293b"/>
+                        <circle cx="29" cy="26" r="2" fill="#1e293b"/>
+                        <circle cx="24" cy="29.5" r="2.2" fill="#1e293b"/>
+                    `;
+                    break;
+            }
+
+            return `
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    ${features}
+                    <ellipse cx="13.5" cy="30.5" rx="3.2" ry="2" fill="${cheek}" opacity="0.65"/>
+                    <ellipse cx="34.5" cy="30.5" rx="3.2" ry="2" fill="${cheek}" opacity="0.65"/>
+                </svg>
+            `;
+        }
+
+        // Tiền sinh sẵn HTML SVG cho 26 con vật để render siêu nhanh
+        const ANIMAL_SVG_CACHE = ANIMAL_CATALOG.map(animal => buildAnimalSVG(animal));
+
+        /**
+         * Bộ tổng hợp âm thanh Web Audio API (không cần file âm thanh ngoài)
+         */
+        class PikachuSoundFX {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            ensureContext() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playClick() {
+                if (!this.enabled) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(580, now);
+                osc.frequency.exponentialRampToValueAtTime(780, now + 0.05);
+
+                gain.gain.setValueAtTime(0.07, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            }
+
+            playInvalid() {
+                if (!this.enabled) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(190, now);
+                osc.frequency.linearRampToValueAtTime(135, now + 0.14);
+
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.14);
+            }
+
+            playMatch(comboCount = 1) {
+                if (!this.enabled) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const pitchBoost = Math.min(comboCount - 1, 6) * 45;
+                const notes = [523.25 + pitchBoost, 659.25 + pitchBoost, 783.99 + pitchBoost];
+
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    const start = now + idx * 0.045;
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.11, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.16);
+
+                    osc.start(start);
+                    osc.stop(start + 0.16);
+                });
+            }
+
+            playShuffle() {
+                if (!this.enabled) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                [350, 460, 580, 700].forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    const start = now + idx * 0.04;
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.07, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.08);
+
+                    osc.start(start);
+                    osc.stop(start + 0.08);
+                });
+            }
+
+            playLevelUp() {
+                if (!this.enabled) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    const start = now + idx * 0.085;
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.12, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
+
+                    osc.start(start);
+                    osc.stop(start + 0.25);
+                });
+            }
+
+            playGameOver() {
+                if (!this.enabled) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                [392.0, 349.23, 311.13, 261.63].forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    const start = now + idx * 0.11;
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.08, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+
+                    osc.start(start);
+                    osc.stop(start + 0.22);
+                });
+            }
+        }
+
+        /**
+         * Lớp điều khiển chính của game Pikachu Kawai (Taiwan Mahjong Connect)
+         */
+        class PikachuTaiwanGame {
+            constructor() {
+                this.totalLevels = 10;
+                this.currentLevel = 1;
+                this.rows = 8;
+                this.cols = 10;
+
+                // Ma trận ô: null = trống, số nguyên >= 0 = animalId
+                this.grid = [];
+                this.tileElements = [];
+
+                this.selectedPos = null; // { r, c }
+                this.hintPair = null;    // [ { r, c }, { r, c } ]
+                this.activeConnectorPath = null; // mảng điểm tọa độ lưới (r, c) tính cả viền ngoài (-1 .. rows/cols)
+                this.connectorHideTimer = null;
+                this.isResolvingMatch = false;
+
+                this.score = 0;
+                this.bestScore = this.loadBestScore();
+                this.maxLevelReached = this.loadMaxLevel();
+
+                this.levelDuration = 120;
+                this.timeRemaining = 120;
+                this.lastFrameTime = performance.now();
+                this.animFrameId = null;
+
+                this.comboCount = 0;
+                this.lastMatchTime = 0;
+                this.comboWindowMs = 4500; // Ghép liên tiếp trong 4.5s sẽ tăng Combo
+
+                this.hintsLeft = 3;
+                this.shufflesLeft = 3;
+
+                // Trạng thái game: 'playing' | 'paused' | 'level_clear' | 'time_up' | 'all_clear'
+                this.phase = 'playing';
+
+                this.sound = new PikachuSoundFX();
+
+                // Tham chiếu DOM
+                this.tileGridEl = document.getElementById('tile-grid');
+                this.boardInnerEl = document.getElementById('board-inner');
+                this.connectorCanvas = document.getElementById('connector-canvas');
+                this.connectorCtx = this.connectorCanvas.getContext('2d');
+
+                this.hudLevelEl = document.getElementById('hud-level');
+                this.hudScoreEl = document.getElementById('hud-score');
+                this.hudBestEl = document.getElementById('hud-best');
+                this.hudMaxLevelEl = document.getElementById('hud-max-level');
+                this.scorePillEl = document.getElementById('score-pill');
+
+                this.timeTextEl = document.getElementById('time-text');
+                this.pairsLeftTextEl = document.getElementById('pairs-left-text');
+                this.comboBadgeEl = document.getElementById('combo-badge');
+                this.timerBarFillEl = document.getElementById('timer-bar-fill');
+
+                this.hintBtn = document.getElementById('hint-btn');
+                this.hintCountEl = document.getElementById('hint-count');
+                this.shuffleBtn = document.getElementById('shuffle-btn');
+                this.shuffleCountEl = document.getElementById('shuffle-count');
+                this.pauseBtn = document.getElementById('pause-btn');
+                this.pauseIconEl = document.getElementById('pause-icon');
+                this.pauseLabelEl = document.getElementById('pause-label');
+                this.restartBtn = document.getElementById('restart-btn');
+                this.levelSelectEl = document.getElementById('level-select');
+                this.soundBtn = document.getElementById('sound-btn');
+                this.soundIconEl = document.getElementById('sound-icon');
+
+                this.statusMsgEl = document.getElementById('status-msg');
+                this.shiftModeTagEl = document.getElementById('shift-mode-tag');
+
+                this.modalBackdrop = document.getElementById('modal-backdrop');
+                this.modalIconEl = document.getElementById('modal-icon');
+                this.modalTitleEl = document.getElementById('modal-title');
+                this.modalDescEl = document.getElementById('modal-desc');
+                this.modalStatsBoxEl = document.getElementById('modal-stats-box');
+                this.modalScoreEl = document.getElementById('modal-score');
+                this.modalBonusEl = document.getElementById('modal-bonus');
+                this.modalSecondaryBtn = document.getElementById('modal-secondary-btn');
+                this.modalPrimaryBtn = document.getElementById('modal-primary-btn');
+
+                this.grid = Array.from({ length: this.rows }, () => Array(this.cols).fill(null));
+                this.updateHud();
+                this.loadLevel(1, true);
+                this.bindEvents();
+                this.startMainLoop();
+            }
+
+            loadBestScore() {
+                try {
+                    return parseInt(localStorage.getItem('pikachu_taiwan_best_score'), 10) || 0;
+                } catch (e) {
+                    return 0;
+                }
+            }
+
+            saveBestScore(val) {
+                try {
+                    localStorage.setItem('pikachu_taiwan_best_score', String(val));
+                } catch (e) {}
+            }
+
+            loadMaxLevel() {
+                try {
+                    return Math.max(1, parseInt(localStorage.getItem('pikachu_taiwan_max_level'), 10) || 1);
+                } catch (e) {
+                    return 1;
+                }
+            }
+
+            saveMaxLevel(lvl) {
+                try {
+                    localStorage.setItem('pikachu_taiwan_max_level', String(lvl));
+                } catch (e) {}
+            }
+
+            // Cấu hình kích thước lưới, số loài thú, thời gian và cơ chế dồn ô theo từng màn
+            getLevelConfig(level) {
+                const isNarrow = window.innerWidth < 540;
+                let rows = 8;
+                let cols = isNarrow ? 8 : 10;
+
+                if (level >= 4 && level <= 7) {
+                    rows = 8;
+                    cols = isNarrow ? 8 : 12;
+                } else if (level >= 8) {
+                    rows = isNarrow ? 10 : 8;
+                    cols = isNarrow ? 8 : 12;
+                }
+
+                // Đảm bảo tổng số ô luôn chẵn
+                if ((rows * cols) % 2 !== 0) {
+                    cols += 1;
+                }
+
+                const maxPairsPossible = (rows * cols) / 2;
+                const speciesCount = Math.min(ANIMAL_CATALOG.length, maxPairsPossible, 8 + level * 2);
+
+                // Thời gian giảm dần có tính toán để các màn sau thử thách hơn
+                const baseSec = Math.max(85, 145 - (level - 1) * 6);
+
+                // Màn 1 cổ điển dễ làm quen; từ màn 2+ thêm cơ chế dồn ô nhẹ sau khi ghép cặp
+                const shiftModes = ['none', 'left', 'down', 'up', 'right'];
+                const shiftMode = level === 1 ? 'none' : shiftModes[((level - 2) % 4) + 1];
+
+                return {
+                    level,
+                    rows,
+                    cols,
+                    speciesCount,
+                    duration: baseSec,
+                    shiftMode
+                };
+            }
+
+            getShiftLabel(shiftMode) {
+                const labels = {
+                    none: 'Cơ chế: Giữ nguyên vị trí',
+                    left: 'Cơ chế: Dồn ô sang trái',
+                    down: 'Cơ chế: Dồn ô xuống dưới',
+                    up: 'Cơ chế: Dồn ô lên trên',
+                    right: 'Cơ chế: Dồn ô sang phải'
+                };
+                return labels[shiftMode] || labels.none;
+            }
+
+            loadLevel(level, resetScore = false) {
+                if (this.connectorHideTimer) {
+                    clearTimeout(this.connectorHideTimer);
+                    this.connectorHideTimer = null;
+                }
+
+                this.currentLevel = Math.max(1, Math.min(this.totalLevels, level));
+                this.levelSelectEl.value = String(this.currentLevel);
+
+                if (resetScore) {
+                    this.score = 0;
+                }
+
+                const cfg = this.getLevelConfig(this.currentLevel);
+                this.rows = cfg.rows;
+                this.cols = cfg.cols;
+                this.levelDuration = cfg.duration;
+                this.timeRemaining = cfg.duration;
+                this.shiftMode = cfg.shiftMode;
+
+                this.selectedPos = null;
+                this.hintPair = null;
+                this.activeConnectorPath = null;
+                this.isResolvingMatch = false;
+                this.comboCount = 0;
+                this.lastMatchTime = 0;
+
+                // Cấp lại lượt gợi ý & xáo trộn mỗi màn
+                this.hintsLeft = 3 + Math.floor((this.currentLevel - 1) / 3);
+                this.shufflesLeft = 3 + Math.floor((this.currentLevel - 1) / 3);
+
+                this.closeModal();
+                this.phase = 'playing';
+                this.updatePauseButtonUI();
+
+                document.documentElement.style.setProperty('--cols', String(this.cols));
+                document.documentElement.style.setProperty('--rows', String(this.rows));
+                this.shiftModeTagEl.textContent = this.getShiftLabel(this.shiftMode);
+
+                this.generateBoardPairs(cfg.speciesCount);
+                this.renderGridDOM();
+                this.resizeConnectorCanvas();
+                this.updateHud();
+                this.updateTimerBarUI();
+                this.setStatus(
+                    this.shiftMode === 'none'
+                        ? `Màn ${this.currentLevel}: Ghép các cặp thú giống nhau nhé!`
+                        : `Màn ${this.currentLevel}: ${this.getShiftLabel(this.shiftMode)} sau mỗi cặp ghép!`,
+                    'highlight'
+                );
+            }
+
+            // Tạo các cặp thú cân bằng và đặt lên bàn cờ, đảm bảo có ít nhất 1 nước đi hợp lệ
+            generateBoardPairs(speciesCount) {
+                const chosenIds = ANIMAL_CATALOG.slice(0, speciesCount).map(a => a.id);
+                const totalCells = this.rows * this.cols;
+                const pairCount = totalCells / 2;
+
+                const pool = [];
+                for (let i = 0; i < pairCount; i++) {
+                    const animalId = chosenIds[i % chosenIds.length];
+                    pool.push(animalId, animalId);
+                }
+
+                this.shuffleArray(pool);
+
+                this.grid = Array.from({ length: this.rows }, (_, r) =>
+                    Array.from({ length: this.cols }, (_, c) => pool[r * this.cols + c])
+                );
+
+                // Nếu tình cờ chưa có cặp nối được nào, xáo trộn lại ngay
+                if (!this.findAnyValidPair()) {
+                    this.shuffleRemainingTiles(false);
+                }
+            }
+
+            shuffleArray(arr) {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+            }
+
+            // Render lưới DOM các ô con vật
+            renderGridDOM(animateIn = false) {
+                this.tileGridEl.innerHTML = '';
+                this.tileElements = Array.from({ length: this.rows }, () => Array(this.cols).fill(null));
+
+                for (let r = 0; r < this.rows; r++) {
+                    for (let c = 0; c < this.cols; c++) {
+                        const animalId = this.grid[r][c];
+                        const tileEl = document.createElement('button');
+                        tileEl.type = 'button';
+                        tileEl.className = 'pikachu-tile';
+                        tileEl.dataset.r = String(r);
+                        tileEl.dataset.c = String(c);
+
+                        if (animalId === null) {
+                            tileEl.classList.add('empty');
+                            tileEl.setAttribute('aria-label', 'Ô trống');
+                        } else {
+                            const animal = ANIMAL_CATALOG[animalId];
+                            tileEl.style.background = `linear-gradient(180deg, #ffffff 0%, ${animal.bg} 100%)`;
+                            tileEl.style.borderColor = animal.border;
+                            tileEl.innerHTML = ANIMAL_SVG_CACHE[animalId];
+                            tileEl.setAttribute('aria-label', animal.name);
+                            if (animateIn) {
+                                tileEl.classList.add('shuffling-in');
+                            }
+                        }
+
+                        tileEl.addEventListener('click', () => {
+                            this.handleTileClick(r, c);
+                        });
+
+                        this.tileGridEl.appendChild(tileEl);
+                        this.tileElements[r][c] = tileEl;
+                    }
+                }
+
+                this.applySelectionAndHintHighlights();
+            }
+
+            applySelectionAndHintHighlights() {
+                for (let r = 0; r < this.rows; r++) {
+                    for (let c = 0; c < this.cols; c++) {
+                        const el = this.tileElements[r]?.[c];
+                        if (!el) continue;
+
+                        const isSelected = Boolean(this.selectedPos && this.selectedPos.r === r && this.selectedPos.c === c);
+                        const isHinted = Boolean(
+                            this.hintPair &&
+                            ((this.hintPair[0].r === r && this.hintPair[0].c === c) ||
+                             (this.hintPair[1].r === r && this.hintPair[1].c === c))
+                        );
+
+                        el.classList.toggle('selected', isSelected);
+                        el.classList.toggle('hinted', isHinted);
+                    }
+                }
+            }
+
+            // Xử lý khi người chơi bấm vào một ô con vật
+            handleTileClick(r, c) {
+                if (this.phase !== 'playing' || this.isResolvingMatch) return;
+                const animalId = this.grid[r][c];
+                if (animalId === null) return;
+
+                // Nếu chưa chọn ô nào
+                if (!this.selectedPos) {
+                    this.selectedPos = { r, c };
+                    this.sound.playClick();
+                    this.applySelectionAndHintHighlights();
+                    return;
+                }
+
+                // Nếu bấm lại đúng ô đang chọn -> bỏ chọn
+                if (this.selectedPos.r === r && this.selectedPos.c === c) {
+                    this.selectedPos = null;
+                    this.sound.playClick();
+                    this.applySelectionAndHintHighlights();
+                    return;
+                }
+
+                const first = this.selectedPos;
+                const second = { r, c };
+                const firstId = this.grid[first.r][first.c];
+                const secondId = this.grid[second.r][second.c];
+
+                // Kiểm tra cùng loại thú và có đường nối tối đa 2 lần bẻ góc (3 đoạn thẳng)
+                if (firstId === secondId) {
+                    const path = this.findConnectPath(first.r, first.c, second.r, second.c);
+                    if (path) {
+                        this.resolveMatchedPair(first, second, path);
+                        return;
+                    }
+                }
+
+                // Không ghép được: nháy đỏ rung nhẹ ô vừa bấm và chuyển lựa chọn sang ô thứ 2 cho thao tác nhanh
+                this.sound.playInvalid();
+                const secondEl = this.tileElements[second.r]?.[second.c];
+                if (secondEl) {
+                    secondEl.classList.remove('invalid-shake');
+                    void secondEl.offsetWidth;
+                    secondEl.classList.add('invalid-shake');
+                    setTimeout(() => secondEl.classList.remove('invalid-shake'), 300);
+                }
+
+                this.selectedPos = { r: second.r, c: second.c };
+                this.applySelectionAndHintHighlights();
+                this.setStatus('2 ô này chưa thể nối với nhau (cần cùng loài & tối đa 2 lần bẻ góc).', 'warn');
+            }
+
+            /**
+             * Thuật toán tìm đường nối chuẩn Pikachu (Taiwan / Kawai):
+             * - Tọa độ lưới mở rộng gồm cả viền ngoài bàn cờ:
+             *   hàng từ -1 đến this.rows, cột từ -1 đến this.cols.
+             * - Ô (r, c) được coi là đi qua được nếu nó trống (null) hoặc chính là ô đích (r2, c2).
+             * - Đường đi hợp lệ có tối đa 2 lần bẻ góc (tức tối đa 3 đoạn thẳng ngang/dọc).
+             * - Trả về mảng các đỉnh gấp khúc / nối tiếp [{ r, c }, ...] nếu tìm thấy, ngược lại trả về null.
+             */
+            findConnectPath(r1, c1, r2, c2) {
+                if (r1 === r2 && c1 === c2) return null;
+                if (this.grid[r1][c1] === null || this.grid[r2][c2] === null) return null;
+                if (this.grid[r1][c1] !== this.grid[r2][c2]) return null;
+
+                const minR = -1;
+                const maxR = this.rows;
+                const minC = -1;
+                const maxC = this.cols;
+
+                const isPassable = (r, c) => {
+                    if (r < minR || r > maxR || c < minC || c > maxC) return false;
+                    // Vành viền ngoài bàn cờ luôn đi qua được
+                    if (r === -1 || r === this.rows || c === -1 || c === this.cols) return true;
+                    // Ô đích được phép đi tới để hoàn tất kết nối
+                    if (r === r2 && c === c2) return true;
+                    // Ô xuất phát là điểm bắt đầu
+                    if (r === r1 && c === c1) return true;
+                    return this.grid[r][c] === null;
+                };
+
+                // Kiểm tra đoạn thẳng nối (ra, ca) -> (rb, cb) có toàn bộ ô trung gian đi qua được không
+                const clearLine = (ra, ca, rb, cb) => {
+                    if (ra === rb) {
+                        const start = Math.min(ca, cb);
+                        const end = Math.max(ca, cb);
+                        for (let c = start + 1; c < end; c++) {
+                            if (!isPassable(ra, c)) return false;
+                        }
+                        return true;
+                    }
+                    if (ca === cb) {
+                        const start = Math.min(ra, rb);
+                        const end = Math.max(ra, rb);
+                        for (let r = start + 1; r < end; r++) {
+                            if (!isPassable(r, ca)) return false;
+                        }
+                        return true;
+                    }
+                    return false;
+                };
+
+                // 1. Đường thẳng (0 lần bẻ góc)
+                if ((r1 === r2 || c1 === c2) && clearLine(r1, c1, r2, c2)) {
+                    return [{ r: r1, c: c1 }, { r: r2, c: c2 }];
+                }
+
+                // 2. Đường gấp khúc chữ L (1 lần bẻ góc qua đỉnh góc G)
+                const corners1 = [
+                    { r: r1, c: c2 },
+                    { r: r2, c: c1 }
+                ];
+                for (const g of corners1) {
+                    if (
+                        isPassable(g.r, g.c) &&
+                        clearLine(r1, c1, g.r, g.c) &&
+                        clearLine(g.r, g.c, r2, c2)
+                    ) {
+                        return [{ r: r1, c: c1 }, g, { r: r2, c: c2 }];
+                    }
+                }
+
+                // 3. Đường gấp khúc chữ Z / U (2 lần bẻ góc qua 2 điểm nối G1 -> G2)
+                // Quét các đường ngang qua r1 và dọc qua c1 để tìm điểm bẻ góc đầu tiên
+                // Quét theo hàng r từ minR đến maxR
+                for (let r = minR; r <= maxR; r++) {
+                    const g1 = { r, c: c1 };
+                    const g2 = { r, c: c2 };
+                    if (
+                        isPassable(g1.r, g1.c) &&
+                        isPassable(g2.r, g2.c) &&
+                        clearLine(r1, c1, g1.r, g1.c) &&
+                        clearLine(g1.r, g1.c, g2.r, g2.c) &&
+                        clearLine(g2.r, g2.c, r2, c2)
+                    ) {
+                        return [{ r: r1, c: c1 }, g1, g2, { r: r2, c: c2 }];
+                    }
+                }
+
+                // Quét theo cột c từ minC đến maxC
+                for (let c = minC; c <= maxC; c++) {
+                    const g1 = { r: r1, c };
+                    const g2 = { r: r2, c };
+                    if (
+                        isPassable(g1.r, g1.c) &&
+                        isPassable(g2.r, g2.c) &&
+                        clearLine(r1, c1, g1.r, g1.c) &&
+                        clearLine(g1.r, g1.c, g2.r, g2.c) &&
+                        clearLine(g2.r, g2.c, r2, c2)
+                    ) {
+                        return [{ r: r1, c: c1 }, g1, g2, { r: r2, c: c2 }];
+                    }
+                }
+
+                return null;
+            }
+
+            // Xử lý khi ghép thành công 1 cặp thú
+            resolveMatchedPair(pos1, pos2, path) {
+                this.isResolvingMatch = true;
+                this.selectedPos = null;
+                this.hintPair = null;
+                this.applySelectionAndHintHighlights();
+
+                // Tính Combo
+                const now = performance.now();
+                if (now - this.lastMatchTime <= this.comboWindowMs) {
+                    this.comboCount = Math.min(8, this.comboCount + 1);
+                } else {
+                    this.comboCount = 1;
+                }
+                this.lastMatchTime = now;
+
+                const basePts = 20 + (this.currentLevel - 1) * 5;
+                const comboBonusPts = (this.comboCount - 1) * 10;
+                const totalEarned = basePts + comboBonusPts;
+
+                // Cộng thưởng thời gian nhẹ (đặc biệt khi có combo)
+                const timeReward = this.comboCount >= 2 ? 1.5 : 0.8;
+                this.timeRemaining = Math.min(this.levelDuration, this.timeRemaining + timeReward);
+
+                this.addScore(totalEarned);
+                this.sound.playMatch(this.comboCount);
+                this.showScoreBonusPopup(`+${totalEarned}`);
+
+                // Vẽ đường nối phát sáng trong ~310ms trước khi ô biến mất
+                this.activeConnectorPath = path;
+                this.drawConnectorPath();
+
+                const el1 = this.tileElements[pos1.r]?.[pos1.c];
+                const el2 = this.tileElements[pos2.r]?.[pos2.c];
+                if (el1) el1.classList.add('matched-out');
+                if (el2) el2.classList.add('matched-out');
+
+                this.setStatus(
+                    this.comboCount > 1
+                        ? `Combo x${this.comboCount}! +${totalEarned} điểm (+${timeReward.toFixed(1)}s).`
+                        : `Ghép cặp thành công! +${totalEarned} điểm (+${timeReward.toFixed(1)}s).`,
+                    'success'
+                );
+
+                if (this.connectorHideTimer) clearTimeout(this.connectorHideTimer);
+                this.connectorHideTimer = setTimeout(() => {
+                    this.activeConnectorPath = null;
+                    this.clearConnectorCanvas();
+
+                    this.grid[pos1.r][pos1.c] = null;
+                    this.grid[pos2.r][pos2.c] = null;
+
+                    // Áp dụng cơ chế dồn ô của màn chơi (nếu có)
+                    if (this.shiftMode !== 'none') {
+                        this.applyBoardShift(this.shiftMode);
+                    }
+
+                    this.renderGridDOM(false);
+                    this.updateHud();
+
+                    // Kiểm tra hoàn thành màn
+                    if (this.getRemainingPairsCount() === 0) {
+                        this.handleLevelClear();
+                        this.isResolvingMatch = false;
+                        return;
+                    }
+
+                    // Kiểm tra còn cặp hợp lệ nào không; nếu hết thì tự động xáo trộn
+                    if (!this.findAnyValidPair()) {
+                        this.shuffleRemainingTiles(true);
+                    }
+
+                    this.isResolvingMatch = false;
+                }, 310);
+            }
+
+            // Dồn các ô còn lại theo hướng của màn (trái, xuống, lên, phải)
+            applyBoardShift(mode) {
+                if (mode === 'left') {
+                    for (let r = 0; r < this.rows; r++) {
+                        const nonEmpty = this.grid[r].filter(v => v !== null);
+                        while (nonEmpty.length < this.cols) nonEmpty.push(null);
+                        this.grid[r] = nonEmpty;
+                    }
+                } else if (mode === 'right') {
+                    for (let r = 0; r < this.rows; r++) {
+                        const nonEmpty = this.grid[r].filter(v => v !== null);
+                        while (nonEmpty.length < this.cols) nonEmpty.unshift(null);
+                        this.grid[r] = nonEmpty;
+                    }
+                } else if (mode === 'up') {
+                    for (let c = 0; c < this.cols; c++) {
+                        const colVals = [];
+                        for (let r = 0; r < this.rows; r++) {
+                            if (this.grid[r][c] !== null) colVals.push(this.grid[r][c]);
+                        }
+                        while (colVals.length < this.rows) colVals.push(null);
+                        for (let r = 0; r < this.rows; r++) {
+                            this.grid[r][c] = colVals[r];
+                        }
+                    }
+                } else if (mode === 'down') {
+                    for (let c = 0; c < this.cols; c++) {
+                        const colVals = [];
+                        for (let r = 0; r < this.rows; r++) {
+                            if (this.grid[r][c] !== null) colVals.push(this.grid[r][c]);
+                        }
+                        while (colVals.length < this.rows) colVals.unshift(null);
+                        for (let r = 0; r < this.rows; r++) {
+                            this.grid[r][c] = colVals[r];
+                        }
+                    }
+                }
+            }
+
+            // Tìm 1 cặp bất kỳ còn nối được trên bàn cờ (dùng cho Gợi ý & kiểm tra bế tắc)
+            findAnyValidPair() {
+                const positionsByType = new Map();
+                for (let r = 0; r < this.rows; r++) {
+                    for (let c = 0; c < this.cols; c++) {
+                        const val = this.grid[r][c];
+                        if (val !== null) {
+                            if (!positionsByType.has(val)) positionsByType.set(val, []);
+                            positionsByType.get(val).push({ r, c });
+                        }
+                    }
+                }
+
+                for (const list of positionsByType.values()) {
+                    for (let i = 0; i < list.length; i++) {
+                        for (let j = i + 1; j < list.length; j++) {
+                            const p1 = list[i];
+                            const p2 = list[j];
+                            const path = this.findConnectPath(p1.r, p1.c, p2.r, p2.c);
+                            if (path) {
+                                return { a: p1, b: p2, path };
+                            }
+                        }
+                    }
+                }
+                return null;
+            }
+
+            // Nút Gợi ý
+            triggerHint() {
+                if (this.phase !== 'playing' || this.isResolvingMatch) return;
+                if (this.hintsLeft <= 0) {
+                    this.setStatus('Bạn đã dùng hết lượt Gợi ý ở màn này!', 'warn');
+                    this.sound.playInvalid();
+                    return;
+                }
+
+                const pair = this.findAnyValidPair();
+                if (!pair) {
+                    this.shuffleRemainingTiles(true);
+                    return;
+                }
+
+                this.hintsLeft--;
+                this.hintPair = [pair.a, pair.b];
+                this.selectedPos = { r: pair.a.r, c: pair.a.c };
+                this.sound.playClick();
+                this.applySelectionAndHintHighlights();
+                this.updateHud();
+                this.setStatus('Đã làm nổi bật một cặp thú có thể ghép nối!', 'highlight');
+            }
+
+            // Xáo trộn các ô còn lại trên bàn cờ
+            shuffleRemainingTiles(isAuto = false) {
+                if (this.phase !== 'playing' || this.isResolvingMatch) return;
+
+                if (!isAuto) {
+                    if (this.shufflesLeft <= 0) {
+                        this.setStatus('Bạn đã dùng hết lượt Xáo trộn ở màn này!', 'warn');
+                        this.sound.playInvalid();
+                        return;
+                    }
+                    this.shufflesLeft--;
+                }
+
+                const coords = [];
+                const values = [];
+                for (let r = 0; r < this.rows; r++) {
+                    for (let c = 0; c < this.cols; c++) {
+                        if (this.grid[r][c] !== null) {
+                            coords.push({ r, c });
+                            values.push(this.grid[r][c]);
+                        }
+                    }
+                }
+
+                if (values.length < 2) return;
+
+                let attempts = 0;
+                do {
+                    this.shuffleArray(values);
+                    for (let i = 0; i < coords.length; i++) {
+                        this.grid[coords[i].r][coords[i].c] = values[i];
+                    }
+                    attempts++;
+                } while (!this.findAnyValidPair() && attempts < 30);
+
+                this.selectedPos = null;
+                this.hintPair = null;
+                this.sound.playShuffle();
+                this.renderGridDOM(true);
+                this.updateHud();
+
+                if (isAuto) {
+                    this.setStatus('Hết nước đi hợp lệ — Đã tự động xáo trộn các ô còn lại!', 'highlight');
+                } else {
+                    this.setStatus('Đã xáo trộn lại vị trí các ô thú cưng.', 'highlight');
+                }
+            }
+
+            // Vẽ đường nối gấp khúc phát sáng lên Canvas
+            resizeConnectorCanvas() {
+                const rect = this.boardInnerEl.getBoundingClientRect();
+                if (rect.width <= 0 || rect.height <= 0) return;
+                const dpr = Math.min(window.devicePixelRatio || 1, 3);
+                this.connectorCanvas.width = Math.floor(rect.width * dpr);
+                this.connectorCanvas.height = Math.floor(rect.height * dpr);
+                this.connectorCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                if (this.activeConnectorPath) {
+                    this.drawConnectorPath();
+                }
+            }
+
+            clearConnectorCanvas() {
+                const rect = this.boardInnerEl.getBoundingClientRect();
+                this.connectorCtx.clearRect(0, 0, rect.width, rect.height);
+            }
+
+            drawConnectorPath() {
+                if (!this.activeConnectorPath || this.activeConnectorPath.length < 2) return;
+                const rect = this.boardInnerEl.getBoundingClientRect();
+                const w = rect.width;
+                const h = rect.height;
+                if (w <= 0 || h <= 0) return;
+
+                const cellW = w / this.cols;
+                const cellH = h / this.rows;
+
+                // Quy đổi tọa độ lưới mở rộng (-1 .. rows/cols) sang tọa độ pixel trên boardInner
+                const toPx = (pt) => ({
+                    x: (pt.c + 0.5) * cellW,
+                    y: (pt.r + 0.5) * cellH
+                });
+
+                const pts = this.activeConnectorPath.map(toPx);
+                const ctx = this.connectorCtx;
+
+                ctx.clearRect(0, 0, w, h);
+                ctx.save();
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                // Lớp hào quang xanh ngọc / vàng cam
+                ctx.shadowColor = '#f59e0b';
+                ctx.shadowBlur = 14;
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = Math.max(4, Math.min(cellW, cellH) * 0.14);
+
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                for (let i = 1; i < pts.length; i++) {
+                    ctx.lineTo(pts[i].x, pts[i].y);
+                }
+                ctx.stroke();
+
+                // Lớp lõi sáng trắng-xanh ngọc bên trong
+                ctx.shadowBlur = 4;
+                ctx.strokeStyle = '#ecfeff';
+                ctx.lineWidth = Math.max(2, Math.min(cellW, cellH) * 0.06);
+                ctx.stroke();
+
+                // Vẽ chấm tròn tại các điểm đầu, điểm gấp khúc và điểm cuối
+                for (const p of pts) {
+                    ctx.fillStyle = '#f97316';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, Math.max(3.5, Math.min(cellW, cellH) * 0.1), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+
+            // Vòng lặp thời gian thực cho thanh thời gian & Combo
+            startMainLoop() {
+                const tick = (now) => {
+                    const dt = Math.min(0.25, (now - this.lastFrameTime) / 1000);
+                    this.lastFrameTime = now;
+
+                    if (this.phase === 'playing') {
+                        this.timeRemaining -= dt;
+                        if (this.timeRemaining <= 0) {
+                            this.timeRemaining = 0;
+                            this.updateTimerBarUI();
+                            this.handleTimeOut();
+                        } else {
+                            this.updateTimerBarUI();
+                        }
+
+                        if (this.comboCount > 0 && now - this.lastMatchTime > this.comboWindowMs) {
+                            this.comboCount = 0;
+                            this.updateComboUI();
+                        }
+                    }
+
+                    this.animFrameId = requestAnimationFrame(tick);
+                };
+                this.animFrameId = requestAnimationFrame(tick);
+            }
+
+            updateTimerBarUI() {
+                const ratio = Math.max(0, Math.min(1, this.timeRemaining / this.levelDuration));
+                this.timerBarFillEl.style.width = `${(ratio * 100).toFixed(1)}%`;
+
+                this.timerBarFillEl.classList.remove('warning', 'danger');
+                if (ratio <= 0.2) {
+                    this.timerBarFillEl.classList.add('danger');
+                } else if (ratio <= 0.45) {
+                    this.timerBarFillEl.classList.add('warning');
+                }
+
+                const secCeil = Math.ceil(this.timeRemaining);
+                const mins = Math.floor(secCeil / 60);
+                const secs = secCeil % 60;
+                this.timeTextEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            updateComboUI() {
+                if (this.comboCount >= 2) {
+                    this.comboBadgeEl.textContent = `🔥 Combo x${this.comboCount}`;
+                    this.comboBadgeEl.classList.add('active');
+                } else {
+                    this.comboBadgeEl.classList.remove('active');
+                }
+            }
+
+            getRemainingPairsCount() {
+                if (!Array.isArray(this.grid) || this.grid.length === 0) return 0;
+                let filled = 0;
+                for (let r = 0; r < this.rows; r++) {
+                    const row = this.grid[r];
+                    if (!Array.isArray(row)) continue;
+                    for (let c = 0; c < this.cols; c++) {
+                        if (row[c] !== null && row[c] !== undefined) filled++;
+                    }
+                }
+                return Math.floor(filled / 2);
+            }
+
+            addScore(pts) {
+                this.score += pts;
+                if (this.score > this.bestScore) {
+                    this.bestScore = this.score;
+                    this.saveBestScore(this.bestScore);
+                }
+                this.updateHud();
+            }
+
+            showScoreBonusPopup(label) {
+                const pop = document.createElement('span');
+                pop.className = 'float-bonus';
+                pop.textContent = label;
+                this.scorePillEl.appendChild(pop);
+                setTimeout(() => pop.remove(), 860);
+            }
+
+            updateHud() {
+                this.hudLevelEl.textContent = `${this.currentLevel}/${this.totalLevels}`;
+                this.hudScoreEl.textContent = this.score;
+                this.hudBestEl.textContent = this.bestScore;
+                this.hudMaxLevelEl.textContent = this.maxLevelReached;
+
+                this.pairsLeftTextEl.textContent = `• Còn ${this.getRemainingPairsCount()} cặp`;
+                this.hintCountEl.textContent = this.hintsLeft;
+                this.shuffleCountEl.textContent = this.shufflesLeft;
+
+                this.hintBtn.disabled = this.hintsLeft <= 0 || this.phase !== 'playing';
+                this.shuffleBtn.disabled = this.shufflesLeft <= 0 || this.phase !== 'playing';
+                this.updateComboUI();
+            }
+
+            setStatus(msg, tone = '') {
+                this.statusMsgEl.textContent = msg;
+                this.statusMsgEl.className = 'msg';
+                if (tone) this.statusMsgEl.classList.add(tone);
+            }
+
+            togglePause() {
+                if (this.phase === 'playing') {
+                    this.phase = 'paused';
+                    this.updatePauseButtonUI();
+                    this.openModal({
+                        icon: '⏸️',
+                        title: 'Đang tạm dừng',
+                        desc: `Bạn đang ở Màn ${this.currentLevel}. Nhấn Tiếp tục để quay lại bàn cờ.`,
+                        showStats: false,
+                        secondaryText: 'Chơi lại màn',
+                        onSecondary: () => this.loadLevel(this.currentLevel, false),
+                        primaryText: 'Tiếp tục',
+                        primarySuccess: false,
+                        onPrimary: () => this.togglePause()
+                    });
+                } else if (this.phase === 'paused') {
+                    this.phase = 'playing';
+                    this.lastFrameTime = performance.now();
+                    this.updatePauseButtonUI();
+                    this.closeModal();
+                }
+            }
+
+            updatePauseButtonUI() {
+                const isPaused = this.phase === 'paused';
+                this.pauseIconEl.textContent = isPaused ? '▶️' : '⏸️';
+                this.pauseLabelEl.textContent = isPaused ? 'Tiếp tục' : 'Tạm dừng';
+                this.pauseBtn.classList.toggle('paused-state', isPaused);
+            }
+
+            handleLevelClear() {
+                this.sound.playLevelUp();
+                const timeBonus = Math.round(this.timeRemaining) * 5 + this.currentLevel * 50;
+                this.addScore(timeBonus);
+
+                if (this.currentLevel >= this.maxLevelReached && this.currentLevel < this.totalLevels) {
+                    this.maxLevelReached = this.currentLevel + 1;
+                    this.saveMaxLevel(this.maxLevelReached);
+                } else if (this.currentLevel === this.totalLevels) {
+                    this.maxLevelReached = this.totalLevels;
+                    this.saveMaxLevel(this.maxLevelReached);
+                }
+                this.updateHud();
+
+                if (this.currentLevel >= this.totalLevels) {
+                    this.phase = 'all_clear';
+                    this.openModal({
+                        icon: '🏆',
+                        title: 'Chinh phục toàn bộ 10 màn!',
+                        desc: 'Xuất sắc! Bạn đã hoàn thành tất cả các màn của Pikachu Kawai.',
+                        showStats: true,
+                        bonusText: `+${timeBonus}`,
+                        secondaryText: 'Chơi lại từ Màn 1',
+                        onSecondary: () => this.loadLevel(1, true),
+                        primaryText: 'Chơi lại Màn 10',
+                        primarySuccess: true,
+                        onPrimary: () => this.loadLevel(this.totalLevels, false)
+                    });
+                } else {
+                    this.phase = 'level_clear';
+                    this.openModal({
+                        icon: '🎉',
+                        title: `Hoàn thành Màn ${this.currentLevel}!`,
+                        desc: `Sẵn sàng bước vào Màn ${this.currentLevel + 1} (${this.getShiftLabel(this.getLevelConfig(this.currentLevel + 1).shiftMode)})?`,
+                        showStats: true,
+                        bonusText: `+${timeBonus}`,
+                        secondaryText: 'Chơi lại màn',
+                        onSecondary: () => this.loadLevel(this.currentLevel, false),
+                        primaryText: `Màn ${this.currentLevel + 1}`,
+                        primarySuccess: true,
+                        onPrimary: () => this.loadLevel(this.currentLevel + 1, false)
+                    });
+                }
+            }
+
+            handleTimeOut() {
+                this.phase = 'time_up';
+                this.selectedPos = null;
+                this.hintPair = null;
+                this.applySelectionAndHintHighlights();
+                this.sound.playGameOver();
+
+                this.openModal({
+                    icon: '⏰',
+                    title: 'Hết giờ rồi!',
+                    desc: `Thời gian ở Màn ${this.currentLevel} đã kết thúc (còn ${this.getRemainingPairsCount()} cặp).`,
+                    showStats: true,
+                    bonusText: '+0',
+                    secondaryText: 'Về Màn 1',
+                    onSecondary: () => this.loadLevel(1, true),
+                    primaryText: 'Chơi lại màn',
+                    primarySuccess: false,
+                    onPrimary: () => this.loadLevel(this.currentLevel, false)
+                });
+            }
+
+            openModal(opts) {
+                this.modalIconEl.textContent = opts.icon;
+                this.modalTitleEl.textContent = opts.title;
+                this.modalDescEl.textContent = opts.desc;
+
+                if (opts.showStats) {
+                    this.modalStatsBoxEl.style.display = 'grid';
+                    this.modalScoreEl.textContent = String(this.score);
+                    this.modalBonusEl.textContent = opts.bonusText || '+0';
+                } else {
+                    this.modalStatsBoxEl.style.display = 'none';
+                }
+
+                this.modalSecondaryBtn.textContent = opts.secondaryText;
+                this.modalPrimaryBtn.textContent = opts.primaryText;
+                this.modalPrimaryBtn.classList.toggle('success', Boolean(opts.primarySuccess));
+
+                this.modalSecondaryBtn.onclick = opts.onSecondary;
+                this.modalPrimaryBtn.onclick = opts.onPrimary;
+
+                this.modalBackdrop.classList.add('open');
+            }
+
+            closeModal() {
+                this.modalBackdrop.classList.remove('open');
+            }
+
+            bindEvents() {
+                this.hintBtn.addEventListener('click', () => this.triggerHint());
+                this.shuffleBtn.addEventListener('click', () => this.shuffleRemainingTiles(false));
+                this.pauseBtn.addEventListener('click', () => this.togglePause());
+                this.restartBtn.addEventListener('click', () => this.loadLevel(this.currentLevel, false));
+
+                this.levelSelectEl.addEventListener('change', (e) => {
+                    const targetLvl = parseInt(e.target.value, 10) || 1;
+                    this.loadLevel(targetLvl, false);
+                });
+
+                this.soundBtn.addEventListener('click', () => {
+                    this.sound.enabled = !this.sound.enabled;
+                    this.soundIconEl.textContent = this.sound.enabled ? '🔊' : '🔇';
+                });
+
+                // Phím tắt trên laptop: H = Gợi ý, S = Xáo trộn, P/Space = Tạm dừng, R = Chơi lại màn, M = Âm thanh
+                window.addEventListener('keydown', (e) => {
+                    if (e.code === 'Space') {
+                        e.preventDefault();
+                    }
+
+                    if (e.code === 'KeyH') {
+                        this.triggerHint();
+                    } else if (e.code === 'KeyS') {
+                        this.shuffleRemainingTiles(false);
+                    } else if (e.code === 'KeyP' || e.code === 'Space') {
+                        if (this.phase === 'playing' || this.phase === 'paused') {
+                            this.togglePause();
+                        }
+                    } else if (e.code === 'KeyR') {
+                        this.loadLevel(this.currentLevel, false);
+                    } else if (e.code === 'KeyM') {
+                        this.sound.enabled = !this.sound.enabled;
+                        this.soundIconEl.textContent = this.sound.enabled ? '🔊' : '🔇';
+                    }
+                }, { passive: false });
+
+                window.addEventListener('resize', () => {
+                    this.resizeConnectorCanvas();
+                });
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            new PikachuTaiwanGame();
+        });
+    </script>
+</body>
+</html>

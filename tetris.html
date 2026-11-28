@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tetris - Xếp Hình Khối</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-top: #090d16;
+            --bg-bottom: #111827;
+            --panel-bg: rgba(17, 24, 39, 0.9);
+            --card-bg: rgba(30, 41, 59, 0.78);
+            --border-subtle: rgba(148, 163, 184, 0.16);
+            --border-strong: rgba(148, 163, 184, 0.3);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-deep: #0284c7;
+            --success: #22c55e;
+            --warning: #fbbf24;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: radial-gradient(circle at 50% 0%, #172542 0%, var(--bg-top) 58%, #05080f 100%);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 10px 18px;
+        }
+
+        .tetris-shell {
+            width: 100%;
+            max-width: 720px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Header trên cùng */
+        .top-header {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 9px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #38bdf8, #a855f7, #f43f5e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.32);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: clamp(1.15rem, 4vw, 1.4rem);
+            font-weight: 900;
+            letter-spacing: -0.4px;
+            line-height: 1.15;
+        }
+
+        .brand-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn {
+            border: 1px solid var(--border-subtle);
+            background-color: rgba(30, 41, 59, 0.85);
+            color: var(--text-main);
+            border-radius: 10px;
+            height: 36px;
+            padding: 0 11px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.14s ease;
+            touch-action: manipulation;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: #334155;
+            border-color: var(--border-strong);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        .btn.active-pause {
+            background-color: rgba(251, 191, 36, 0.16);
+            border-color: var(--warning);
+            color: #fde68a;
+        }
+
+        /* Khu vực chơi chính: Cột trái (Hold + Chỉ số) | Bàn chơi giữa | Cột phải (Next + Chỉ số) */
+        .play-arena {
+            display: grid;
+            grid-template-columns: 146px minmax(0, 1fr) 146px;
+            gap: 10px;
+            align-items: start;
+        }
+
+        .side-column {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .side-card {
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 9px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+            position: relative;
+        }
+
+        .card-title {
+            font-size: 0.66rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.18rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.2;
+        }
+
+        .stat-number.score { color: #4ade80; }
+        .stat-number.best { color: var(--warning); }
+        .stat-number.level { color: var(--accent); }
+        .stat-number.lines { color: #c084fc; }
+
+        .score-float {
+            position: absolute;
+            top: -8px;
+            right: 6px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            color: #4ade80;
+            background: rgba(20, 83, 45, 0.92);
+            border: 1px solid rgba(74, 222, 128, 0.45);
+            padding: 1px 6px;
+            border-radius: 999px;
+            pointer-events: none;
+            animation: floatScore 820ms ease-out forwards;
+            z-index: 25;
+        }
+
+        @keyframes floatScore {
+            0% { opacity: 1; transform: translateY(0) scale(0.92); }
+            100% { opacity: 0; transform: translateY(-22px) scale(1.06); }
+        }
+
+        .mini-canvas-wrap {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #080d18;
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .mini-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .hold-hint-btn {
+            width: 100%;
+            border: 1px solid var(--border-subtle);
+            background: rgba(30, 41, 59, 0.7);
+            color: #cbd5e1;
+            border-radius: 8px;
+            padding: 4px 6px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+
+        .hold-hint-btn:hover:not(:disabled) {
+            background: #334155;
+            color: #ffffff;
+        }
+
+        .hold-hint-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Khung Canvas bàn chơi chính 10x20 */
+        .board-stage {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            aspect-ratio: 1 / 2;
+            margin: 0 auto;
+            background-color: #070b14;
+            border: 2px solid var(--border-strong);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+            touch-action: none;
+        }
+
+        .board-stage.shake {
+            animation: boardShake 0.25s ease;
+        }
+
+        @keyframes boardShake {
+            0%, 100% { transform: translateY(0); }
+            35% { transform: translateY(4px); }
+            70% { transform: translateY(-2px); }
+        }
+
+        #tetris-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Lớp phủ trạng thái (Bắt đầu / Tạm dừng / Game Over) */
+        .overlay-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            background: rgba(7, 11, 20, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .overlay-layer.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .overlay-card {
+            width: 100%;
+            max-width: 270px;
+            background: rgba(30, 41, 59, 0.96);
+            border: 1px solid var(--border-strong);
+            border-radius: 16px;
+            padding: 18px 14px;
+            text-align: center;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .record-badge {
+            display: none;
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #ffffff;
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 2px 9px;
+            border-radius: 999px;
+        }
+
+        .record-badge.show {
+            display: inline-block;
+        }
+
+        .overlay-title {
+            font-size: 1.35rem;
+            font-weight: 900;
+        }
+
+        .overlay-title.start-tone { color: var(--accent); }
+        .overlay-title.pause-tone { color: var(--warning); }
+        .overlay-title.over-tone { color: #f87171; }
+
+        .overlay-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .primary-btn {
+            width: 100%;
+            margin-top: 4px;
+            border: none;
+            border-radius: 11px;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            cursor: pointer;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #052e16;
+            box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
+            transition: transform 0.12s ease, filter 0.15s ease;
+        }
+
+        .primary-btn:hover {
+            filter: brightness(1.07);
+        }
+
+        .primary-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Bảng chỉ số gọn trên điện thoại (hiển thị khi màn hình hẹp) */
+        .mobile-hud-strip {
+            display: none;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .m-hud-box {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: 6px 4px;
+            text-align: center;
+            position: relative;
+        }
+
+        .m-hud-lbl {
+            display: block;
+            font-size: 0.58rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .m-hud-val {
+            display: block;
+            font-size: 0.96rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            margin-top: 1px;
+        }
+
+        .mobile-mini-previews {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        /* Cụm nút điều khiển cảm ứng cho điện thoại */
+        .touch-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            max-width: 440px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .touch-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 7px;
+        }
+
+        .pad-btn {
+            border: 1px solid var(--border-strong);
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            color: var(--text-main);
+            border-radius: 12px;
+            height: 48px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            box-shadow: 0 3px 0 #050811;
+            transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+            touch-action: manipulation;
+        }
+
+        .pad-btn:active, .pad-btn.pressed {
+            transform: translateY(2px);
+            background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+            border-color: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 1px 0 #050811;
+        }
+
+        .pad-btn.hard-drop {
+            background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+            border-color: #4ade80;
+            color: #ffffff;
+        }
+
+        .pad-btn.hard-drop:active, .pad-btn.hard-drop.pressed {
+            background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+        }
+
+        .footer-tip {
+            text-align: center;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .footer-tip kbd {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-strong);
+            border-radius: 5px;
+            padding: 1px 5px;
+            font-size: 0.67rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Responsive cho điện thoại */
+        @media (max-width: 640px) {
+            body {
+                padding: 8px 8px 16px;
+            }
+            .tetris-shell {
+                gap: 7px;
+            }
+            .play-arena {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 8px;
+            }
+            .side-column {
+                display: none;
+            }
+            .mobile-hud-strip {
+                display: grid;
+            }
+            .mobile-mini-previews {
+                display: grid;
+            }
+            .board-stage {
+                max-width: 295px;
+            }
+            .pad-btn {
+                height: 46px;
+                font-size: 0.92rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="tetris-shell">
+        <!-- Header tiêu đề & nút chức năng -->
+        <header class="top-header">
+            <div class="brand-box">
+                <div class="brand-logo">❖</div>
+                <div>
+                    <h1 class="brand-title">Tetris</h1>
+                    <p class="brand-sub">Xếp kín hàng ngang • Rơi nhanh • Combo ghi điểm</p>
+                </div>
+            </div>
+
+            <div class="top-actions">
+                <button class="btn" id="pause-btn" title="Tạm dừng / Tiếp tục (P / Esc)" disabled>
+                    <span id="pause-icon">⏸️</span>
+                    <span id="pause-label">Tạm dừng</span>
+                </button>
+                <button class="btn" id="restart-btn" title="Chơi lại (R)">
+                    <span>🔄</span>
+                    <span>Chơi lại</span>
+                </button>
+                <button class="btn" id="sound-btn" title="Bật / Tắt âm thanh (M)">
+                    <span id="sound-icon">🔊</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Chỉ số gọn trên điện thoại -->
+        <section class="mobile-hud-strip" aria-label="Thông số trên điện thoại">
+            <div class="m-hud-box" id="m-score-box">
+                <span class="m-hud-lbl">Điểm</span>
+                <span class="m-hud-val" style="color: #4ade80;" id="m-score">0</span>
+            </div>
+            <div class="m-hud-box">
+                <span class="m-hud-lbl">Kỷ lục</span>
+                <span class="m-hud-val" style="color: var(--warning);" id="m-best">0</span>
+            </div>
+            <div class="m-hud-box">
+                <span class="m-hud-lbl">Cấp độ</span>
+                <span class="m-hud-val" style="color: var(--accent);" id="m-level">1</span>
+            </div>
+            <div class="m-hud-box">
+                <span class="m-hud-lbl">Hàng xóa</span>
+                <span class="m-hud-val" style="color: #c084fc;" id="m-lines">0</span>
+            </div>
+        </section>
+
+        <!-- Khối giữ (Hold) & Khối tiếp theo (Next) gọn trên điện thoại -->
+        <section class="mobile-mini-previews" aria-label="Khối giữ và khối tiếp theo">
+            <div class="side-card" style="padding: 7px 8px;">
+                <span class="card-title">Giữ khối (C)</span>
+                <div class="mini-canvas-wrap" style="aspect-ratio: 16 / 7;">
+                    <canvas class="mini-canvas" id="m-hold-canvas"></canvas>
+                </div>
+            </div>
+            <div class="side-card" style="padding: 7px 8px;">
+                <span class="card-title">Tiếp theo</span>
+                <div class="mini-canvas-wrap" style="aspect-ratio: 16 / 7;">
+                    <canvas class="mini-canvas" id="m-next-canvas"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Khu vực chơi chính trên desktop/tablet -->
+        <div class="play-arena">
+            <!-- Cột trái: Giữ khối + Điểm + Kỷ lục -->
+            <aside class="side-column">
+                <div class="side-card">
+                    <span class="card-title">Giữ khối (Hold)</span>
+                    <div class="mini-canvas-wrap">
+                        <canvas class="mini-canvas" id="hold-canvas"></canvas>
+                    </div>
+                    <button class="hold-hint-btn" id="hold-btn" title="Đổi khối giữ (Phím C / Shift)">
+                        Đổi khối [C]
+                    </button>
+                </div>
+
+                <div class="side-card" id="score-side-card">
+                    <span class="card-title">Điểm số</span>
+                    <span class="stat-number score" id="hud-score">0</span>
+                </div>
+
+                <div class="side-card">
+                    <span class="card-title">Kỷ lục</span>
+                    <span class="stat-number best" id="hud-best">0</span>
+                </div>
+            </aside>
+
+            <!-- Bàn cờ chính 10x20 -->
+            <main class="board-stage" id="board-stage">
+                <canvas id="tetris-canvas"></canvas>
+
+                <div class="overlay-layer active" id="overlay-layer">
+                    <div class="overlay-card">
+                        <span class="record-badge" id="record-badge">🏆 Kỷ lục mới!</span>
+                        <h2 class="overlay-title start-tone" id="overlay-title">Sẵn sàng xếp khối!</h2>
+                        <p class="overlay-desc" id="overlay-desc">
+                            Dùng phím mũi tên / WASD hoặc vuốt để điều khiển khối rơi.
+                        </p>
+                        <button class="primary-btn" id="overlay-btn">Bắt đầu chơi</button>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Cột phải: Khối tiếp theo + Cấp độ + Hàng đã xóa -->
+            <aside class="side-column">
+                <div class="side-card">
+                    <span class="card-title">Tiếp theo</span>
+                    <div class="mini-canvas-wrap" style="aspect-ratio: 4 / 5.5;">
+                        <canvas class="mini-canvas" id="next-canvas"></canvas>
+                    </div>
+                </div>
+
+                <div class="side-card">
+                    <span class="card-title">Cấp độ</span>
+                    <span class="stat-number level" id="hud-level">1</span>
+                </div>
+
+                <div class="side-card">
+                    <span class="card-title">Hàng đã xóa</span>
+                    <span class="stat-number lines" id="hud-lines">0</span>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Nút điều khiển cảm ứng cho điện thoại -->
+        <section class="touch-controls" aria-label="Nút điều khiển cảm ứng">
+            <div class="touch-row">
+                <button class="pad-btn" data-action="left" aria-label="Sang trái">◀</button>
+                <button class="pad-btn" data-action="right" aria-label="Sang phải">▶</button>
+                <button class="pad-btn" data-action="rotate" aria-label="Xoay khối">↻ Xoay</button>
+                <button class="pad-btn" data-action="hold" aria-label="Giữ khối">⇄ Giữ</button>
+            </div>
+            <div class="touch-row" style="grid-template-columns: 1fr 1fr;">
+                <button class="pad-btn" data-action="softDrop" aria-label="Rơi nhanh">▼ Rơi chậm</button>
+                <button class="pad-btn hard-drop" data-action="hardDrop" aria-label="Thả rơi tức thì">⏬ Thả thẳng</button>
+            </div>
+        </section>
+
+        <!-- Hướng dẫn phím tắt trên laptop -->
+        <footer class="footer-tip">
+            Laptop: <kbd>←</kbd> <kbd>→</kbd> Trái/Phải • <kbd>↑</kbd>/<kbd>X</kbd> Xoay • <kbd>↓</kbd> Rơi nhanh • <kbd>Space</kbd> Thả thẳng • <kbd>C</kbd>/<kbd>Shift</kbd> Giữ khối • <kbd>P</kbd> Tạm dừng • <kbd>R</kbd> Chơi lại.
+        </footer>
+    </div>
+
+    <script>
+        /**
+         * Định nghĩa 7 khối Tetromino chuẩn (I, O, T, S, Z, J, L) và bảng màu sáng nổi bật
+         */
+        const TETROMINO_SHAPES = {
+            I: [
+                [
+                    [0, 0, 0, 0],
+                    [1, 1, 1, 1],
+                    [0, 0, 0, 0],
+                    [0, 0, 0, 0]
+                ],
+                [
+                    [0, 0, 1, 0],
+                    [0, 0, 1, 0],
+                    [0, 0, 1, 0],
+                    [0, 0, 1, 0]
+                ],
+                [
+                    [0, 0, 0, 0],
+                    [0, 0, 0, 0],
+                    [1, 1, 1, 1],
+                    [0, 0, 0, 0]
+                ],
+                [
+                    [0, 1, 0, 0],
+                    [0, 1, 0, 0],
+                    [0, 1, 0, 0],
+                    [0, 1, 0, 0]
+                ]
+            ],
+            O: [
+                [
+                    [0, 1, 1, 0],
+                    [0, 1, 1, 0],
+                    [0, 0, 0, 0],
+                    [0, 0, 0, 0]
+                ],
+                [
+                    [0, 1, 1, 0],
+                    [0, 1, 1, 0],
+                    [0, 0, 0, 0],
+                    [0, 0, 0, 0]
+                ],
+                [
+                    [0, 1, 1, 0],
+                    [0, 1, 1, 0],
+                    [0, 0, 0, 0],
+                    [0, 0, 0, 0]
+                ],
+                [
+                    [0, 1, 1, 0],
+                    [0, 1, 1, 0],
+                    [0, 0, 0, 0],
+                    [0, 0, 0, 0]
+                ]
+            ],
+            T: [
+                [
+                    [0, 1, 0],
+                    [1, 1, 1],
+                    [0, 0, 0]
+                ],
+                [
+                    [0, 1, 0],
+                    [0, 1, 1],
+                    [0, 1, 0]
+                ],
+                [
+                    [0, 0, 0],
+                    [1, 1, 1],
+                    [0, 1, 0]
+                ],
+                [
+                    [0, 1, 0],
+                    [1, 1, 0],
+                    [0, 1, 0]
+                ]
+            ],
+            S: [
+                [
+                    [0, 1, 1],
+                    [1, 1, 0],
+                    [0, 0, 0]
+                ],
+                [
+                    [0, 1, 0],
+                    [0, 1, 1],
+                    [0, 0, 1]
+                ],
+                [
+                    [0, 0, 0],
+                    [0, 1, 1],
+                    [1, 1, 0]
+                ],
+                [
+                    [1, 0, 0],
+                    [1, 1, 0],
+                    [0, 1, 0]
+                ]
+            ],
+            Z: [
+                [
+                    [1, 1, 0],
+                    [0, 1, 1],
+                    [0, 0, 0]
+                ],
+                [
+                    [0, 0, 1],
+                    [0, 1, 1],
+                    [0, 1, 0]
+                ],
+                [
+                    [0, 0, 0],
+                    [1, 1, 0],
+                    [0, 1, 1]
+                ],
+                [
+                    [0, 1, 0],
+                    [1, 1, 0],
+                    [1, 0, 0]
+                ]
+            ],
+            J: [
+                [
+                    [1, 0, 0],
+                    [1, 1, 1],
+                    [0, 0, 0]
+                ],
+                [
+                    [0, 1, 1],
+                    [0, 1, 0],
+                    [0, 1, 0]
+                ],
+                [
+                    [0, 0, 0],
+                    [1, 1, 1],
+                    [0, 0, 1]
+                ],
+                [
+                    [0, 1, 0],
+                    [0, 1, 0],
+                    [1, 1, 0]
+                ]
+            ],
+            L: [
+                [
+                    [0, 0, 1],
+                    [1, 1, 1],
+                    [0, 0, 0]
+                ],
+                [
+                    [0, 1, 0],
+                    [0, 1, 0],
+                    [0, 1, 1]
+                ],
+                [
+                    [0, 0, 0],
+                    [1, 1, 1],
+                    [1, 0, 0]
+                ],
+                [
+                    [1, 1, 0],
+                    [0, 1, 0],
+                    [0, 1, 0]
+                ]
+            ]
+        };
+
+        const PIECE_STYLES = {
+            I: { main: '#22d3ee', light: '#a5f3fc', dark: '#0891b2' }, // Xanh ngọc
+            O: { main: '#facc15', light: '#fef08a', dark: '#ca8a04' }, // Vàng
+            T: { main: '#c084fc', light: '#e9d5ff', dark: '#7e22ce' }, // Tím
+            S: { main: '#4ade80', light: '#bbf7d0', dark: '#16a34a' }, // Xanh lá
+            Z: { main: '#f87171', light: '#fecaca', dark: '#dc2626' }, // Đỏ
+            J: { main: '#60a5fa', light: '#bfdbfe', dark: '#2563eb' }, // Xanh dương
+            L: { main: '#fb923c', light: '#fed7aa', dark: '#ea580c' }  // Cam
+        };
+
+        const PIECE_TYPES = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
+
+        /**
+         * Vẽ một ô gạch 3D bóng nhẹ lên Canvas
+         */
+        function drawBlockCell(ctx, x, y, size, type, alpha = 1) {
+            const style = PIECE_STYLES[type];
+            if (!style) return;
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+
+            const pad = 1;
+            const bx = x + pad;
+            const by = y + pad;
+            const bw = Math.max(2, size - pad * 2);
+            const bh = Math.max(2, size - pad * 2);
+            const radius = Math.max(3, size * 0.16);
+
+            // Thân khối gradient
+            const grad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+            grad.addColorStop(0, style.light);
+            grad.addColorStop(0.35, style.main);
+            grad.addColorStop(1, style.dark);
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, bw, bh, radius);
+            ctx.fill();
+
+            // Viền sáng trên & trái tạo hiệu ứng nổi khối
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(bx + radius, by + 1);
+            ctx.lineTo(bx + bw - radius, by + 1);
+            ctx.stroke();
+
+            // Viền ngoài mảnh
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, bw, bh, radius);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        /**
+         * Bộ âm thanh tổng hợp bằng Web Audio API (không dùng file ngoài)
+         */
+        class TetrisSoundFX {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            ensureContext() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playMove() {
+                if (!this.enabled) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(260, now);
+                osc.frequency.exponentialRampToValueAtTime(340, now + 0.035);
+
+                gain.gain.setValueAtTime(0.04, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.035);
+            }
+
+            playRotate() {
+                if (!this.enabled) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(420, now);
+                osc.frequency.exponentialRampToValueAtTime(640, now + 0.055);
+
+                gain.gain.setValueAtTime(0.06, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.055);
+            }
+
+            playLock() {
+                if (!this.enabled) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(175, now);
+                osc.frequency.exponentialRampToValueAtTime(95, now + 0.075);
+
+                gain.gain.setValueAtTime(0.07, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.075);
+            }
+
+            playClearLines(linesCleared) {
+                if (!this.enabled) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const baseFreqs = linesCleared >= 4
+                    ? [523.25, 659.25, 783.99, 1046.5, 1318.5]
+                    : [523.25, 659.25, 783.99];
+
+                baseFreqs.forEach((f, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    const start = now + idx * 0.05;
+                    osc.frequency.setValueAtTime(f, start);
+                    gain.gain.setValueAtTime(0.11, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.19);
+
+                    osc.start(start);
+                    osc.stop(start + 0.19);
+                });
+            }
+
+            playGameOver() {
+                if (!this.enabled) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                [349.23, 311.13, 261.63, 196.0].forEach((f, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    const start = now + idx * 0.11;
+                    osc.frequency.setValueAtTime(f, start);
+                    gain.gain.setValueAtTime(0.085, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+
+                    osc.start(start);
+                    osc.stop(start + 0.22);
+                });
+            }
+        }
+
+        /**
+         * Lớp điều khiển chính của game Tetris (10x20)
+         */
+        class TetrisGame {
+            constructor() {
+                this.cols = 10;
+                this.rows = 20;
+
+                // Ma trận bàn chơi 20x10: null = trống, 'I'/'O'/'T'/'S'/'Z'/'J'/'L' = đã khóa
+                this.board = [];
+                this.bag = []; // Túi 7-bag ngẫu nhiên công bằng
+                this.nextQueue = []; // Hàng đợi 3 khối tiếp theo
+                this.holdType = null;
+                this.canHold = true;
+
+                this.activePiece = null; // { type, rot, x, y }
+                this.score = 0;
+                this.bestScore = this.loadBestScore();
+                this.level = 1;
+                this.linesCleared = 0;
+                this.combo = 0;
+                this.isNewRecord = false;
+
+                // 'idle' | 'playing' | 'paused' | 'gameover'
+                this.status = 'idle';
+
+                this.dropAccumulator = 0;
+                this.lockDelayTimer = 0;
+                this.lockDelayLimit = 480; // ms trì hoãn khóa khối khi chạm đáy để trượt/xoay nhẹ
+                this.lastFrameTime = performance.now();
+                this.animFrameId = null;
+
+                // Hoạt ảnh xóa hàng
+                this.clearingRows = []; // mảng chỉ số hàng đang nháy sáng trước khi sập xuống
+                this.clearAnimTimer = 0;
+                this.clearAnimDuration = 160;
+
+                this.logicalWidth = 300;
+                this.logicalHeight = 600;
+
+                this.sound = new TetrisSoundFX();
+
+                // Tham chiếu DOM
+                this.canvas = document.getElementById('tetris-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.boardStage = document.getElementById('board-stage');
+
+                this.holdCanvas = document.getElementById('hold-canvas');
+                this.nextCanvas = document.getElementById('next-canvas');
+                this.mHoldCanvas = document.getElementById('m-hold-canvas');
+                this.mNextCanvas = document.getElementById('m-next-canvas');
+
+                this.hudScoreEl = document.getElementById('hud-score');
+                this.hudBestEl = document.getElementById('hud-best');
+                this.hudLevelEl = document.getElementById('hud-level');
+                this.hudLinesEl = document.getElementById('hud-lines');
+                this.scoreSideCard = document.getElementById('score-side-card');
+
+                this.mScoreEl = document.getElementById('m-score');
+                this.mBestEl = document.getElementById('m-best');
+                this.mLevelEl = document.getElementById('m-level');
+                this.mLinesEl = document.getElementById('m-lines');
+                this.mScoreBox = document.getElementById('m-score-box');
+
+                this.pauseBtn = document.getElementById('pause-btn');
+                this.pauseIconEl = document.getElementById('pause-icon');
+                this.pauseLabelEl = document.getElementById('pause-label');
+                this.restartBtn = document.getElementById('restart-btn');
+                this.soundBtn = document.getElementById('sound-btn');
+                this.holdBtn = document.getElementById('hold-btn');
+
+                this.overlayLayer = document.getElementById('overlay-layer');
+                this.recordBadge = document.getElementById('record-badge');
+                this.overlayTitle = document.getElementById('overlay-title');
+                this.overlayDesc = document.getElementById('overlay-desc');
+                this.overlayBtn = document.getElementById('overlay-btn');
+
+                this.padButtons = document.querySelectorAll('.pad-btn');
+
+                this.resetBoardState('idle');
+                this.resizeCanvases();
+                this.bindEvents();
+                this.startLoop();
+            }
+
+            loadBestScore() {
+                try {
+                    return parseInt(localStorage.getItem('tetris_best_score_vi'), 10) || 0;
+                } catch (e) {
+                    return 0;
+                }
+            }
+
+            saveBestScore(val) {
+                try {
+                    localStorage.setItem('tetris_best_score_vi', String(val));
+                } catch (e) {}
+            }
+
+            // Túi 7-bag đảm bảo phân phối khối đều, không bị kẹt 1 loại khối quá lâu
+            drawFromBag() {
+                if (this.bag.length === 0) {
+                    this.bag = [...PIECE_TYPES];
+                    for (let i = this.bag.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]];
+                    }
+                }
+                return this.bag.pop();
+            }
+
+            resetBoardState(targetStatus = 'idle') {
+                this.board = Array.from({ length: this.rows }, () => Array(this.cols).fill(null));
+                this.bag = [];
+                this.nextQueue = [this.drawFromBag(), this.drawFromBag(), this.drawFromBag()];
+                this.holdType = null;
+                this.canHold = true;
+
+                this.score = 0;
+                this.level = 1;
+                this.linesCleared = 0;
+                this.combo = 0;
+                this.isNewRecord = false;
+                this.dropAccumulator = 0;
+                this.lockDelayTimer = 0;
+                this.clearingRows = [];
+                this.clearAnimTimer = 0;
+
+                this.spawnNextPiece();
+                this.updateHud();
+                this.renderMiniPreviews();
+                this.setStatus(targetStatus);
+            }
+
+            startNewGame() {
+                this.resetBoardState('playing');
+                this.lastFrameTime = performance.now();
+            }
+
+            setStatus(newStatus) {
+                this.status = newStatus;
+
+                if (newStatus === 'playing') {
+                    this.overlayLayer.classList.remove('active');
+                    this.pauseBtn.disabled = false;
+                    this.holdBtn.disabled = !this.canHold;
+                    this.pauseIconEl.textContent = '⏸️';
+                    this.pauseLabelEl.textContent = 'Tạm dừng';
+                    this.pauseBtn.classList.remove('active-pause');
+                } else if (newStatus === 'paused') {
+                    this.pauseBtn.disabled = false;
+                    this.holdBtn.disabled = true;
+                    this.pauseIconEl.textContent = '▶️';
+                    this.pauseLabelEl.textContent = 'Tiếp tục';
+                    this.pauseBtn.classList.add('active-pause');
+
+                    this.recordBadge.classList.remove('show');
+                    this.overlayTitle.className = 'overlay-title pause-tone';
+                    this.overlayTitle.textContent = 'Tạm dừng';
+                    this.overlayDesc.textContent = 'Nhấn Tiếp tục hoặc phím P / Esc để chơi tiếp.';
+                    this.overlayBtn.textContent = 'Tiếp tục';
+                    this.overlayLayer.classList.add('active');
+                } else if (newStatus === 'gameover') {
+                    this.pauseBtn.disabled = true;
+                    this.holdBtn.disabled = true;
+                    this.pauseIconEl.textContent = '⏸️';
+                    this.pauseLabelEl.textContent = 'Tạm dừng';
+                    this.pauseBtn.classList.remove('active-pause');
+
+                    this.recordBadge.classList.toggle('show', this.isNewRecord);
+                    this.overlayTitle.className = 'overlay-title over-tone';
+                    this.overlayTitle.textContent = 'Hết chỗ xếp!';
+                    this.overlayDesc.textContent = `Điểm của bạn: ${this.score} • Cấp độ ${this.level}`;
+                    this.overlayBtn.textContent = 'Chơi lại';
+                    this.overlayLayer.classList.add('active');
+                } else {
+                    // 'idle'
+                    this.pauseBtn.disabled = true;
+                    this.holdBtn.disabled = true;
+                    this.pauseIconEl.textContent = '⏸️';
+                    this.pauseLabelEl.textContent = 'Tạm dừng';
+                    this.pauseBtn.classList.remove('active-pause');
+
+                    this.recordBadge.classList.remove('show');
+                    this.overlayTitle.className = 'overlay-title start-tone';
+                    this.overlayTitle.textContent = 'Sẵn sàng xếp khối!';
+                    this.overlayDesc.textContent = 'Nhấn Bắt đầu hoặc bấm phím di chuyển để khởi chạy.';
+                    this.overlayBtn.textContent = 'Bắt đầu chơi';
+                    this.overlayLayer.classList.add('active');
+                }
+            }
+
+            togglePause() {
+                if (this.status === 'playing') {
+                    this.setStatus('paused');
+                } else if (this.status === 'paused') {
+                    this.lastFrameTime = performance.now();
+                    this.setStatus('playing');
+                }
+            }
+
+            spawnNextPiece() {
+                const type = this.nextQueue.shift() || this.drawFromBag();
+                this.nextQueue.push(this.drawFromBag());
+
+                const matrix = TETROMINO_SHAPES[type][0];
+                const startX = Math.floor((this.cols - matrix[0].length) / 2);
+                const startY = type === 'I' ? -1 : 0;
+
+                this.activePiece = {
+                    type,
+                    rot: 0,
+                    x: startX,
+                    y: startY
+                };
+                this.canHold = true;
+                this.lockDelayTimer = 0;
+                this.renderMiniPreviews();
+
+                if (this.status === 'playing') {
+                    this.holdBtn.disabled = false;
+                }
+
+                // Nếu khối mới sinh ra đã bị chồng chéo trên bàn cờ -> Game Over
+                if (!this.isValidPosition(this.activePiece.type, this.activePiece.rot, this.activePiece.x, this.activePiece.y)) {
+                    this.sound.playGameOver();
+                    this.setStatus('gameover');
+                }
+            }
+
+            // Giữ khối (Hold) để dùng sau
+            holdCurrentPiece() {
+                if (this.status !== 'playing' || !this.activePiece || !this.canHold || this.clearingRows.length > 0) {
+                    return;
+                }
+
+                const currentType = this.activePiece.type;
+                if (this.holdType === null) {
+                    this.holdType = currentType;
+                    this.spawnNextPiece();
+                } else {
+                    const swapType = this.holdType;
+                    this.holdType = currentType;
+                    const matrix = TETROMINO_SHAPES[swapType][0];
+                    this.activePiece = {
+                        type: swapType,
+                        rot: 0,
+                        x: Math.floor((this.cols - matrix[0].length) / 2),
+                        y: swapType === 'I' ? -1 : 0
+                    };
+                    this.lockDelayTimer = 0;
+                }
+
+                this.canHold = false;
+                this.holdBtn.disabled = true;
+                this.sound.playRotate();
+                this.renderMiniPreviews();
+            }
+
+            isValidPosition(type, rot, px, py) {
+                const shape = TETROMINO_SHAPES[type][rot];
+                for (let r = 0; r < shape.length; r++) {
+                    for (let c = 0; c < shape[r].length; c++) {
+                        if (!shape[r][c]) continue;
+                        const boardX = px + c;
+                        const boardY = py + r;
+
+                        if (boardX < 0 || boardX >= this.cols || boardY >= this.rows) {
+                            return false;
+                        }
+                        if (boardY >= 0 && this.board[boardY][boardX] !== null) {
+                            return false;
+                        }
+                    }
+                }
+                return true;
+            }
+
+            moveHorizontal(dx) {
+                if (this.status !== 'playing' || !this.activePiece || this.clearingRows.length > 0) return false;
+                const { type, rot, x, y } = this.activePiece;
+                if (this.isValidPosition(type, rot, x + dx, y)) {
+                    this.activePiece.x += dx;
+                    if (!this.isOnGround(this.activePiece)) {
+                        this.lockDelayTimer = 0;
+                    }
+                    this.sound.playMove();
+                    return true;
+                }
+                return false;
+            }
+
+            // Xoay khối kèm Wall-Kick cơ bản để xoay sát tường/khối khác vẫn mượt
+            rotatePiece(dir = 1) {
+                if (this.status !== 'playing' || !this.activePiece || this.clearingRows.length > 0) return false;
+                const { type, rot, x, y } = this.activePiece;
+                const nextRot = (rot + dir + 4) % 4;
+
+                const kicks = [
+                    [0, 0],
+                    [-1, 0],
+                    [1, 0],
+                    [-2, 0],
+                    [2, 0],
+                    [0, -1]
+                ];
+
+                for (const [kx, ky] of kicks) {
+                    if (this.isValidPosition(type, nextRot, x + kx, y + ky)) {
+                        this.activePiece.rot = nextRot;
+                        this.activePiece.x += kx;
+                        this.activePiece.y += ky;
+                        if (!this.isOnGround(this.activePiece)) {
+                            this.lockDelayTimer = 0;
+                        }
+                        this.sound.playRotate();
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            softDrop() {
+                if (this.status !== 'playing' || !this.activePiece || this.clearingRows.length > 0) return false;
+                const { type, rot, x, y } = this.activePiece;
+                if (this.isValidPosition(type, rot, x, y + 1)) {
+                    this.activePiece.y += 1;
+                    this.dropAccumulator = 0;
+                    this.lockDelayTimer = 0;
+                    this.addScore(1);
+                    return true;
+                }
+                return false;
+            }
+
+            // Thả thẳng xuống vị trí bóng mờ (Ghost Piece) và khóa khối ngay lập tức
+            hardDrop() {
+                if (this.status !== 'playing' || !this.activePiece || this.clearingRows.length > 0) return;
+                const ghostY = this.getGhostY();
+                const dropDistance = Math.max(0, ghostY - this.activePiece.y);
+                this.activePiece.y = ghostY;
+                if (dropDistance > 0) {
+                    this.addScore(dropDistance * 2);
+                }
+
+                this.boardStage.classList.remove('shake');
+                void this.boardStage.offsetWidth;
+                this.boardStage.classList.add('shake');
+
+                this.lockActivePiece();
+            }
+
+            getGhostY() {
+                if (!this.activePiece) return 0;
+                const { type, rot, x, y } = this.activePiece;
+                let gy = y;
+                while (this.isValidPosition(type, rot, x, gy + 1)) {
+                    gy++;
+                }
+                return gy;
+            }
+
+            isOnGround(piece) {
+                if (!piece) return false;
+                return !this.isValidPosition(piece.type, piece.rot, piece.x, piece.y + 1);
+            }
+
+            lockActivePiece() {
+                if (!this.activePiece) return;
+                const { type, rot, x, y } = this.activePiece;
+                const shape = TETROMINO_SHAPES[type][rot];
+
+                let anyAboveBoard = false;
+                for (let r = 0; r < shape.length; r++) {
+                    for (let c = 0; c < shape[r].length; c++) {
+                        if (!shape[r][c]) continue;
+                        const by = y + r;
+                        const bx = x + c;
+                        if (by < 0) {
+                            anyAboveBoard = true;
+                        } else if (by < this.rows && bx >= 0 && bx < this.cols) {
+                            this.board[by][bx] = type;
+                        }
+                    }
+                }
+
+                this.activePiece = null;
+                this.sound.playLock();
+
+                if (anyAboveBoard) {
+                    this.sound.playGameOver();
+                    this.setStatus('gameover');
+                    return;
+                }
+
+                // Kiểm tra các hàng ngang đã xếp kín
+                const fullRows = [];
+                for (let r = 0; r < this.rows; r++) {
+                    if (this.board[r].every(cell => cell !== null)) {
+                        fullRows.push(r);
+                    }
+                }
+
+                if (fullRows.length > 0) {
+                    this.clearingRows = fullRows;
+                    this.clearAnimTimer = 0;
+                    this.sound.playClearLines(fullRows.length);
+                } else {
+                    this.combo = 0;
+                    this.spawnNextPiece();
+                }
+            }
+
+            finishClearingRows() {
+                const count = this.clearingRows.length;
+                if (count === 0) return;
+
+                const clearSet = new Set(this.clearingRows);
+                const remainingRows = this.board.filter((_, idx) => !clearSet.has(idx));
+                while (remainingRows.length < this.rows) {
+                    remainingRows.unshift(Array(this.cols).fill(null));
+                }
+                this.board = remainingRows;
+                this.clearingRows = [];
+
+                // Tính điểm theo số hàng xóa cùng lúc & hệ số cấp độ + combo
+                const baseTable = [0, 100, 300, 500, 800];
+                const basePts = (baseTable[count] || count * 200) * this.level;
+                this.combo++;
+                const comboBonus = this.combo > 1 ? (this.combo - 1) * 50 * this.level : 0;
+                const totalEarned = basePts + comboBonus;
+
+                this.linesCleared += count;
+                this.level = Math.floor(this.linesCleared / 10) + 1;
+                this.addScore(totalEarned);
+                this.showScorePopup(`+${totalEarned}`);
+                this.updateHud();
+
+                this.spawnNextPiece();
+            }
+
+            getFallIntervalMs() {
+                // Tốc độ rơi tăng dần theo cấp độ
+                return Math.max(95, 820 - (this.level - 1) * 68);
+            }
+
+            stepGame(dtMs) {
+                if (this.status !== 'playing') return;
+
+                // Đang chạy hiệu ứng xóa hàng
+                if (this.clearingRows.length > 0) {
+                    this.clearAnimTimer += dtMs;
+                    if (this.clearAnimTimer >= this.clearAnimDuration) {
+                        this.finishClearingRows();
+                    }
+                    return;
+                }
+
+                if (!this.activePiece) return;
+
+                this.dropAccumulator += dtMs;
+                const fallInterval = this.getFallIntervalMs();
+
+                while (this.dropAccumulator >= fallInterval) {
+                    this.dropAccumulator -= fallInterval;
+                    if (this.isValidPosition(this.activePiece.type, this.activePiece.rot, this.activePiece.x, this.activePiece.y + 1)) {
+                        this.activePiece.y += 1;
+                        this.lockDelayTimer = 0;
+                    } else {
+                        break;
+                    }
+                }
+
+                // Trì hoãn khóa khối khi chạm đáy
+                if (this.isOnGround(this.activePiece)) {
+                    this.lockDelayTimer += dtMs;
+                    if (this.lockDelayTimer >= this.lockDelayLimit) {
+                        this.lockActivePiece();
+                    }
+                } else {
+                    this.lockDelayTimer = 0;
+                }
+            }
+
+            addScore(pts) {
+                this.score += pts;
+                if (this.score > this.bestScore) {
+                    this.bestScore = this.score;
+                    this.isNewRecord = true;
+                    this.saveBestScore(this.bestScore);
+                }
+                this.updateHud();
+            }
+
+            showScorePopup(text) {
+                [this.scoreSideCard, this.mScoreBox].forEach(box => {
+                    if (!box) return;
+                    const pop = document.createElement('span');
+                    pop.className = 'score-float';
+                    pop.textContent = text;
+                    box.appendChild(pop);
+                    setTimeout(() => pop.remove(), 840);
+                });
+            }
+
+            updateHud() {
+                this.hudScoreEl.textContent = this.score;
+                this.hudBestEl.textContent = this.bestScore;
+                this.hudLevelEl.textContent = this.level;
+                this.hudLinesEl.textContent = this.linesCleared;
+
+                this.mScoreEl.textContent = this.score;
+                this.mBestEl.textContent = this.bestScore;
+                this.mLevelEl.textContent = this.level;
+                this.mLinesEl.textContent = this.linesCleared;
+            }
+
+            resizeCanvases() {
+                const rect = this.boardStage.getBoundingClientRect();
+                const w = Math.max(180, Math.floor(rect.width));
+                const h = Math.max(360, Math.floor(rect.height));
+                const dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+                this.logicalWidth = w;
+                this.logicalHeight = h;
+                this.canvas.width = Math.floor(w * dpr);
+                this.canvas.height = Math.floor(h * dpr);
+                this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                this.renderMiniPreviews();
+            }
+
+            renderMiniPreviews() {
+                this.drawSinglePiecePreview(this.holdCanvas, this.holdType);
+                this.drawSinglePiecePreview(this.mHoldCanvas, this.holdType);
+
+                const nextType = this.nextQueue[0] || null;
+                this.drawSinglePiecePreview(this.nextCanvas, nextType);
+                this.drawSinglePiecePreview(this.mNextCanvas, nextType);
+            }
+
+            drawSinglePiecePreview(canvasEl, type) {
+                if (!canvasEl) return;
+                const rect = canvasEl.getBoundingClientRect();
+                const w = Math.max(40, Math.floor(rect.width));
+                const h = Math.max(30, Math.floor(rect.height));
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                canvasEl.width = Math.floor(w * dpr);
+                canvasEl.height = Math.floor(h * dpr);
+
+                const ctx = canvasEl.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.clearRect(0, 0, w, h);
+
+                if (!type) return;
+
+                const matrix = TETROMINO_SHAPES[type][0];
+                let minR = matrix.length, maxR = -1, minC = matrix[0].length, maxC = -1;
+                for (let r = 0; r < matrix.length; r++) {
+                    for (let c = 0; c < matrix[r].length; c++) {
+                        if (matrix[r][c]) {
+                            minR = Math.min(minR, r);
+                            maxR = Math.max(maxR, r);
+                            minC = Math.min(minC, c);
+                            maxC = Math.max(maxC, c);
+                        }
+                    }
+                }
+
+                const spanCols = Math.max(1, maxC - minC + 1);
+                const spanRows = Math.max(1, maxR - minR + 1);
+                const cellSize = Math.floor(Math.min((w - 14) / spanCols, (h - 12) / spanRows));
+
+                const totalW = spanCols * cellSize;
+                const totalH = spanRows * cellSize;
+                const startX = Math.floor((w - totalW) / 2);
+                const startY = Math.floor((h - totalH) / 2);
+
+                for (let r = minR; r <= maxR; r++) {
+                    for (let c = minC; c <= maxC; c++) {
+                        if (matrix[r][c]) {
+                            drawBlockCell(
+                                ctx,
+                                startX + (c - minC) * cellSize,
+                                startY + (r - minR) * cellSize,
+                                cellSize,
+                                type
+                            );
+                        }
+                    }
+                }
+            }
+
+            renderBoard() {
+                const ctx = this.ctx;
+                const w = this.logicalWidth;
+                const h = this.logicalHeight;
+                const cell = w / this.cols;
+
+                ctx.clearRect(0, 0, w, h);
+
+                // 1. Vẽ lưới nền 10x20
+                for (let r = 0; r < this.rows; r++) {
+                    for (let c = 0; c < this.cols; c++) {
+                        const x = c * cell;
+                        const y = r * cell;
+                        ctx.fillStyle = (r + c) % 2 === 0 ? '#080e1a' : '#0b1222';
+                        ctx.fillRect(x, y, cell, cell);
+
+                        ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
+                    }
+                }
+
+                // 2. Vẽ các khối đã khóa trên bàn cờ
+                const clearRatio = this.clearingRows.length > 0
+                    ? Math.min(1, this.clearAnimTimer / this.clearAnimDuration)
+                    : 0;
+
+                for (let r = 0; r < this.rows; r++) {
+                    const isClearing = this.clearingRows.includes(r);
+                    for (let c = 0; c < this.cols; c++) {
+                        const cellType = this.board[r][c];
+                        if (!cellType) continue;
+
+                        if (isClearing) {
+                            // Hiệu ứng nháy sáng rồi mờ dần khi xóa hàng
+                            const flash = Math.sin(clearRatio * Math.PI * 3) > 0 ? 1 : 0.35;
+                            drawBlockCell(ctx, c * cell, r * cell, cell, cellType, flash * (1 - clearRatio * 0.6));
+                        } else {
+                            drawBlockCell(ctx, c * cell, r * cell, cell, cellType, 1);
+                        }
+                    }
+                }
+
+                // 3. Vẽ bóng mờ vị trí hạ cánh (Ghost Piece) & khối đang rơi
+                if (this.activePiece && this.status !== 'gameover') {
+                    const { type, rot, x, y } = this.activePiece;
+                    const shape = TETROMINO_SHAPES[type][rot];
+                    const ghostY = this.getGhostY();
+                    const style = PIECE_STYLES[type];
+
+                    if (ghostY > y) {
+                        for (let r = 0; r < shape.length; r++) {
+                            for (let c = 0; c < shape[r].length; c++) {
+                                if (!shape[r][c]) continue;
+                                const gy = ghostY + r;
+                                const gx = x + c;
+                                if (gy >= 0) {
+                                    ctx.save();
+                                    ctx.strokeStyle = style.main;
+                                    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+                                    ctx.lineWidth = 1.4;
+                                    ctx.beginPath();
+                                    ctx.roundRect(gx * cell + 2, gy * cell + 2, cell - 4, cell - 4, 4);
+                                    ctx.fill();
+                                    ctx.stroke();
+                                    ctx.restore();
+                                }
+                            }
+                        }
+                    }
+
+                    for (let r = 0; r < shape.length; r++) {
+                        for (let c = 0; c < shape[r].length; c++) {
+                            if (!shape[r][c]) continue;
+                            const py = y + r;
+                            const px = x + c;
+                            if (py >= 0) {
+                                drawBlockCell(ctx, px * cell, py * cell, cell, type, 1);
+                            }
+                        }
+                    }
+                }
+            }
+
+            startLoop() {
+                const loop = (now) => {
+                    const dtMs = Math.min(120, now - this.lastFrameTime);
+                    this.lastFrameTime = now;
+
+                    this.stepGame(dtMs);
+                    this.renderBoard();
+                    this.animFrameId = requestAnimationFrame(loop);
+                };
+                this.animFrameId = requestAnimationFrame(loop);
+            }
+
+            handleAction(action) {
+                if (this.status === 'idle' && ['left', 'right', 'rotate', 'softDrop', 'hardDrop', 'hold'].includes(action)) {
+                    this.startNewGame();
+                }
+
+                switch (action) {
+                    case 'left':
+                        this.moveHorizontal(-1);
+                        break;
+                    case 'right':
+                        this.moveHorizontal(1);
+                        break;
+                    case 'rotate':
+                        this.rotatePiece(1);
+                        break;
+                    case 'softDrop':
+                        this.softDrop();
+                        break;
+                    case 'hardDrop':
+                        this.hardDrop();
+                        break;
+                    case 'hold':
+                        this.holdCurrentPiece();
+                        break;
+                }
+            }
+
+            bindEvents() {
+                // Bàn phím trên laptop
+                window.addEventListener('keydown', (e) => {
+                    const code = e.code;
+                    if (
+                        code === 'ArrowLeft' || code === 'ArrowRight' ||
+                        code === 'ArrowDown' || code === 'ArrowUp' ||
+                        code === 'Space'
+                    ) {
+                        e.preventDefault();
+                    }
+
+                    if (code === 'ArrowLeft' || code === 'KeyA') {
+                        this.handleAction('left');
+                    } else if (code === 'ArrowRight' || code === 'KeyD') {
+                        this.handleAction('right');
+                    } else if (code === 'ArrowUp' || code === 'KeyX' || code === 'KeyW') {
+                        this.handleAction('rotate');
+                    } else if (code === 'ArrowDown' || code === 'KeyS') {
+                        this.handleAction('softDrop');
+                    } else if (code === 'Space') {
+                        if (this.status === 'playing') {
+                            this.handleAction('hardDrop');
+                        } else if (this.status === 'idle' || this.status === 'gameover') {
+                            this.startNewGame();
+                        }
+                    } else if (code === 'KeyC' || code === 'ShiftLeft' || code === 'ShiftRight') {
+                        this.handleAction('hold');
+                    } else if (code === 'KeyP' || code === 'Escape') {
+                        if (this.status === 'playing' || this.status === 'paused') {
+                            this.togglePause();
+                        }
+                    } else if (code === 'KeyR') {
+                        this.startNewGame();
+                    } else if (code === 'KeyM') {
+                        this.sound.enabled = !this.sound.enabled;
+                        this.soundIconEl.textContent = this.sound.enabled ? '🔊' : '🔇';
+                    }
+                }, { passive: false });
+
+                // Vuốt & chạm trực tiếp trên bàn chơi (điện thoại)
+                let touchStartX = 0;
+                let touchStartY = 0;
+                let touchStartTime = 0;
+                let movedStepsX = 0;
+                let movedDownSteps = 0;
+
+                this.boardStage.addEventListener('touchstart', (e) => {
+                    if (e.touches.length > 1) return;
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                    touchStartTime = performance.now();
+                    movedStepsX = 0;
+                    movedDownSteps = 0;
+                }, { passive: true });
+
+                this.boardStage.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    if (this.status !== 'playing' || e.touches.length === 0) return;
+
+                    const dx = e.touches[0].clientX - touchStartX;
+                    const dy = e.touches[0].clientY - touchStartY;
+                    const stepPx = 26;
+
+                    const targetStepsX = Math.trunc(dx / stepPx);
+                    while (movedStepsX < targetStepsX) {
+                        this.moveHorizontal(1);
+                        movedStepsX++;
+                    }
+                    while (movedStepsX > targetStepsX) {
+                        this.moveHorizontal(-1);
+                        movedStepsX--;
+                    }
+
+                    if (dy > 0) {
+                        const targetDown = Math.trunc(dy / stepPx);
+                        while (movedDownSteps < targetDown) {
+                            this.softDrop();
+                            movedDownSteps++;
+                        }
+                    }
+                }, { passive: false });
+
+                this.boardStage.addEventListener('touchend', (e) => {
+                    const elapsed = performance.now() - touchStartTime;
+                    const endX = e.changedTouches[0]?.clientX ?? touchStartX;
+                    const endY = e.changedTouches[0]?.clientY ?? touchStartY;
+                    const totalDx = Math.abs(endX - touchStartX);
+                    const totalDy = endY - touchStartY;
+
+                    // Vuốt nhanh xuống dưới để thả thẳng (Hard Drop)
+                    if (totalDy > 65 && elapsed < 260 && movedStepsX === 0) {
+                        this.hardDrop();
+                    } else if (movedStepsX === 0 && movedDownSteps === 0 && totalDx < 12 && Math.abs(totalDy) < 12 && elapsed < 260) {
+                        // Chạm nhanh vào bàn cờ để xoay khối
+                        this.handleAction('rotate');
+                    }
+                }, { passive: true });
+
+                // Nút điều khiển cảm ứng
+                this.padButtons.forEach(btn => {
+                    const act = btn.dataset.action;
+
+                    const press = (e) => {
+                        e.preventDefault();
+                        btn.classList.add('pressed');
+                        this.handleAction(act);
+                    };
+
+                    const release = () => {
+                        btn.classList.remove('pressed');
+                    };
+
+                    btn.addEventListener('touchstart', press, { passive: false });
+                    btn.addEventListener('touchend', release);
+                    btn.addEventListener('touchcancel', release);
+                    btn.addEventListener('mousedown', (e) => {
+                        if (e.button === 0) {
+                            btn.classList.add('pressed');
+                            this.handleAction(act);
+                        }
+                    });
+                    window.addEventListener('mouseup', release);
+                });
+
+                // Nút giao diện
+                this.overlayBtn.addEventListener('click', () => {
+                    if (this.status === 'paused') {
+                        this.togglePause();
+                    } else {
+                        this.startNewGame();
+                    }
+                });
+
+                this.pauseBtn.addEventListener('click', () => this.togglePause());
+                this.restartBtn.addEventListener('click', () => this.startNewGame());
+                this.holdBtn.addEventListener('click', () => this.holdCurrentPiece());
+
+                this.soundBtn.addEventListener('click', () => {
+                    this.sound.enabled = !this.sound.enabled;
+                    this.soundIconEl.textContent = this.sound.enabled ? '🔊' : '🔇';
+                });
+
+                window.addEventListener('resize', () => {
+                    this.resizeCanvases();
+                });
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            new TetrisGame();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Memory Card - Lật Thẻ Ghi Nhớ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-top: #0f172a;
+            --bg-bottom: #1e1b4b;
+            --panel-bg: rgba(15, 23, 42, 0.86);
+            --card-surface: rgba(30, 41, 59, 0.92);
+            --border-subtle: rgba(148, 163, 184, 0.18);
+            --border-strong: rgba(148, 163, 184, 0.32);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-deep: #0284c7;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --gold: #fbbf24;
+            --cols: 4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: radial-gradient(circle at 50% 0%, #272757 0%, var(--bg-top) 55%, #090d16 100%);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 12px 12px 24px;
+        }
+
+        .game-shell {
+            width: 100%;
+            max-width: 680px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Header tiêu đề & nút chức năng */
+        .top-header {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 10px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #38bdf8, #a855f7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 14px rgba(168, 85, 247, 0.35);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: clamp(1.15rem, 4.2vw, 1.4rem);
+            font-weight: 900;
+            letter-spacing: -0.4px;
+            line-height: 1.15;
+        }
+
+        .brand-sub {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn {
+            border: 1px solid var(--border-subtle);
+            background-color: rgba(30, 41, 59, 0.85);
+            color: var(--text-main);
+            border-radius: 10px;
+            height: 36px;
+            padding: 0 11px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.14s ease;
+            touch-action: manipulation;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: #334155;
+            border-color: var(--border-strong);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .level-select {
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            background-color: rgba(30, 41, 59, 0.95);
+            color: var(--text-main);
+            padding: 0 9px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Bảng chỉ số màn chơi, điểm, lượt lật, thời gian, kỷ lục */
+        .hud-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 7px;
+        }
+
+        .hud-box {
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 7px 6px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .hud-lbl {
+            font-size: 0.62rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-muted);
+        }
+
+        .hud-val {
+            font-size: 1.05rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.25;
+            margin-top: 1px;
+        }
+
+        .hud-val.stage { color: var(--accent); }
+        .hud-val.score { color: #4ade80; }
+        .hud-val.flips { color: #f8fafc; }
+        .hud-val.timer { color: #93c5fd; }
+        .hud-val.timer.warning { color: #fbbf24; }
+        .hud-val.timer.danger { color: #f87171; }
+        .hud-val.best { color: var(--gold); }
+
+        .score-float {
+            position: absolute;
+            top: -8px;
+            right: 4px;
+            font-size: 0.76rem;
+            font-weight: 900;
+            color: #4ade80;
+            background: rgba(20, 83, 45, 0.92);
+            border: 1px solid rgba(74, 222, 128, 0.45);
+            padding: 1px 6px;
+            border-radius: 999px;
+            pointer-events: none;
+            animation: floatUp 800ms ease-out forwards;
+            z-index: 20;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(0.92); }
+            100% { opacity: 0; transform: translateY(-20px) scale(1.06); }
+        }
+
+        /* Dòng trạng thái & tiến độ ghép cặp */
+        .status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 2px 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .status-text {
+            color: #e2e8f0;
+        }
+
+        .status-text.match {
+            color: #4ade80;
+            font-weight: 800;
+        }
+
+        .status-text.mismatch {
+            color: #fca5a5;
+            font-weight: 700;
+        }
+
+        .pairs-pill {
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.32);
+            color: #bae6fd;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* Khung bàn thẻ 3D */
+        .board-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 18px;
+            padding: clamp(8px, 2vw, 14px);
+            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+        }
+
+        .card-grid {
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+            gap: clamp(6px, 1.5vw, 10px);
+        }
+
+        /* Từng thẻ bài có hiệu ứng lật 3D */
+        .memory-card {
+            aspect-ratio: 1 / 1.08;
+            perspective: 900px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .memory-card.locked,
+        .memory-card.matched {
+            cursor: default;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: clamp(9px, 2vw, 14px);
+        }
+
+        .memory-card.flipped .card-inner,
+        .memory-card.matched .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .memory-card.mismatch .card-inner {
+            animation: cardShake 0.36s ease;
+        }
+
+        @keyframes cardShake {
+            0%, 100% { transform: rotateY(180deg) translateX(0); }
+            22% { transform: rotateY(180deg) translateX(-5px); }
+            45% { transform: rotateY(180deg) translateX(5px); }
+            70% { transform: rotateY(180deg) translateX(-3px); }
+            85% { transform: rotateY(180deg) translateX(3px); }
+        }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: clamp(9px, 2vw, 14px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Mặt sau (úp thẻ) */
+        .card-back {
+            background: linear-gradient(145deg, #2563eb 0%, #4f46e5 55%, #7e22ce 100%);
+            border: 2px solid rgba(196, 181, 253, 0.38);
+            box-shadow: 0 4px 0 #1e1b4b, 0 6px 12px rgba(0, 0, 0, 0.35);
+            transition: transform 0.12s ease, border-color 0.15s ease;
+        }
+
+        .memory-card:not(.flipped):not(.matched):hover .card-back {
+            border-color: #7dd3fc;
+            filter: brightness(1.08);
+        }
+
+        .memory-card:not(.flipped):not(.matched):active .card-back {
+            transform: scale(0.96);
+        }
+
+        .card-back-pattern {
+            width: 74%;
+            height: 74%;
+            border-radius: 9px;
+            border: 1.5px dashed rgba(255, 255, 255, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.05rem, 3.6vw, 1.5rem);
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.88);
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Mặt trước (hình biểu tượng khi mở thẻ) */
+        .card-front {
+            transform: rotateY(180deg);
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+            border: 2px solid #cbd5e1;
+            box-shadow: 0 4px 0 #94a3b8, 0 6px 14px rgba(0, 0, 0, 0.25);
+            padding: clamp(4px, 1.2vw, 10px);
+        }
+
+        /* Khi 2 thẻ trùng hình -> mở hẳn lên với viền xanh phát sáng */
+        .memory-card.matched .card-front {
+            background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+            border-color: #22c55e;
+            box-shadow: 0 4px 0 #15803d, 0 0 16px rgba(34, 197, 94, 0.4);
+            animation: matchPop 0.35s ease;
+        }
+
+        /* Khi ghép sai -> viền đỏ nháy nhẹ trước khi tự úp lại */
+        .memory-card.mismatch .card-front {
+            background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%);
+            border-color: #ef4444;
+            box-shadow: 0 4px 0 #b91c1c, 0 0 14px rgba(239, 68, 68, 0.45);
+        }
+
+        @keyframes matchPop {
+            0% { transform: rotateY(180deg) scale(1); }
+            45% { transform: rotateY(180deg) scale(1.08); }
+            100% { transform: rotateY(180deg) scale(1); }
+        }
+
+        .card-icon {
+            font-size: clamp(1.5rem, 6.2vw, 2.75rem);
+            line-height: 1;
+            filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.14));
+            pointer-events: none;
+        }
+
+        /* Điều chỉnh cỡ chữ emoji khi lưới nhiều cột (Màn 5 - 6 cột) */
+        .card-grid.dense-grid .card-icon {
+            font-size: clamp(1.15rem, 4.4vw, 2.05rem);
+        }
+
+        /* Modal Qua màn / Hết giờ / Hoàn thành toàn bộ màn */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(9, 13, 22, 0.72);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+            animation: modalFade 0.2s ease-out;
+        }
+
+        @keyframes modalFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 380px;
+            background: #1e293b;
+            border: 1.5px solid var(--border-strong);
+            border-radius: 20px;
+            padding: 22px 18px;
+            text-align: center;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .modal-emoji {
+            font-size: 2.3rem;
+            line-height: 1;
+        }
+
+        .modal-title {
+            font-size: 1.38rem;
+            font-weight: 900;
+            color: #f8fafc;
+        }
+
+        .modal-desc {
+            font-size: 0.86rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        .modal-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+            margin: 4px 0;
+        }
+
+        .m-stat {
+            background: #0f172a;
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: 8px 4px;
+        }
+
+        .m-stat-lbl {
+            display: block;
+            font-size: 0.64rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .m-stat-val {
+            display: block;
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: #f8fafc;
+            margin-top: 2px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .btn-primary {
+            flex: 1;
+            border: none;
+            border-radius: 12px;
+            padding: 11px 14px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            cursor: pointer;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #052e16;
+            box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
+            transition: transform 0.12s ease, filter 0.15s ease;
+        }
+
+        .btn-primary.retry-tone {
+            background: linear-gradient(135deg, #38bdf8, #2563eb);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.07);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-secondary {
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            padding: 11px 14px;
+            font-size: 0.86rem;
+            font-weight: 800;
+            cursor: pointer;
+            background: #0f172a;
+            color: #e2e8f0;
+            transition: background 0.14s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #334155;
+        }
+
+        .footer-tip {
+            text-align: center;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        .footer-tip kbd {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-strong);
+            border-radius: 5px;
+            padding: 1px 5px;
+            font-size: 0.69rem;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 8px 8px 20px;
+            }
+            .hud-grid {
+                gap: 5px;
+            }
+            .hud-box {
+                padding: 6px 3px;
+                border-radius: 10px;
+            }
+            .hud-val {
+                font-size: 0.92rem;
+            }
+            .btn {
+                padding: 0 8px;
+                font-size: 0.74rem;
+            }
+            .level-select {
+                padding: 0 6px;
+                font-size: 0.73rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-shell">
+        <!-- Thanh tiêu đề & điều khiển -->
+        <header class="top-header">
+            <div class="brand-wrap">
+                <div class="brand-logo">🃏</div>
+                <div>
+                    <h1 class="brand-title">Memory Card</h1>
+                    <p class="brand-sub">Lật thẻ tìm cặp trùng hình • Càng lên màn càng khó</p>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <select class="level-select" id="level-select" aria-label="Chọn màn chơi">
+                    <option value="1">Màn 1 • 3×4 (6 cặp)</option>
+                    <option value="2">Màn 2 • 4×4 (8 cặp)</option>
+                    <option value="3">Màn 3 • 4×5 (10 cặp)</option>
+                    <option value="4">Màn 4 • 5×4 (10 cặp)</option>
+                    <option value="5">Màn 5 • 6×4 (12 cặp)</option>
+                    <option value="6">Màn 6 • 6×5 (15 cặp)</option>
+                </select>
+                <button class="btn" id="restart-btn" title="Chơi lại màn này (R)">
+                    <span>🔄</span>
+                    <span>Chơi lại</span>
+                </button>
+                <button class="btn" id="sound-btn" title="Bật / Tắt âm thanh (M)">
+                    <span id="sound-icon">🔊</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Bảng chỉ số -->
+        <section class="hud-grid" aria-label="Thông số màn chơi">
+            <div class="hud-box">
+                <span class="hud-lbl">Màn</span>
+                <span class="hud-val stage" id="hud-stage">1/6</span>
+            </div>
+            <div class="hud-box" id="score-hud-box">
+                <span class="hud-lbl">Điểm</span>
+                <span class="hud-val score" id="hud-score">0</span>
+            </div>
+            <div class="hud-box">
+                <span class="hud-lbl">Lượt lật</span>
+                <span class="hud-val flips" id="hud-flips">0</span>
+            </div>
+            <div class="hud-box">
+                <span class="hud-lbl">Thời gian</span>
+                <span class="hud-val timer" id="hud-timer">00:45</span>
+            </div>
+            <div class="hud-box">
+                <span class="hud-lbl">Kỷ lục</span>
+                <span class="hud-val best" id="hud-best">0</span>
+            </div>
+        </section>
+
+        <!-- Thanh trạng thái & số cặp còn lại -->
+        <div class="status-bar">
+            <span class="status-text" id="status-text">Chọn 2 thẻ để lật và tìm cặp hình giống nhau.</span>
+            <span class="pairs-pill" id="pairs-pill">Đã mở: 0 / 6 cặp</span>
+        </div>
+
+        <!-- Khung bàn thẻ -->
+        <main class="board-panel">
+            <div class="card-grid" id="card-grid" role="grid" aria-label="Bàn thẻ ghi nhớ"></div>
+        </main>
+
+        <!-- Chú thích phím tắt -->
+        <footer class="footer-tip">
+            Phím tắt trên laptop: <kbd>R</kbd> Chơi lại màn • <kbd>M</kbd> Âm thanh • Chạm hoặc nhấp chuột trực tiếp vào từng thẻ.
+        </footer>
+    </div>
+
+    <!-- Modal Qua màn / Hết giờ / Thắng toàn bộ -->
+    <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <div class="modal-emoji" id="modal-emoji">🎉</div>
+            <h2 class="modal-title" id="modal-title">Qua màn!</h2>
+            <p class="modal-desc" id="modal-desc">Bạn đã mở toàn bộ các cặp thẻ trong màn chơi.</p>
+
+            <div class="modal-stats">
+                <div class="m-stat">
+                    <span class="m-stat-lbl">Điểm số</span>
+                    <span class="m-stat-val" id="modal-score">0</span>
+                </div>
+                <div class="m-stat">
+                    <span class="m-stat-lbl">Lượt lật</span>
+                    <span class="m-stat-val" id="modal-flips">0</span>
+                </div>
+                <div class="m-stat">
+                    <span class="m-stat-lbl">Thưởng</span>
+                    <span class="m-stat-val" id="modal-bonus">+0</span>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-secondary" id="modal-secondary-btn">Chơi lại</button>
+                <button class="btn-primary" id="modal-primary-btn">Màn tiếp theo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Bộ biểu tượng phong phú để tạo các cặp thẻ có hình ảnh rõ ràng, dễ ghi nhớ
+         */
+        const CARD_SYMBOLS = [
+            { id: 'fox', icon: '🦊', name: 'Cáo' },
+            { id: 'panda', icon: '🐼', name: 'Gấu trúc' },
+            { id: 'frog', icon: '🐸', name: 'Ếch' },
+            { id: 'octopus', icon: '🐙', name: 'Bạch tuộc' },
+            { id: 'unicorn', icon: '🦄', name: 'Kỳ lân' },
+            { id: 'dino', icon: '🦖', name: 'Khủng long' },
+            { id: 'owl', icon: '🦉', name: 'Cú mèo' },
+            { id: 'bee', icon: '🐝', name: 'Ong vàng' },
+            { id: 'whale', icon: '🐳', name: 'Cá voi' },
+            { id: 'koala', icon: '🐨', name: 'Koala' },
+            { id: 'tiger', icon: '🐯', name: 'Hổ con' },
+            { id: 'penguin', icon: '🐧', name: 'Cánh cụt' },
+            { id: 'butterfly', icon: '🦋', name: 'Bướm xinh' },
+            { id: 'rocket', icon: '🚀', name: 'Tên lửa' },
+            { id: 'diamond', icon: '💎', name: 'Kim cương' }
+        ];
+
+        /**
+         * Danh sách các màn chơi nâng dần độ khó (số cặp thẻ nhiều hơn & thời gian chặt hơn)
+         */
+        const STAGE_CONFIGS = [
+            { stage: 1, label: 'Màn 1 • 3×4 (6 cặp)',  cols: 4, pairs: 6,  timeLimit: 50 },
+            { stage: 2, label: 'Màn 2 • 4×4 (8 cặp)',  cols: 4, pairs: 8,  timeLimit: 65 },
+            { stage: 3, label: 'Màn 3 • 4×5 (10 cặp)', cols: 5, pairs: 10, timeLimit: 80 },
+            { stage: 4, label: 'Màn 4 • 5×4 (10 cặp)', cols: 4, pairs: 10, timeLimit: 72 },
+            { stage: 5, label: 'Màn 5 • 6×4 (12 cặp)', cols: 6, pairs: 12, timeLimit: 88 },
+            { stage: 6, label: 'Màn 6 • 6×5 (15 cặp)', cols: 6, pairs: 15, timeLimit: 105 }
+        ];
+
+        /**
+         * Bộ âm thanh tổng hợp bằng Web Audio API (không dùng file ngoài)
+         */
+        class MemorySoundFX {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            ensureContext() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playFlip() {
+                if (!this.enabled) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(460, now);
+                osc.frequency.exponentialRampToValueAtTime(680, now + 0.065);
+
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.065);
+            }
+
+            playMatch(streak = 1) {
+                if (!this.enabled) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const boost = Math.min(streak - 1, 5) * 40;
+                const notes = [523.25 + boost, 659.25 + boost, 783.99 + boost];
+
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    const start = now + idx * 0.05;
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.11, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
+
+                    osc.start(start);
+                    osc.stop(start + 0.18);
+                });
+            }
+
+            playMismatch() {
+                if (!this.enabled) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.linearRampToValueAtTime(145, now + 0.18);
+
+                gain.gain.setValueAtTime(0.085, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.18);
+            }
+
+            playStageClear() {
+                if (!this.enabled) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    const start = now + idx * 0.085;
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.12, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+
+                    osc.start(start);
+                    osc.stop(start + 0.24);
+                });
+            }
+
+            playTimeOut() {
+                if (!this.enabled) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                [349.23, 311.13, 261.63].forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    const start = now + idx * 0.12;
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.09, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+
+                    osc.start(start);
+                    osc.stop(start + 0.22);
+                });
+            }
+        }
+
+        /**
+         * Lớp điều khiển chính của trò chơi Memory Card
+         */
+        class MemoryCardGame {
+            constructor() {
+                this.totalStages = STAGE_CONFIGS.length;
+                this.currentStageIndex = 0;
+
+                // Trạng thái ván chơi
+                this.cards = [];           // Mảng thẻ: { uid, symbolId, icon, name, flipped, matched }
+                this.cardElements = [];    // Phần tử DOM tương ứng
+                this.firstFlippedIdx = null;
+                this.isCheckingPair = false;
+                this.mismatchTimer = null;
+
+                this.matchedPairsCount = 0;
+                this.totalPairsInStage = 6;
+                this.flipsCount = 0;
+                this.matchStreak = 0;
+
+                this.score = 0;
+                this.bestScore = this.loadBestScore();
+
+                this.timeLimit = 50;
+                this.timeRemaining = 50;
+                this.lastTickTime = performance.now();
+                this.animFrameId = null;
+
+                // 'playing' | 'stage_clear' | 'time_up' | 'all_clear'
+                this.phase = 'playing';
+
+                this.sound = new MemorySoundFX();
+
+                // DOM Elements
+                this.cardGridEl = document.getElementById('card-grid');
+                this.levelSelectEl = document.getElementById('level-select');
+                this.restartBtn = document.getElementById('restart-btn');
+                this.soundBtn = document.getElementById('sound-btn');
+                this.soundIconEl = document.getElementById('sound-icon');
+
+                this.hudStageEl = document.getElementById('hud-stage');
+                this.hudScoreEl = document.getElementById('hud-score');
+                this.hudFlipsEl = document.getElementById('hud-flips');
+                this.hudTimerEl = document.getElementById('hud-timer');
+                this.hudBestEl = document.getElementById('hud-best');
+                this.scoreHudBoxEl = document.getElementById('score-hud-box');
+
+                this.statusTextEl = document.getElementById('status-text');
+                this.pairsPillEl = document.getElementById('pairs-pill');
+
+                this.modalBackdrop = document.getElementById('modal-backdrop');
+                this.modalEmojiEl = document.getElementById('modal-emoji');
+                this.modalTitleEl = document.getElementById('modal-title');
+                this.modalDescEl = document.getElementById('modal-desc');
+                this.modalScoreEl = document.getElementById('modal-score');
+                this.modalFlipsEl = document.getElementById('modal-flips');
+                this.modalBonusEl = document.getElementById('modal-bonus');
+                this.modalSecondaryBtn = document.getElementById('modal-secondary-btn');
+                this.modalPrimaryBtn = document.getElementById('modal-primary-btn');
+
+                this.startStage(0, true);
+                this.bindEvents();
+                this.startTimerLoop();
+            }
+
+            loadBestScore() {
+                try {
+                    return parseInt(localStorage.getItem('memory_card_best_score_vi'), 10) || 0;
+                } catch (e) {
+                    return 0;
+                }
+            }
+
+            saveBestScore(val) {
+                try {
+                    localStorage.setItem('memory_card_best_score_vi', String(val));
+                } catch (e) {}
+            }
+
+            // Khởi tạo màn chơi theo chỉ số (0..5)
+            startStage(stageIndex, resetTotalScore = false) {
+                if (this.mismatchTimer) {
+                    clearTimeout(this.mismatchTimer);
+                    this.mismatchTimer = null;
+                }
+
+                this.currentStageIndex = Math.max(0, Math.min(this.totalStages - 1, stageIndex));
+                const cfg = STAGE_CONFIGS[this.currentStageIndex];
+
+                if (resetTotalScore) {
+                    this.score = 0;
+                }
+
+                this.totalPairsInStage = cfg.pairs;
+                this.matchedPairsCount = 0;
+                this.flipsCount = 0;
+                this.matchStreak = 0;
+                this.firstFlippedIdx = null;
+                this.isCheckingPair = false;
+
+                this.timeLimit = cfg.timeLimit;
+                this.timeRemaining = cfg.timeLimit;
+                this.lastTickTime = performance.now();
+                this.phase = 'playing';
+
+                this.levelSelectEl.value = String(cfg.stage);
+                document.documentElement.style.setProperty('--cols', String(cfg.cols));
+                this.cardGridEl.classList.toggle('dense-grid', cfg.cols >= 6);
+
+                this.closeModal();
+                this.buildShuffledDeck(cfg.pairs);
+                this.renderCardsDOM();
+                this.updateHud();
+                this.updateTimerUI();
+                this.setStatus(`Màn ${cfg.stage}: Lật 2 thẻ để tìm ${cfg.pairs} cặp trùng hình.`);
+            }
+
+            // Chọn ngẫu nhiên các hình và nhân đôi thành từng cặp rồi xáo trộn Fisher-Yates
+            buildShuffledDeck(pairCount) {
+                const shuffledSymbols = [...CARD_SYMBOLS];
+                this.shuffleArray(shuffledSymbols);
+                const selectedSymbols = shuffledSymbols.slice(0, pairCount);
+
+                const deck = [];
+                selectedSymbols.forEach((sym, pairIdx) => {
+                    deck.push({
+                        uid: `${pairIdx}-a`,
+                        symbolId: sym.id,
+                        icon: sym.icon,
+                        name: sym.name,
+                        flipped: false,
+                        matched: false
+                    });
+                    deck.push({
+                        uid: `${pairIdx}-b`,
+                        symbolId: sym.id,
+                        icon: sym.icon,
+                        name: sym.name,
+                        flipped: false,
+                        matched: false
+                    });
+                });
+
+                this.shuffleArray(deck);
+                this.cards = deck;
+            }
+
+            shuffleArray(arr) {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+            }
+
+            // Render toàn bộ thẻ bài ra lưới
+            renderCardsDOM() {
+                this.cardGridEl.innerHTML = '';
+                this.cardElements = [];
+
+                this.cards.forEach((card, idx) => {
+                    const cardEl = document.createElement('div');
+                    cardEl.className = 'memory-card';
+                    cardEl.setAttribute('role', 'button');
+                    cardEl.setAttribute('tabindex', '0');
+                    cardEl.setAttribute('aria-label', `Thẻ số ${idx + 1}, đang úp`);
+
+                    cardEl.innerHTML = `
+                        <div class="card-inner">
+                            <div class="card-face card-back">
+                                <div class="card-back-pattern">?</div>
+                            </div>
+                            <div class="card-face card-front">
+                                <span class="card-icon">${card.icon}</span>
+                            </div>
+                        </div>
+                    `;
+
+                    cardEl.addEventListener('click', () => this.handleCardClick(idx));
+                    cardEl.addEventListener('keydown', (e) => {
+                        if (e.code === 'Enter' || e.code === 'Space') {
+                            e.preventDefault();
+                            this.handleCardClick(idx);
+                        }
+                    });
+
+                    this.cardGridEl.appendChild(cardEl);
+                    this.cardElements.push(cardEl);
+                });
+            }
+
+            // Xử lý khi người chơi lật một thẻ
+            handleCardClick(index) {
+                if (this.phase !== 'playing' || this.isCheckingPair) return;
+                const card = this.cards[index];
+                if (!card || card.flipped || card.matched) return;
+
+                // Mở thẻ đang chọn
+                card.flipped = true;
+                this.flipsCount++;
+                this.sound.playFlip();
+
+                const el = this.cardElements[index];
+                if (el) {
+                    el.classList.add('flipped');
+                    el.setAttribute('aria-label', `Thẻ ${card.name}, đang mở`);
+                }
+
+                // Nếu mới lật thẻ thứ 1 trong lượt
+                if (this.firstFlippedIdx === null) {
+                    this.firstFlippedIdx = index;
+                    this.updateHud();
+                    this.setStatus(`Đã mở thẻ ${card.name} — Hãy chọn thẻ trùng hình.`);
+                    return;
+                }
+
+                // Đã lật đủ 2 thẻ -> So sánh trùng hình hay sai
+                const firstIdx = this.firstFlippedIdx;
+                const secondIdx = index;
+                const firstCard = this.cards[firstIdx];
+                const secondCard = this.cards[secondIdx];
+
+                this.firstFlippedIdx = null;
+                this.isCheckingPair = true;
+                this.updateHud();
+
+                if (firstCard.symbolId === secondCard.symbolId) {
+                    // Trùng hình: mở hẳn 2 thẻ lên và cộng điểm
+                    this.handleMatchedPair(firstIdx, secondIdx, firstCard);
+                } else {
+                    // Sai hình: báo lỗi nhẹ rồi úp cả 2 thẻ lại
+                    this.handleMismatchedPair(firstIdx, secondIdx, firstCard, secondCard);
+                }
+            }
+
+            // Xử lý khi 2 thẻ trùng hình -> giữ mở hẳn lên
+            handleMatchedPair(firstIdx, secondIdx, card) {
+                card.matched = true;
+                this.cards[firstIdx].matched = true;
+                this.cards[secondIdx].matched = true;
+                this.cards[firstIdx].flipped = true;
+                this.cards[secondIdx].flipped = true;
+
+                this.matchedPairsCount++;
+                this.matchStreak++;
+
+                const basePts = 25 + this.currentStageIndex * 5;
+                const streakBonus = (this.matchStreak - 1) * 10;
+                const earned = basePts + streakBonus;
+
+                this.addScore(earned);
+                this.showScorePopup(`+${earned}`);
+                this.sound.playMatch(this.matchStreak);
+
+                const el1 = this.cardElements[firstIdx];
+                const el2 = this.cardElements[secondIdx];
+                if (el1) {
+                    el1.classList.add('flipped', 'matched');
+                    el1.setAttribute('aria-label', `Cặp thẻ ${card.name} đã ghép thành công`);
+                }
+                if (el2) {
+                    el2.classList.add('flipped', 'matched');
+                    el2.setAttribute('aria-label', `Cặp thẻ ${card.name} đã ghép thành công`);
+                }
+
+                this.setStatus(
+                    this.matchStreak > 1
+                        ? `Trùng hình (${card.name})! Chuỗi x${this.matchStreak} • +${earned} điểm.`
+                        : `Trùng hình (${card.name})! Đã mở hẳn 2 thẻ • +${earned} điểm.`,
+                    'match'
+                );
+
+                this.isCheckingPair = false;
+                this.updateHud();
+
+                // Kiểm tra đã ghép hết các cặp trong màn chưa
+                if (this.matchedPairsCount >= this.totalPairsInStage) {
+                    setTimeout(() => {
+                        if (this.phase === 'playing') {
+                            this.handleStageClear();
+                        }
+                    }, 360);
+                }
+            }
+
+            // Xử lý khi 2 thẻ khác hình -> úp cả 2 thẻ lại sau khoảng ngắn để người chơi kịp ghi nhớ
+            handleMismatchedPair(firstIdx, secondIdx, card1, card2) {
+                this.matchStreak = 0;
+                this.sound.playMismatch();
+
+                const el1 = this.cardElements[firstIdx];
+                const el2 = this.cardElements[secondIdx];
+                if (el1) el1.classList.add('mismatch');
+                if (el2) el2.classList.add('mismatch');
+
+                this.setStatus(`Chưa khớp (${card1.name} ≠ ${card2.name}) — Đang úp lại cả 2 thẻ...`, 'mismatch');
+
+                this.mismatchTimer = setTimeout(() => {
+                    this.cards[firstIdx].flipped = false;
+                    this.cards[secondIdx].flipped = false;
+
+                    if (el1) {
+                        el1.classList.remove('flipped', 'mismatch');
+                        el1.setAttribute('aria-label', `Thẻ số ${firstIdx + 1}, đang úp`);
+                    }
+                    if (el2) {
+                        el2.classList.remove('flipped', 'mismatch');
+                        el2.setAttribute('aria-label', `Thẻ số ${secondIdx + 1}, đang úp`);
+                    }
+
+                    this.isCheckingPair = false;
+                    this.mismatchTimer = null;
+                    if (this.phase === 'playing') {
+                        this.setStatus('Đã úp lại cả 2 thẻ. Hãy thử lật cặp khác!');
+                    }
+                }, 760);
+            }
+
+            addScore(pts) {
+                this.score += pts;
+                if (this.score > this.bestScore) {
+                    this.bestScore = this.score;
+                    this.saveBestScore(this.bestScore);
+                }
+                this.updateHud();
+            }
+
+            showScorePopup(text) {
+                const pop = document.createElement('span');
+                pop.className = 'score-float';
+                pop.textContent = text;
+                this.scoreHudBoxEl.appendChild(pop);
+                setTimeout(() => pop.remove(), 820);
+            }
+
+            updateHud() {
+                const cfg = STAGE_CONFIGS[this.currentStageIndex];
+                this.hudStageEl.textContent = `${cfg.stage}/${this.totalStages}`;
+                this.hudScoreEl.textContent = this.score;
+                this.hudFlipsEl.textContent = this.flipsCount;
+                this.hudBestEl.textContent = this.bestScore;
+                this.pairsPillEl.textContent = `Đã mở: ${this.matchedPairsCount} / ${this.totalPairsInStage} cặp`;
+            }
+
+            setStatus(msg, tone = '') {
+                this.statusTextEl.textContent = msg;
+                this.statusTextEl.className = 'status-text';
+                if (tone) {
+                    this.statusTextEl.classList.add(tone);
+                }
+            }
+
+            // Vòng lặp đếm ngược thời gian của màn chơi
+            startTimerLoop() {
+                const tick = (now) => {
+                    const dt = Math.min(0.25, (now - this.lastTickTime) / 1000);
+                    this.lastTickTime = now;
+
+                    if (this.phase === 'playing') {
+                        this.timeRemaining -= dt;
+                        if (this.timeRemaining <= 0) {
+                            this.timeRemaining = 0;
+                            this.updateTimerUI();
+                            this.handleTimeOut();
+                        } else {
+                            this.updateTimerUI();
+                        }
+                    }
+
+                    this.animFrameId = requestAnimationFrame(tick);
+                };
+                this.animFrameId = requestAnimationFrame(tick);
+            }
+
+            updateTimerUI() {
+                const secCeil = Math.ceil(this.timeRemaining);
+                const mins = Math.floor(secCeil / 60);
+                const secs = secCeil % 60;
+                this.hudTimerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+                const ratio = this.timeLimit > 0 ? this.timeRemaining / this.timeLimit : 1;
+                this.hudTimerEl.classList.remove('warning', 'danger');
+                if (ratio <= 0.2) {
+                    this.hudTimerEl.classList.add('danger');
+                } else if (ratio <= 0.42) {
+                    this.hudTimerEl.classList.add('warning');
+                }
+            }
+
+            handleStageClear() {
+                this.sound.playStageClear();
+                const timeBonus = Math.round(this.timeRemaining) * 4 + (this.currentStageIndex + 1) * 30;
+                this.addScore(timeBonus);
+
+                const cfg = STAGE_CONFIGS[this.currentStageIndex];
+
+                if (this.currentStageIndex >= this.totalStages - 1) {
+                    this.phase = 'all_clear';
+                    this.openModal({
+                        emoji: '🏆',
+                        title: 'Chinh phục toàn bộ 6 màn!',
+                        desc: 'Tuyệt vời! Bạn đã lật ghép thành công mọi màn từ dễ đến khó.',
+                        bonusText: `+${timeBonus}`,
+                        secondaryText: 'Chơi lại từ Màn 1',
+                        onSecondary: () => this.startStage(0, true),
+                        primaryText: 'Chơi lại Màn 6',
+                        primaryRetryTone: false,
+                        onPrimary: () => this.startStage(this.totalStages - 1, false)
+                    });
+                } else {
+                    this.phase = 'stage_clear';
+                    const nextCfg = STAGE_CONFIGS[this.currentStageIndex + 1];
+                    this.openModal({
+                        emoji: '🎉',
+                        title: `Hoàn thành Màn ${cfg.stage}!`,
+                        desc: `Sẵn sàng bước vào ${nextCfg.label} trong ${nextCfg.timeLimit} giây?`,
+                        bonusText: `+${timeBonus}`,
+                        secondaryText: 'Chơi lại màn',
+                        onSecondary: () => this.startStage(this.currentStageIndex, false),
+                        primaryText: `Màn ${nextCfg.stage}`,
+                        primaryRetryTone: false,
+                        onPrimary: () => this.startStage(this.currentStageIndex + 1, false)
+                    });
+                }
+            }
+
+            handleTimeOut() {
+                this.phase = 'time_up';
+                this.isCheckingPair = false;
+                if (this.mismatchTimer) {
+                    clearTimeout(this.mismatchTimer);
+                    this.mismatchTimer = null;
+                }
+                this.sound.playTimeOut();
+
+                const cfg = STAGE_CONFIGS[this.currentStageIndex];
+                this.openModal({
+                    emoji: '⏰',
+                    title: 'Hết giờ rồi!',
+                    desc: `Bạn đã ghép được ${this.matchedPairsCount}/${this.totalPairsInStage} cặp ở Màn ${cfg.stage}. Thử lại nhé!`,
+                    bonusText: '+0',
+                    secondaryText: 'Về Màn 1',
+                    onSecondary: () => this.startStage(0, true),
+                    primaryText: 'Chơi lại màn',
+                    primaryRetryTone: true,
+                    onPrimary: () => this.startStage(this.currentStageIndex, false)
+                });
+            }
+
+            openModal(opts) {
+                this.modalEmojiEl.textContent = opts.emoji;
+                this.modalTitleEl.textContent = opts.title;
+                this.modalDescEl.textContent = opts.desc;
+                this.modalScoreEl.textContent = String(this.score);
+                this.modalFlipsEl.textContent = String(this.flipsCount);
+                this.modalBonusEl.textContent = opts.bonusText || '+0';
+
+                this.modalSecondaryBtn.textContent = opts.secondaryText;
+                this.modalPrimaryBtn.textContent = opts.primaryText;
+                this.modalPrimaryBtn.classList.toggle('retry-tone', Boolean(opts.primaryRetryTone));
+
+                this.modalSecondaryBtn.onclick = opts.onSecondary;
+                this.modalPrimaryBtn.onclick = opts.onPrimary;
+
+                this.modalBackdrop.classList.add('open');
+            }
+
+            closeModal() {
+                this.modalBackdrop.classList.remove('open');
+            }
+
+            bindEvents() {
+                this.restartBtn.addEventListener('click', () => {
+                    this.startStage(this.currentStageIndex, false);
+                });
+
+                this.levelSelectEl.addEventListener('change', (e) => {
+                    const selectedStage = parseInt(e.target.value, 10) || 1;
+                    this.startStage(selectedStage - 1, false);
+                });
+
+                this.soundBtn.addEventListener('click', () => {
+                    this.sound.enabled = !this.sound.enabled;
+                    this.soundIconEl.textContent = this.sound.enabled ? '🔊' : '🔇';
+                });
+
+                window.addEventListener('keydown', (e) => {
+                    if (e.code === 'KeyR') {
+                        this.startStage(this.currentStageIndex, false);
+                    } else if (e.code === 'KeyM') {
+                        this.sound.enabled = !this.sound.enabled;
+                        this.soundIconEl.textContent = this.sound.enabled ? '🔊' : '🔇';
+                    }
+                });
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            new MemoryCardGame();
+        });
+    </script>
+</body>
+</html>

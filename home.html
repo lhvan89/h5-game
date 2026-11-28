@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Arcade Hub - Bộ Sưu Tập 8 Game Kinh Điển</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font chữ Inter và Orbitron (cho tiêu đề phong cách Arcade) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+    <!-- Tải Font Awesome cho các icon bổ trợ -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arcade: ['Orbitron', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Nền lưới Arcade và hiệu ứng ánh sáng */
+        body {
+            background-color: #090a0f;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 85% 75%, rgba(6, 182, 212, 0.15) 0%, transparent 40%),
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Hiệu ứng Glassmorphism cho Card */
+        .glass-card {
+            background: rgba(17, 24, 39, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--card-accent, rgba(139, 92, 246, 0.6));
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.5), 0 0 20px var(--card-glow, rgba(139, 92, 246, 0.25));
+        }
+
+        /* Hiệu ứng chữ Neon */
+        .neon-text {
+            text-shadow: 0 0 10px rgba(168, 85, 247, 0.6), 0 0 25px rgba(6, 182, 212, 0.4);
+        }
+
+        /* Thanh cuộn tùy chỉnh */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090a0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-purple-500 selection:text-white flex flex-col">
+
+    <!-- Header / Hero Section -->
+    <header class="relative pt-10 pb-8 px-4 sm:px-6 lg:px-8 border-b border-white/10 bg-slate-950/40 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto text-center">
+            <!-- Huy hiệu trạng thái -->
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-medium mb-4 animate-float">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>BỘ SƯU TẬP 8 GAME HTML5 OFFLINE</span>
+            </div>
+
+            <!-- Tiêu đề chính -->
+            <h1 class="font-arcade text-3xl sm:text-5xl lg:text-6xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-500 neon-text mb-4">
+                ARCADE GAME HUB
+            </h1>
+            
+            <p class="max-w-2xl mx-auto text-slate-400 text-sm sm:text-base leading-relaxed mb-8">
+                Trải nghiệm lại những tựa game kinh điển gắn liền với tuổi thơ ngay trên trình duyệt. Không cần cài đặt, mượt mà trên cả máy tính và điện thoại.
+            </p>
+
+            <!-- Thanh công cụ: Tìm kiếm & Bộ lọc -->
+            <div class="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 bg-slate-900/80 p-3 rounded-2xl border border-white/10 shadow-xl">
+                <!-- Ô tìm kiếm -->
+                <div class="relative w-full md:w-72">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="Tìm kiếm trò chơi..." 
+                        class="w-full pl-10 pr-4 py-2.5 bg-slate-950/80 border border-slate-700/70 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition"
+                    >
+                </div>
+
+                <!-- Các nút lọc thể loại -->
+                <div class="flex flex-wrap items-center justify-center gap-1.5 w-full md:w-auto" id="filterButtons">
+                    <button data-filter="all" class="filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-gradient-to-r from-purple-600 to-cyan-600 text-white shadow-lg transition cursor-pointer">
+                        Tất cả (8)
+                    </button>
+                    <button data-filter="puzzle" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 transition cursor-pointer">
+                        🧠 Trí tuệ
+                    </button>
+                    <button data-filter="classic" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 transition cursor-pointer">
+                        🕹️ Cổ điển
+                    </button>
+                    <button data-filter="reflex" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 transition cursor-pointer">
+                        ⚡ Phản xạ
+                    </button>
+                    <button data-filter="favorite" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/70 text-rose-400 hover:bg-slate-700/80 transition cursor-pointer">
+                        ❤️ Yêu thích (<span id="favCount">0</span>)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Nội dung chính: Lưới danh sách 8 Game -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <!-- Grid chứa các thẻ Game -->
+        <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Các thẻ game sẽ được render tự động bằng JavaScript -->
+        </div>
+
+        <!-- Thông báo khi không tìm thấy game -->
+        <div id="emptyState" class="hidden text-center py-16">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-800/80 text-slate-400 text-2xl mb-4">
+                <i class="fa-solid fa-gamepad"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-white mb-1">Không tìm thấy trò chơi nào</h3>
+            <p class="text-slate-400 text-sm mb-4">Thử thay đổi từ khóa tìm kiếm hoặc chọn bộ lọc khác nhé.</p>
+            <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition cursor-pointer">
+                Xem tất cả game
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer & Hướng dẫn cấu hình đường dẫn -->
+    <footer class="border-t border-white/10 bg-slate-950/80 backdrop-blur-md py-8 px-4 sm:px-6 lg:px-8 mt-auto">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-start gap-3.5 max-w-2xl">
+                <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 shrink-0 mt-0.5">
+                    <i class="fa-solid fa-folder-open text-lg"></i>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold text-white mb-1">Hướng dẫn kích hoạt trò chơi</h4>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        Hãy đặt toàn bộ 8 file HTML của các trò chơi (<code class="text-cyan-400 bg-slate-900 px-1.5 py-0.5 rounded">8-puzzle.html</code>, <code class="text-cyan-400 bg-slate-900 px-1.5 py-0.5 rounded">2048.html</code>, v.v.) vào <strong>cùng một thư mục</strong> với file <code class="text-purple-400 bg-slate-900 px-1.5 py-0.5 rounded">index.html</code> này để bấm chơi ngay.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Nút mở trình chỉnh sửa tên file -->
+            <div class="flex items-center gap-3 shrink-0">
+                <button onclick="openConfigModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition cursor-pointer shadow-md">
+                    <i class="fa-solid fa-gear text-cyan-400"></i>
+                    <span>Tùy chỉnh tên file liên kết</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal Tùy chỉnh tên file liên kết -->
+    <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl transform transition-all">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-link text-cyan-400"></i>
+                    <h3 class="text-lg font-bold text-white">Tùy chỉnh đường dẫn file Game</h3>
+                </div>
+                <button onclick="closeConfigModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-400 mt-3 mb-4">
+                Nếu bạn lưu các file game với tên khác, hãy sửa lại tên file tương ứng bên dưới. Cấu hình sẽ được tự động lưu trên trình duyệt của bạn.
+            </p>
+
+            <form id="configForm" class="space-y-3 max-h-[55vh] overflow-y-auto pr-1">
+                <!-- Các input chỉnh sửa tên file được render bằng JS -->
+            </form>
+
+            <div class="flex items-center justify-between pt-5 mt-5 border-t border-slate-800 gap-3">
+                <button type="button" onclick="resetFileNames()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition cursor-pointer">
+                    Khôi phục mặc định
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeConfigModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-medium transition cursor-pointer">
+                        Hủy
+                    </button>
+                    <button type="button" onclick="saveFileNames()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white text-xs sm:text-sm font-semibold shadow-lg transition cursor-pointer">
+                        Lưu thay đổi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thông báo Toast (thay thế alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-800 border border-cyan-500/40 text-white text-sm shadow-2xl">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toastMessage">Đã lưu thay đổi!</span>
+        </div>
+    </div>
+
+    <script>
+        // Dữ liệu mặc định của 8 trò chơi
+        const defaultGames = [
+            {
+                id: '8-puzzle',
+                title: '8-Puzzle',
+                category: 'puzzle',
+                categoryName: 'Trí tuệ',
+                badge: 'Kinh điển',
+                badgeColor: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+                defaultFile: '8-puzzle.html',
+                description: 'Trượt các ô số từ 1 đến 8 vào đúng vị trí thứ tự với số bước di chuyển ít nhất.',
+                accentColor: '#38bdf8',
+                glowColor: 'rgba(56, 189, 248, 0.25)',
+                gradient: 'from-sky-500 to-blue-600',
+                svgIcon: `
+                    <svg viewBox="0 0 64 64" class="w-12 h-12">
+                        <rect x="6" y="6" width="16" height="16" rx="4" fill="#38bdf8" fill-opacity="0.9"/>
+                        <text x="14" y="18" text-anchor="middle" fill="#0f172a" font-weight="bold" font-size="11" font-family="Orbitron">1</text>
+                        <rect x="24" y="6" width="16" height="16" rx="4" fill="#818cf8" fill-opacity="0.9"/>
+                        <text x="32" y="18" text-anchor="middle" fill="#0f172a" font-weight="bold" font-size="11" font-family="Orbitron">2</text>
+                        <rect x="42" y="6" width="16" height="16" rx="4" fill="#38bdf8" fill-opacity="0.9"/>
+                        <text x="50" y="18" text-anchor="middle" fill="#0f172a" font-weight="bold" font-size="11" font-family="Orbitron">3</text>
+                        <rect x="6" y="24" width="16" height="16" rx="4" fill="#818cf8" fill-opacity="0.9"/>
+                        <text x="14" y="36" text-anchor="middle" fill="#0f172a" font-weight="bold" font-size="11" font-family="Orbitron">4</text>
+                        <rect x="24" y="24" width="16" height="16" rx="4" fill="#38bdf8" fill-opacity="0.9"/>
+                        <text x="32" y="36" text-anchor="middle" fill="#0f172a" font-weight="bold" font-size="11" font-family="Orbitron">5</text>
+                        <rect x="42" y="24" width="16" height="16" rx="4" fill="#818cf8" fill-opacity="0.9"/>
+                        <text x="50" y="36" text-anchor="middle" fill="#0f172a" font-weight="bold" font-size="11" font-family="Orbitron">6</text>
+                        <rect x="6" y="42" width="16" height="16" rx="4" fill="#38bdf8" fill-opacity="0.9"/>
+                        <text x="14" y="54" text-anchor="middle" fill="#0f172a" font-weight="bold" font-size="11" font-family="Orbitron">7</text>
+                        <rect x="24" y="42" width="16" height="16" rx="4" fill="#818cf8" fill-opacity="0.9"/>
+                        <text x="32" y="54" text-anchor="middle" fill="#0f172a" font-weight="bold" font-size="11" font-family="Orbitron">8</text>
+                        <rect x="42" y="42" width="16" height="16" rx="4" fill="none" stroke="#38bdf8" stroke-dasharray="3 3" stroke-width="1.5"/>
+                    </svg>`
+            },
+            {
+                id: '2048',
+                title: '2048',
+                category: 'puzzle',
+                categoryName: 'Trí tuệ',
+                badge: 'Hot',
+                badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+                defaultFile: '2048.html',
+                description: 'Gộp các ô số giống nhau theo 4 hướng để chinh phục cột mốc huyền thoại 2048.',
+                accentColor: '#fbbf24',
+                glowColor: 'rgba(251, 191, 36, 0.25)',
+                gradient: 'from-amber-500 to-orange-600',
+                svgIcon: `
+                    <svg viewBox="0 0 64 64" class="w-12 h-12">
+                        <rect x="6" y="6" width="52" height="52" rx="12" fill="url(#grad2048)"/>
+                        <defs>
+                            <linearGradient id="grad2048" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#f59e0b"/>
+                                <stop offset="100%" stop-color="#ea580c"/>
+                            </linearGradient>
+                        </defs>
+                        <text x="32" y="37" text-anchor="middle" fill="#ffffff" font-weight="900" font-size="15" font-family="Orbitron">2048</text>
+                    </svg>`
+            },
+            {
+                id: 'minesweeper',
+                title: 'Minesweeper (Dò mìn)',
+                category: 'puzzle',
+                categoryName: 'Trí tuệ',
+                badge: 'Kinh điển',
+                badgeColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+                defaultFile: 'minesweeper.html',
+                description: 'Suy luận logic dựa trên các con số gợi ý để cắm cờ và mở toàn bộ ô an toàn.',
+                accentColor: '#f43f5e',
+                glowColor: 'rgba(244, 63, 94, 0.25)',
+                gradient: 'from-rose-500 to-red-600',
+                svgIcon: `
+                    <svg viewBox="0 0 64 64" class="w-12 h-12">
+                        <circle cx="32" cy="34" r="16" fill="#1e293b" stroke="#f43f5e" stroke-width="2.5"/>
+                        <circle cx="27" cy="29" r="3" fill="#fda4af"/>
+                        <line x1="32" y1="12" x2="32" y2="18" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="32" y1="50" x2="32" y2="56" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="10" y1="34" x2="16" y2="34" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="48" y1="34" x2="54" y2="34" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="17" y1="19" x2="21" y2="23" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="43" y1="45" x2="47" y2="49" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="47" y1="19" x2="43" y2="23" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="21" y1="45" x2="17" y2="49" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+                    </svg>`
+            },
+            {
+                id: 'line98',
+                title: 'Line 98',
+                category: 'classic',
+                categoryName: 'Cổ điển',
+                badge: 'Huyền thoại',
+                badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+                defaultFile: 'line98.html',
+                description: 'Sắp xếp tối thiểu 5 quả bóng cùng màu thẳng hàng ngang, dọc hoặc chéo để ghi điểm.',
+                accentColor: '#c084fc',
+                glowColor: 'rgba(192, 132, 252, 0.25)',
+                gradient: 'from-purple-500 to-indigo-600',
+                svgIcon: `
+                    <svg viewBox="0 0 64 64" class="w-12 h-12">
+                        <circle cx="16" cy="48" r="7" fill="#ef4444"/>
+                        <circle cx="14" cy="46" r="2" fill="#fca5a5"/>
+                        <circle cx="32" cy="32" r="8" fill="#3b82f6"/>
+                        <circle cx="29" cy="29" r="2.5" fill="#93c5fd"/>
+                        <circle cx="48" cy="16" r="7" fill="#10b981"/>
+                        <circle cx="46" cy="14" r="2" fill="#6ee7b7"/>
+                        <circle cx="16" cy="18" r="5" fill="#eab308" opacity="0.85"/>
+                        <circle cx="48" cy="46" r="5" fill="#a855f7" opacity="0.85"/>
+                    </svg>`
+            },
+            {
+                id: 'memory',
+                title: 'Memory Card',
+                category: 'puzzle',
+                categoryName: 'Trí tuệ',
+                badge: 'Thư giãn',
+                badgeColor: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
+                defaultFile: 'memory.html',
+                description: 'Lật mở từng cặp thẻ bài ẩn giấu và rèn luyện trí nhớ siêu phàm của bạn.',
+                accentColor: '#2dd4bf',
+                glowColor: 'rgba(45, 212, 191, 0.25)',
+                gradient: 'from-teal-400 to-emerald-600',
+                svgIcon: `
+                    <svg viewBox="0 0 64 64" class="w-12 h-12">
+                        <rect x="8" y="12" width="24" height="34" rx="5" transform="rotate(-10 20 29)" fill="#1e293b" stroke="#2dd4bf" stroke-width="2.5"/>
+                        <path d="M18 24 L22 28 L18 32 L14 28 Z" fill="#2dd4bf"/>
+                        <rect x="28" y="16" width="24" height="34" rx="5" transform="rotate(8 40 33)" fill="#0f766e" stroke="#5eead4" stroke-width="2.5"/>
+                        <circle cx="40" cy="33" r="5" fill="#ccfbf1"/>
+                    </svg>`
+            },
+            {
+                id: 'pikachu',
+                title: 'Pikachu (Kawai)',
+                category: 'classic',
+                categoryName: 'Cổ điển',
+                badge: 'Hot',
+                badgeColor: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
+                defaultFile: 'pikachu.html',
+                description: 'Tìm và nối hai hình giống nhau bằng đường gấp khúc không quá 3 đoạn trước khi hết giờ.',
+                accentColor: '#facc15',
+                glowColor: 'rgba(250, 204, 21, 0.25)',
+                gradient: 'from-yellow-400 to-amber-500',
+                svgIcon: `
+                    <svg viewBox="0 0 64 64" class="w-12 h-12">
+                        <polygon points="36,6 16,34 30,34 26,58 48,28 33,28" fill="#facc15" stroke="#fef08a" stroke-width="2" stroke-linejoin="round"/>
+                    </svg>`
+            },
+            {
+                id: 'snake',
+                title: 'Snake (Rắn săn mồi)',
+                category: 'reflex',
+                categoryName: 'Phản xạ',
+                badge: 'Arcade',
+                badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+                defaultFile: 'snake.html',
+                description: 'Điều khiển chú rắn ăn thật nhiều mồi để dài ra và né tránh va chạm vào tường hay thân mình.',
+                accentColor: '#10b981',
+                glowColor: 'rgba(16, 185, 129, 0.25)',
+                gradient: 'from-emerald-500 to-green-600',
+                svgIcon: `
+                    <svg viewBox="0 0 64 64" class="w-12 h-12">
+                        <path d="M12 44 H28 V24 H46" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="48" cy="24" r="5" fill="#34d399"/>
+                        <circle cx="49" cy="22" r="1.2" fill="#064e3b"/>
+                        <circle cx="49" cy="26" r="1.2" fill="#064e3b"/>
+                        <circle cx="14" cy="22" r="4.5" fill="#f43f5e"/>
+                    </svg>`
+            },
+            {
+                id: 'tetris',
+                title: 'Tetris (Xếp Gạch)',
+                category: 'reflex',
+                categoryName: 'Phản xạ',
+                badge: 'Kinh điển',
+                badgeColor: 'bg-pink-500/20 text-pink-300 border-pink-500/30',
+                defaultFile: 'tetris.html',
+                description: 'Xoay và sắp xếp các khối gạch rơi tự do thành hàng ngang hoàn chỉnh để phá hủy chúng.',
+                accentColor: '#ec4899',
+                glowColor: 'rgba(236, 72, 153, 0.25)',
+                gradient: 'from-pink-500 to-purple-600',
+                svgIcon: `
+                    <svg viewBox="0 0 64 64" class="w-12 h-12">
+                        <rect x="24" y="12" width="14" height="14" rx="3" fill="#ec4899" stroke="#fbcfe8" stroke-width="1.5"/>
+                        <rect x="10" y="26" width="14" height="14" rx="3" fill="#ec4899" stroke="#fbcfe8" stroke-width="1.5"/>
+                        <rect x="24" y="26" width="14" height="14" rx="3" fill="#ec4899" stroke="#fbcfe8" stroke-width="1.5"/>
+                        <rect x="38" y="26" width="14" height="14" rx="3" fill="#ec4899" stroke="#fbcfe8" stroke-width="1.5"/>
+                        <rect x="10" y="42" width="14" height="12" rx="3" fill="#06b6d4"/>
+                        <rect x="24" y="42" width="14" height="12" rx="3" fill="#06b6d4"/>
+                        <rect x="38" y="42" width="14" height="12" rx="3" fill="#f59e0b"/>
+                    </svg>`
+            }
+        ];
+
+        // Trạng thái ứng dụng
+        let currentFilter = 'all';
+        let searchQuery = '';
+        let favorites = JSON.parse(localStorage.getItem('arcade_hub_favorites')) || [];
+        let customFiles = JSON.parse(localStorage.getItem('arcade_hub_files')) || {};
+
+        // Lấy tên file hiện tại của một game
+        function getGameFile(game) {
+            return customFiles[game.id] && customFiles[game.id].trim() !== '' 
+                ? customFiles[game.id].trim() 
+                : game.defaultFile;
+        }
+
+        // Cập nhật số lượng game yêu thích trên thanh lọc
+        function updateFavCount() {
+            document.getElementById('favCount').textContent = favorites.length;
+        }
+
+        // Bật/Tắt trạng thái yêu thích
+        function toggleFavorite(event, gameId) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const index = favorites.indexOf(gameId);
+            if (index === -1) {
+                favorites.push(gameId);
+                showToast('Đã thêm vào danh sách yêu thích ❤️');
+            } else {
+                favorites.splice(index, 1);
+                showToast('Đã bỏ khỏi danh sách yêu thích');
+            }
+
+            localStorage.setItem('arcade_hub_favorites', JSON.stringify(favorites));
+            updateFavCount();
+            renderGames();
+        }
+
+        // Hiển thị danh sách thẻ Game
+        function renderGames() {
+            const grid = document.getElementById('gamesGrid');
+            const emptyState = document.getElementById('emptyState');
+            grid.innerHTML = '';
+
+            const filteredGames = defaultGames.filter(game => {
+                // Lọc theo danh mục
+                const matchesCategory = 
+                    currentFilter === 'all' || 
+                    (currentFilter === 'favorite' && favorites.includes(game.id)) ||
+                    game.category === currentFilter;
+
+                // Lọc theo từ khóa tìm kiếm
+                const matchesSearch = 
+                    game.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    game.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    game.categoryName.toLowerCase().includes(searchQuery.toLowerCase());
+
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filteredGames.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            filteredGames.forEach(game => {
+                const isFav = favorites.includes(game.id);
+                const fileName = getGameFile(game);
+
+                const card = document.createElement('div');
+                card.className = 'glass-card rounded-2xl p-5 flex flex-col justify-between group relative overflow-hidden';
+                card.style.setProperty('--card-accent', game.accentColor);
+                card.style.setProperty('--card-glow', game.glowColor);
+
+                card.innerHTML = `
+                    <!-- Hiệu ứng ánh sáng góc trên -->
+                    <div class="absolute -right-10 -top-10 w-32 h-32 rounded-full opacity-10 group-hover:opacity-25 transition-opacity blur-2xl pointer-events-none" style="background-color: ${game.accentColor}"></div>
+
+                    <div>
+                        <!-- Hàng trên: Icon + Nút Yêu thích -->
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="w-16 h-16 rounded-2xl bg-slate-900/90 border border-white/10 flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform duration-300">
+                                ${game.svgIcon}
+                            </div>
+
+                            <div class="flex flex-col items-end gap-2">
+                                <button 
+                                    onclick="toggleFavorite(event, '${game.id}')" 
+                                    title="${isFav ? 'Bỏ yêu thích' : 'Thêm vào yêu thích'}"
+                                    class="w-9 h-9 rounded-xl bg-slate-900/80 border border-white/10 flex items-center justify-center hover:bg-slate-800 transition cursor-pointer"
+                                >
+                                    <i class="fa-${isFav ? 'solid text-rose-500 scale-110' : 'regular text-slate-400 hover:text-rose-400'} fa-heart transition-transform"></i>
+                                </button>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${game.badgeColor}">
+                                    ${game.badge}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Thể loại & Tên Game -->
+                        <div class="mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider" style="color: ${game.accentColor}">
+                                ${game.categoryName}
+                            </span>
+                            <h2 class="text-xl font-bold text-white mt-0.5 group-hover:text-cyan-300 transition-colors">
+                                ${game.title}
+                            </h2>
+                        </div>
+
+                        <!-- Mô tả ngắn -->
+                        <p class="text-slate-400 text-sm leading-relaxed mb-5">
+                            ${game.description}
+                        </p>
+                    </div>
+
+                    <!-- Chân thẻ: Tên file & Nút Chơi Ngay -->
+                    <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+                        <span class="text-[11px] font-mono text-slate-500 truncate max-w-[110px]" title="File liên kết: ${fileName}">
+                            <i class="fa-regular fa-file-code mr-1"></i>${fileName}
+                        </span>
+
+                        <a 
+                            href="${fileName}" 
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r ${game.gradient} text-white text-sm font-semibold shadow-lg hover:brightness-110 active:scale-95 transition-all"
+                        >
+                            <span>Chơi ngay</span>
+                            <i class="fa-solid fa-play text-xs"></i>
+                        </a>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        // Xử lý sự kiện nút lọc thể loại
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Cập nhật trạng thái active của nút
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-gradient-to-r', 'from-purple-600', 'to-cyan-600', 'text-white', 'shadow-lg');
+                    b.classList.add('bg-slate-800/70');
+                    if (b.dataset.filter === 'favorite') {
+                        b.classList.add('text-rose-400');
+                    } else {
+                        b.classList.add('text-slate-300');
+                    }
+                });
+
+                btn.classList.add('active', 'bg-gradient-to-r', 'from-purple-600', 'to-cyan-600', 'text-white', 'shadow-lg');
+                btn.classList.remove('bg-slate-800/70', 'text-slate-300', 'text-rose-400');
+
+                currentFilter = btn.dataset.filter;
+                renderGames();
+            });
+        });
+
+        // Xử lý sự kiện tìm kiếm
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderGames();
+        });
+
+        // Đặt lại bộ lọc
+        function resetFilters() {
+            searchQuery = '';
+            document.getElementById('searchInput').value = '';
+            document.querySelector('.filter-btn[data-filter="all"]').click();
+        }
+
+        // Quản lý Modal tùy chỉnh tên file
+        function openConfigModal() {
+            const form = document.getElementById('configForm');
+            form.innerHTML = '';
+
+            defaultGames.forEach(game => {
+                const currentVal = getGameFile(game);
+                const row = document.createElement('div');
+                row.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-950/70 p-3 rounded-xl border border-slate-800';
+                row.innerHTML = `
+                    <label for="file_${game.id}" class="text-sm font-medium text-slate-200 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${game.accentColor}"></span>
+                        ${game.title}
+                    </label>
+                    <input 
+                        type="text" 
+                        id="file_${game.id}" 
+                        data-game-id="${game.id}"
+                        value="${currentVal}" 
+                        placeholder="${game.defaultFile}"
+                        class="w-full sm:w-52 px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs font-mono text-cyan-300 focus:outline-none focus:border-cyan-400"
+                    >
+                `;
+                form.appendChild(row);
+            });
+
+            const modal = document.getElementById('configModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfigModal() {
+            const modal = document.getElementById('configModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveFileNames() {
+            const inputs = document.querySelectorAll('#configForm input');
+            const updatedFiles = {};
+
+            inputs.forEach(input => {
+                const id = input.dataset.gameId;
+                const val = input.value.trim();
+                if (val) {
+                    updatedFiles[id] = val;
+                }
+            });
+
+            customFiles = updatedFiles;
+            localStorage.setItem('arcade_hub_files', JSON.stringify(customFiles));
+            renderGames();
+            closeConfigModal();
+            showToast('Đã cập nhật đường dẫn file thành công!');
+        }
+
+        function resetFileNames() {
+            customFiles = {};
+            localStorage.removeItem('arcade_hub_files');
+            openConfigModal(); // Tải lại giá trị mặc định vào form
+            renderGames();
+            showToast('Đã khôi phục tên file mặc định!');
+        }
+
+        // Hiển thị thông báo Toast
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = message;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3000);
+        }
+
+        // Đóng modal khi bấm ra ngoài vùng nội dung
+        document.getElementById('configModal').addEventListener('click', (e) => {
+            if (e.target.id === 'configModal') {
+                closeConfigModal();
+            }
+        });
+
+        // Khởi chạy ứng dụng khi tải trang xong
+        window.addEventListener('DOMContentLoaded', () => {
+            updateFavCount();
+            renderGames();
+        });
+    </script>
+</body>
+</html>
