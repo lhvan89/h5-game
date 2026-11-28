@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Retro Arcade Hub - Bộ Sưu Tập 8 Game Kinh Điển</title>
+    <title>Retro Arcade Hub - Bộ Sưu Tập 9 Game Kinh Điển</title>
     <!-- Tải Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Tải Font chữ Inter và Orbitron (cho tiêu đề phong cách Arcade) -->
@@ -96,7 +96,7 @@
             <!-- Huy hiệu trạng thái -->
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-medium mb-4 animate-float">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                <span>BỘ SƯU TẬP 8 GAME HTML5 OFFLINE</span>
+                <span>BỘ SƯU TẬP 9 GAME HTML5 OFFLINE</span>
             </div>
 
             <!-- Tiêu đề chính -->
@@ -124,7 +124,7 @@
                 <!-- Các nút lọc thể loại -->
                 <div class="flex flex-wrap items-center justify-center gap-1.5 w-full md:w-auto" id="filterButtons">
                     <button data-filter="all" class="filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-gradient-to-r from-purple-600 to-cyan-600 text-white shadow-lg transition cursor-pointer">
-                        Tất cả (8)
+                        Tất cả (9)
                     </button>
                     <button data-filter="puzzle" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 transition cursor-pointer">
                         🧠 Trí tuệ
@@ -135,6 +135,9 @@
                     <button data-filter="reflex" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 transition cursor-pointer">
                         ⚡ Phản xạ
                     </button>
+                    <button data-filter="survival" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 transition cursor-pointer">
+                        🌊 Sinh tồn
+                    </button>
                     <button data-filter="favorite" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/70 text-rose-400 hover:bg-slate-700/80 transition cursor-pointer">
                         ❤️ Yêu thích (<span id="favCount">0</span>)
                     </button>
@@ -143,7 +146,7 @@
         </div>
     </header>
 
-    <!-- Nội dung chính: Lưới danh sách 8 Game -->
+    <!-- Nội dung chính: Lưới danh sách 9 Game -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <!-- Grid chứa các thẻ Game -->
         <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -173,7 +176,7 @@
                 <div>
                     <h4 class="text-sm font-semibold text-white mb-1">Hướng dẫn kích hoạt trò chơi</h4>
                     <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                        Hãy đặt toàn bộ 8 file HTML của các trò chơi (<code class="text-cyan-400 bg-slate-900 px-1.5 py-0.5 rounded">8-puzzle.html</code>, <code class="text-cyan-400 bg-slate-900 px-1.5 py-0.5 rounded">2048.html</code>, v.v.) vào <strong>cùng một thư mục</strong> với file <code class="text-purple-400 bg-slate-900 px-1.5 py-0.5 rounded">index.html</code> này để bấm chơi ngay.
+                        Hãy đặt toàn bộ 9 file HTML của các trò chơi (<code class="text-cyan-400 bg-slate-900 px-1.5 py-0.5 rounded">8-puzzle.html</code>, <code class="text-cyan-400 bg-slate-900 px-1.5 py-0.5 rounded">ca_lon_nuot_ca_be.html</code>, v.v.) vào <strong>cùng một thư mục</strong> với file <code class="text-purple-400 bg-slate-900 px-1.5 py-0.5 rounded">home.html</code> này để bấm chơi ngay.
                     </p>
                 </div>
             </div>
@@ -234,7 +237,7 @@
     </div>
 
     <script>
-        // Dữ liệu mặc định của 8 trò chơi
+        // Dữ liệu mặc định của 9 trò chơi
         const defaultGames = [
             {
                 id: '8-puzzle',
@@ -422,6 +425,29 @@
                         <rect x="10" y="42" width="14" height="12" rx="3" fill="#06b6d4"/>
                         <rect x="24" y="42" width="14" height="12" rx="3" fill="#06b6d4"/>
                         <rect x="38" y="42" width="14" height="12" rx="3" fill="#f59e0b"/>
+                    </svg>`
+            },
+            {
+                id: 'feeding-frenzy',
+                title: 'Cá Lớn Nuốt Cá Bé',
+                category: 'survival',
+                categoryName: 'Sinh tồn',
+                badge: 'Mới',
+                badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
+                defaultFile: 'ca_lon_nuot_ca_be.html',
+                description: 'Săn cá nhỏ để tiến hóa qua 6 cấp độ, né tránh cá mập khổng lồ và làm chủ đại dương.',
+                accentColor: '#06b6d4',
+                glowColor: 'rgba(6, 182, 212, 0.25)',
+                gradient: 'from-cyan-500 to-blue-600',
+                svgIcon: `
+                    <svg viewBox="0 0 64 64" class="w-12 h-12">
+                        <path d="M16 32 C16 21, 30 16, 44 24 L54 17 L50 32 L54 47 L44 40 C30 48, 16 43, 16 32 Z" fill="#38bdf8"/>
+                        <path d="M27 21 C31 27, 31 37, 27 43" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M36 22 C39 28, 39 36, 36 42" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="22" cy="29" r="2.6" fill="#0f172a"/>
+                        <circle cx="21.2" cy="28.2" r="0.9" fill="#ffffff"/>
+                        <circle cx="11" cy="24" r="2" fill="#bae6fd" opacity="0.85"/>
+                        <circle cx="9" cy="18" r="1.4" fill="#bae6fd" opacity="0.65"/>
                     </svg>`
             }
         ];
