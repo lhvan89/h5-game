@@ -1,0 +1,2313 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cá Lớn Nuốt Cá Bé - Đại Dương Sinh Tồn</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #02182b;
+            font-family: 'Nunito', sans-serif;
+            touch-action: none; /* Ngăn cuộn trang và zoom trên điện thoại */
+        }
+        h1, h2, .title-font {
+            font-family: 'Fredoka', cursive, sans-serif;
+        }
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        /* Hiệu ứng nút bấm kiểu bong bóng đại dương */
+        .ocean-btn {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            border: 3px solid #bae6fd;
+            box-shadow: 0 6px 0 #0369a1, 0 12px 20px rgba(0, 0, 0, 0.4);
+            transition: all 0.12s ease;
+        }
+        .ocean-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+        .ocean-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #0369a1, 0 6px 10px rgba(0, 0, 0, 0.4);
+        }
+        .ocean-btn-gold {
+            background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+            border: 3px solid #fef3c7;
+            box-shadow: 0 6px 0 #92400e, 0 12px 20px rgba(0, 0, 0, 0.4);
+        }
+        .ocean-btn-gold:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #92400e, 0 6px 10px rgba(0, 0, 0, 0.4);
+        }
+        /* Glassmorphism panel */
+        .glass-panel {
+            background: rgba(7, 36, 62, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(125, 211, 252, 0.35);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+        /* Animation nổi bồng bềnh */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        /* Nút Boost cảm ứng cho mobile */
+        #mobileBoostBtn {
+            background: radial-gradient(circle at 30% 30%, rgba(56, 189, 248, 0.85), rgba(2, 132, 199, 0.9));
+            border: 3px solid rgba(255, 255, 255, 0.75);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.6);
+            transition: transform 0.1s ease, background 0.15s ease;
+        }
+        #mobileBoostBtn:active, #mobileBoostBtn.active {
+            transform: scale(0.9);
+            background: radial-gradient(circle at 30% 30%, rgba(250, 204, 21, 0.95), rgba(234, 88, 12, 0.95));
+            box-shadow: 0 0 28px rgba(250, 204, 21, 0.9);
+        }
+    </style>
+</head>
+<body class="relative w-full h-full overflow-hidden text-white">
+
+    <!-- Canvas chính của trò chơi -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD (Giao diện trong khi chơi) -->
+    <div id="hudLayer" class="hidden pointer-events-none fixed inset-0 z-10 flex flex-col justify-between p-3 sm:p-5">
+        <!-- Thanh thông tin trên cùng -->
+        <div class="flex items-start justify-between gap-2 w-full">
+            <!-- Bên trái: Điểm, Mạng sống, Cấp độ & Thanh kinh nghiệm -->
+            <div class="flex flex-col gap-2 max-w-[68%] sm:max-w-md">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <!-- Điểm số -->
+                    <div class="bg-slate-900/70 backdrop-blur-md border border-sky-400/30 rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2 shadow-lg">
+                        <span class="text-yellow-400 text-lg sm:text-xl">⭐</span>
+                        <div>
+                            <div class="text-[10px] sm:text-xs text-sky-200 uppercase font-bold leading-none">Điểm số</div>
+                            <div id="scoreDisplay" class="title-font text-lg sm:text-2xl font-bold text-white leading-tight">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Mạng sống (Tim) -->
+                    <div id="livesContainer" class="bg-slate-900/70 backdrop-blur-md border border-sky-400/30 rounded-2xl px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-1 shadow-lg text-base sm:text-xl">
+                        ❤️❤️❤️
+                    </div>
+
+                    <!-- Combo Badge -->
+                    <div id="comboBadge" class="hidden bg-gradient-to-r from-amber-500 to-orange-600 border border-yellow-200 rounded-2xl px-3 py-1 shadow-lg transform scale-100 transition-transform">
+                        <span id="comboText" class="title-font font-bold text-sm sm:text-base text-white">Combo x2!</span>
+                    </div>
+                </div>
+
+                <!-- Thanh Cấp độ & Tiến hóa -->
+                <div class="bg-slate-900/75 backdrop-blur-md border border-sky-400/30 rounded-2xl p-2 sm:p-2.5 shadow-lg">
+                    <div class="flex justify-between items-center text-xs sm:text-sm font-bold mb-1 px-1">
+                        <span id="levelLabel" class="text-cyan-300">Cấp 1: Cá Con</span>
+                        <span id="xpLabel" class="text-sky-200 text-[11px] sm:text-xs">0 / 100</span>
+                    </div>
+                    <div class="w-full h-3 sm:h-3.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600/60 p-0.5">
+                        <div id="xpBar" class="h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-yellow-300 rounded-full transition-all duration-200" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Thanh Thể lực (Boost / Stamina) -->
+                <div class="bg-slate-900/70 backdrop-blur-md border border-sky-400/30 rounded-xl px-2.5 py-1.5 shadow-md flex items-center gap-2 w-44 sm:w-56">
+                    <span class="text-xs sm:text-sm">⚡</span>
+                    <div class="flex-1 h-2 sm:h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="staminaBar" class="h-full bg-gradient-to-r from-sky-400 to-indigo-400 rounded-full transition-all duration-75" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <!-- Danh sách Power-up đang kích hoạt -->
+                <div id="activePowerups" class="flex flex-wrap gap-1.5 mt-0.5"></div>
+            </div>
+
+            <!-- Bên phải: Nút Âm thanh & Tạm dừng -->
+            <div class="pointer-events-auto flex items-center gap-2">
+                <button id="soundToggleBtn" title="Bật/Tắt Âm Thanh" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-900/75 hover:bg-slate-800 border border-sky-400/40 flex items-center justify-center text-xl sm:text-2xl shadow-lg active:scale-95 transition">
+                    🔊
+                </button>
+                <button id="pauseBtn" title="Tạm Dừng" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-900/75 hover:bg-slate-800 border border-sky-400/40 flex items-center justify-center text-xl sm:text-2xl shadow-lg active:scale-95 transition">
+                    ⏸️
+                </button>
+            </div>
+        </div>
+
+        <!-- Khu vực dưới cùng: Hướng dẫn ngắn & Nút Boost cho thiết bị cảm ứng -->
+        <div class="flex items-end justify-between w-full">
+            <div id="controlHint" class="hidden sm:block bg-slate-900/50 backdrop-blur-sm text-sky-200/80 text-xs px-3 py-1.5 rounded-xl border border-white/10">
+                🖱️ Di chuột hoặc phím <b>WASD / Mũi tên</b> để bơi • Nhấn <b>Chuột / Space</b> để tăng tốc ⚡
+            </div>
+
+            <!-- Nút Boost cảm ứng ở góc dưới bên phải -->
+            <div class="pointer-events-auto ml-auto">
+                <button id="mobileBoostBtn" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex flex-col items-center justify-center text-white font-bold select-none">
+                    <span class="text-2xl sm:text-3xl leading-none">⚡</span>
+                    <span class="text-[10px] sm:text-xs uppercase tracking-wider mt-0.5">Bơi Nhanh</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH BẮT ĐẦU (START SCREEN) -->
+    <div id="startScreen" class="fixed inset-0 z-20 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]">
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-md w-full text-center relative overflow-hidden">
+            <!-- Trang trí bong bóng góc -->
+            <div class="absolute -top-10 -left-10 w-32 h-32 bg-cyan-400/20 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-10 -right-10 w-32 h-32 bg-blue-500/20 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="animate-float inline-block mb-2">
+                <span class="text-5xl sm:text-6xl drop-shadow-lg">🐠</span>
+            </div>
+            <h1 class="title-font text-3xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-white via-sky-200 to-cyan-400 drop-shadow-sm mb-1">
+                CÁ LỚN NUỐT CÁ BÉ
+            </h1>
+            <p class="text-sky-200 text-sm sm:text-base mb-5">Chinh phục đại dương, tiến hóa thành chúa tể biển sâu!</p>
+
+            <!-- Kỷ lục điểm cao -->
+            <div class="bg-slate-900/60 border border-amber-400/30 rounded-2xl py-2 px-4 mb-5 inline-flex items-center gap-2">
+                <span class="text-xl">🏆</span>
+                <span class="text-xs sm:text-sm text-amber-200 font-semibold">Kỷ lục cao nhất:</span>
+                <span id="highScoreStart" class="title-font text-lg sm:text-xl font-bold text-amber-400">0</span>
+            </div>
+
+            <!-- Chọn loài cá khởi đầu -->
+            <div class="mb-6">
+                <div class="text-xs sm:text-sm font-bold text-sky-200 uppercase tracking-wider mb-2.5">Chọn chú cá của bạn</div>
+                <div id="fishSelector" class="grid grid-cols-4 gap-2 sm:gap-3">
+                    <!-- Các lựa chọn cá được render bằng JS -->
+                </div>
+            </div>
+
+            <!-- Nút Chơi Ngay -->
+            <button id="startBtn" class="ocean-btn-gold w-full py-3.5 sm:py-4 rounded-2xl title-font text-xl sm:text-2xl font-bold text-white tracking-wide cursor-pointer">
+                CHƠI NGAY 🌊
+            </button>
+
+            <!-- Hướng dẫn nhanh -->
+            <div class="mt-5 pt-4 border-t border-sky-400/20 text-xs text-sky-200/90 space-y-1 text-left">
+                <p>🐟 <b>Ăn cá nhỏ hơn</b> để lớn lên và tiến hóa qua 10 cấp độ.</p>
+                <p>⚠️ <b>Tránh cá lớn hơn</b> (có viền đỏ cảnh báo & biết săn mồi chậm).</p>
+                <p>📱 <b>Điện thoại:</b> Chạm & kéo trên màn hình + bấm nút ⚡ để tăng tốc.</p>
+                <p>💻 <b>Laptop:</b> Dùng Chuột hoặc WASD/Mũi tên + Space để tăng tốc.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH TẠM DỪNG (PAUSE SCREEN) -->
+    <div id="pauseScreen" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center">
+            <div class="text-5xl mb-3">⏸️</div>
+            <h2 class="title-font text-3xl font-bold text-white mb-2">TẠM DỪNG</h2>
+            <p class="text-sky-200 text-sm mb-6">Đại dương đang chờ bạn quay lại!</p>
+            <div class="space-y-3">
+                <button id="resumeBtn" class="ocean-btn w-full py-3 rounded-2xl title-font text-xl font-bold text-white">
+                    TIẾP TỤC CHƠI ▶️
+                </button>
+                <button id="restartFromPauseBtn" class="w-full py-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-sky-400/30 title-font text-lg font-bold text-sky-200 transition">
+                    CHƠI LẠI TỪ ĐẦU 🔄
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH KẾT THÚC (GAME OVER SCREEN) -->
+    <div id="gameOverScreen" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md">
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-md w-full text-center">
+            <div id="gameOverIcon" class="text-5xl sm:text-6xl mb-2">🦈</div>
+            <h2 class="title-font text-3xl sm:text-4xl font-bold text-rose-400 mb-1">TRÒ CHƠI KẾT THÚC</h2>
+            <p id="gameOverReason" class="text-sky-200 text-sm mb-5">Bạn đã bị cá lớn hơn nuốt chửng!</p>
+
+            <!-- Bảng thống kê -->
+            <div class="bg-slate-900/70 border border-sky-400/25 rounded-2xl p-4 mb-6 grid grid-cols-2 gap-3 text-left">
+                <div class="bg-slate-800/70 p-3 rounded-xl">
+                    <div class="text-xs text-sky-300 font-semibold">Điểm đạt được</div>
+                    <div id="finalScore" class="title-font text-2xl font-bold text-white">0</div>
+                </div>
+                <div class="bg-slate-800/70 p-3 rounded-xl">
+                    <div class="text-xs text-amber-300 font-semibold">Kỷ lục cao nhất</div>
+                    <div id="finalHighScore" class="title-font text-2xl font-bold text-amber-400">0</div>
+                </div>
+                <div class="bg-slate-800/70 p-3 rounded-xl">
+                    <div class="text-xs text-emerald-300 font-semibold">Số cá đã ăn</div>
+                    <div id="finalFishEaten" class="title-font text-xl font-bold text-emerald-400">0</div>
+                </div>
+                <div class="bg-slate-800/70 p-3 rounded-xl">
+                    <div class="text-xs text-cyan-300 font-semibold">Cấp độ đạt được</div>
+                    <div id="finalLevel" class="title-font text-xl font-bold text-cyan-300">Cấp 1</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button id="playAgainBtn" class="ocean-btn-gold flex-1 py-3.5 rounded-2xl title-font text-xl font-bold text-white">
+                    CHƠI LẠI 🔄
+                </button>
+                <button id="backToMenuBtn" class="ocean-btn py-3.5 px-5 rounded-2xl title-font text-lg font-bold text-white">
+                    TRANG CHỦ 🏠
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * CẤU HÌNH DỮ LIỆU CÁ & CẤP ĐỘ TIẾN HÓA (ĐỒ HỌA NGHỆ THUẬT CHI TIẾT)
+         * ============================================================================
+         */
+        const PLAYER_SKINS = [
+            {
+                id: 'nemo',
+                name: 'Cá Hề',
+                species: 'clownfish',
+                primary: '#ff5e1a',
+                secondary: '#fff7ed',
+                fin: '#ff8c00',
+                accent: '#1e1b18'
+            },
+            {
+                id: 'dory',
+                name: 'Đuôi Gai',
+                species: 'regal_tang',
+                primary: '#0284c7',
+                secondary: '#38bdf8',
+                fin: '#facc15',
+                accent: '#0f172a'
+            },
+            {
+                id: 'tuna',
+                name: 'Cá Ngừ',
+                species: 'yellowfin',
+                primary: '#1d4ed8',
+                secondary: '#e2e8f0',
+                fin: '#fbbf24',
+                accent: '#38bdf8'
+            },
+            {
+                id: 'lionfish',
+                name: 'Mao Tiên',
+                species: 'lionfish',
+                primary: '#be123c',
+                secondary: '#ffe4e6',
+                fin: '#fb7185',
+                accent: '#4c0519'
+            }
+        ];
+
+        const EVOLUTION_LEVELS = [
+            { level: 1, title: 'Cá Bột Tí Hon', radius: 15, nextXp: 70, zoom: 1.12 },
+            { level: 2, title: 'Cá Con Nhanh Nhẹn', radius: 20, nextXp: 180, zoom: 1.07 },
+            { level: 3, title: 'Cá Rạn San Hô', radius: 26, nextXp: 340, zoom: 1.02 },
+            { level: 4, title: 'Cá Săn Mồi Trẻ', radius: 33, nextXp: 560, zoom: 0.97 },
+            { level: 5, title: 'Chiến Binh Biển Xanh', radius: 41, nextXp: 850, zoom: 0.92 },
+            { level: 6, title: 'Cá Kiếm Tốc Độ', radius: 50, nextXp: 1220, zoom: 0.87 },
+            { level: 7, title: 'Cá Mập Hổ Hung Hãn', radius: 60, nextXp: 1680, zoom: 0.82 },
+            { level: 8, title: 'Cá Mập Trắng Khổng Lồ', radius: 71, nextXp: 2250, zoom: 0.77 },
+            { level: 9, title: 'Thủy Quái Leviathan', radius: 83, nextXp: 2950, zoom: 0.72 },
+            { level: 10, title: 'Chúa Tể Đại Dương Poseidon', radius: 96, nextXp: 999999, zoom: 0.67 }
+        ];
+
+        // Các loài cá AI trong đại dương với hình thái riêng biệt từ nhỏ đến siêu khổng lồ
+        const ENEMY_TYPES = [
+            { type: 'minnow', name: 'Cá Bảy Màu', baseRadius: 10, speed: 105, score: 10, xp: 14, colors: ['#38bdf8', '#c084fc', '#4ade80', '#fb7185'] },
+            { type: 'tropical', name: 'Cá Bướm Biển', baseRadius: 17, speed: 95, score: 22, xp: 24, colors: ['#facc15', '#fb923c', '#2dd4bf'] },
+            { type: 'lionfish', name: 'Cá Mao Tiên', baseRadius: 25, speed: 85, score: 40, xp: 38, colors: ['#e11d48', '#d97706'] },
+            { type: 'swordfish', name: 'Cá Kiếm', baseRadius: 35, speed: 128, score: 70, xp: 60, colors: ['#2563eb', '#4f46e5'] },
+            { type: 'shark', name: 'Cá Mập Trắng', baseRadius: 47, speed: 118, score: 120, xp: 95, colors: ['#475569', '#334155'] },
+            { type: 'orca', name: 'Cá Voi Sát Thủ', baseRadius: 61, speed: 112, score: 200, xp: 145, colors: ['#0f172a', '#1e293b'] },
+            { type: 'leviathan', name: 'Thủy Quái Leviathan', baseRadius: 76, speed: 104, score: 320, xp: 210, colors: ['#1e1b4b', '#311042'] },
+            { type: 'megalodon', name: 'Siêu Cá Mập Megalodon', baseRadius: 92, speed: 98, score: 500, xp: 300, colors: ['#450a0a', '#1c1917'] }
+        ];
+
+        const POWERUP_TYPES = [
+            { id: 'speed', name: 'Tăng Tốc', icon: '⚡', color: '#38bdf8', duration: 7000 },
+            { id: 'shield', name: 'Khiên Bảo Vệ', icon: '🛡️', color: '#a855f7', duration: 8000 },
+            { id: 'magnet', name: 'Nam Châm Cá', icon: '🧲', color: '#f43f5e', duration: 8000 },
+            { id: 'double', name: 'Nhân Đôi Điểm', icon: '🌟', color: '#eab308', duration: 9000 }
+        ];
+
+        /**
+         * ============================================================================
+         * HỆ THỐNG ÂM THANH TỔNG HỢP WEB AUDIO API (KHÔNG CẦN FILE ÂM THANH NGOÀI)
+         * ============================================================================
+         */
+        class SoundManager {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.ambientInterval = null;
+            }
+
+            init() {
+                try {
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) {
+                            this.ctx = new AudioCtx();
+                        }
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume().catch(() => {});
+                    }
+                } catch (err) {
+                    // Bỏ qua nếu trình duyệt hạn chế AudioContext để không làm gián đoạn game
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            playEat(combo = 1) {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                const baseFreq = Math.min(340 + combo * 45, 880);
+                osc.frequency.setValueAtTime(baseFreq, now);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.6, now + 0.11);
+
+                gain.gain.setValueAtTime(0.22, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.13);
+            }
+
+            playLevelUp() {
+                if (this.muted || !this.ctx) return;
+                const notes = [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((freq, idx) => {
+                    const now = this.ctx.currentTime + idx * 0.08;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                });
+            }
+
+            playPowerup() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.exponentialRampToValueAtTime(980, now + 0.22);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.24);
+            }
+
+            playHurt() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(190, now);
+                osc.frequency.exponentialRampToValueAtTime(65, now + 0.28);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+
+            startAmbientBubbles() {
+                if (this.ambientInterval) return;
+                this.ambientInterval = setInterval(() => {
+                    if (this.muted || !this.ctx || gameState !== 'PLAYING') return;
+                    if (Math.random() > 0.45) return;
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    const f = 300 + Math.random() * 250;
+                    osc.frequency.setValueAtTime(f, now);
+                    osc.frequency.exponentialRampToValueAtTime(f * 1.5, now + 0.08);
+                    gain.gain.setValueAtTime(0.03, now);
+                    gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.09);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                }, 1400);
+            }
+        }
+
+        const sound = new SoundManager();
+
+        /**
+         * ============================================================================
+         * BIẾN TRẠNG THÁI TOÀN CỤC & KHỞI TẠO CANVAS + CAMERA MƯỢT MÀ
+         * ============================================================================
+         */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            generateSeaweeds();
+        }
+
+        // Trạng thái game: 'MENU', 'PLAYING', 'PAUSED', 'GAMEOVER'
+        let gameState = 'MENU';
+        let selectedSkin = PLAYER_SKINS[0];
+        let highScore = parseInt(localStorage.getItem('fishEatFish_highScore') || '0', 10);
+
+        // Camera theo dõi đàn hồi + Zoom mượt theo kích thước cá
+        const camera = {
+            x: 0,
+            y: 0,
+            zoom: 1.0,
+            targetZoom: 1.0
+        };
+
+        // Thông số phiên chơi hiện tại
+        let score = 0;
+        let xp = 0;
+        let levelIndex = 0;
+        let lives = 3;
+        let fishEatenCount = 0;
+        let comboCount = 0;
+        let comboTimer = 0;
+        let screenShake = 0;
+
+        // Đối tượng người chơi với hệ thống lật ngang scaleX & góc chúi/ngẩng giới hạn chống lộn ngược
+        const player = {
+            x: width / 2,
+            y: height / 2,
+            vx: 0,
+            vy: 0,
+            radius: 15,
+            targetRadius: 15,
+            facingDir: 1,       // Hướng nhìn trái (-1) hoặc phải (1) có vùng trễ hysteresis
+            flipScaleX: 1,      // Nội suy mượt từ 1 sang -1 theo trục ngang (lưng luôn hướng lên trên)
+            tiltAngle: 0,       // Góc nghiêng đầu lên/xuống giới hạn trong [-0.55, 0.55] rad
+            tailPhase: 0,
+            finPhase: 0,
+            stamina: 100,
+            isBoosting: false,
+            invulnerableTimer: 0,
+            mouthOpen: 0,       // Giá trị 0 -> 1 mở miệng mượt mà
+            lookAngle: 0,       // Hướng nhìn của tròng mắt
+            powerups: {}
+        };
+
+        // Các mảng thực thể trong đại dương
+        let enemies = [];
+        let bubbles = [];
+        let particles = [];
+        let floatingTexts = [];
+        let powerupItems = [];
+        let seaweeds = [];
+        let corals = [];
+        let planktons = [];
+
+        // Điều khiển đầu vào (Chuột, Phím, Cảm ứng)
+        const input = {
+            mouseX: width / 2,
+            mouseY: height / 2,
+            usePointer: false,
+            keys: {},
+            touchActive: false,
+            touchStartX: 0,
+            touchStartY: 0,
+            touchCurrentX: 0,
+            touchCurrentY: 0,
+            boostPressed: false
+        };
+
+        /**
+         * ============================================================================
+         * KHỞI TẠO MÔI TRƯỜNG ĐẠI DƯƠNG PARALLAX (BONG BÓNG, SAN HÔ, RONG BIỂN, PHÙ DU)
+         * ============================================================================
+         */
+        function generateSeaweeds() {
+            seaweeds = [];
+            corals = [];
+            const count = Math.floor(width / 48);
+            const coralPalette = ['#f43f5e', '#fb923c', '#c084fc', '#facc15', '#2dd4bf'];
+
+            for (let i = 0; i < count; i++) {
+                const bx = (i + 0.5) * (width / count) + (Math.random() - 0.5) * 35;
+                seaweeds.push({
+                    x: bx,
+                    height: 65 + Math.random() * 105,
+                    segments: 7,
+                    phase: Math.random() * Math.PI * 2,
+                    color: Math.random() > 0.45 ? '#0d9488' : '#059669',
+                    tipColor: '#34d399',
+                    width: 7 + Math.random() * 6
+                });
+
+                if (i % 3 === 0) {
+                    corals.push({
+                        x: bx + (Math.random() - 0.5) * 40,
+                        size: 18 + Math.random() * 24,
+                        color: coralPalette[Math.floor(Math.random() * coralPalette.length)],
+                        branches: 3 + Math.floor(Math.random() * 3)
+                    });
+                }
+            }
+        }
+
+        function initEnvironment() {
+            bubbles = [];
+            for (let i = 0; i < 42; i++) {
+                bubbles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: 1.8 + Math.random() * 6.5,
+                    speed: 28 + Math.random() * 75,
+                    wobble: Math.random() * Math.PI * 2,
+                    layer: Math.random()
+                });
+            }
+
+            planktons = [];
+            for (let i = 0; i < 65; i++) {
+                planktons.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: 1 + Math.random() * 2.2,
+                    alpha: 0.18 + Math.random() * 0.55,
+                    vx: (Math.random() - 0.5) * 18,
+                    vy: (Math.random() - 0.5) * 18,
+                    parallax: 0.3 + Math.random() * 0.7
+                });
+            }
+            generateSeaweeds();
+        }
+
+        /**
+         * ============================================================================
+         * HÀM TIỆN ÍCH TOÁN HỌC & NỘI SUY MƯỢT MÀ (SMOOTH INTERPOLATION)
+         * ============================================================================
+         */
+        function lerp(a, b, t) {
+            return a + (b - a) * t;
+        }
+
+        function lerpAngle(a, b, t) {
+            let diff = b - a;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            return a + diff * t;
+        }
+
+        /**
+         * ============================================================================
+         * HÀM VẼ ĐỒ HỌA MÔI TRƯỜNG ĐẠI DƯƠNG CÓ CHIỀU SÂU ĐIỆN ẢNH
+         * ============================================================================
+         */
+        function drawOceanBackground(time, dtSec) {
+            // 1. Nền Gradient đại dương đa tầng
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+            bgGrad.addColorStop(0, '#0ea5e9');
+            bgGrad.addColorStop(0.18, '#0284c7');
+            bgGrad.addColorStop(0.55, '#075985');
+            bgGrad.addColorStop(0.85, '#082f49');
+            bgGrad.addColorStop(1, '#021324');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            // 2. Tia nắng xuyên qua mặt nước (God rays) đung đưa nhẹ
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            for (let i = 0; i < 6; i++) {
+                const rayX = width * (0.1 + i * 0.16) + Math.sin(time * 0.0006 + i * 1.3) * 55;
+                const rayTopW = 30 + Math.sin(time * 0.001 + i) * 10;
+                const rayBotW = 140 + Math.cos(time * 0.0008 + i) * 35;
+                const rayGrad = ctx.createLinearGradient(rayX, 0, rayX + 70, height * 0.82);
+                rayGrad.addColorStop(0, 'rgba(224, 242, 254, 0.22)');
+                rayGrad.addColorStop(0.5, 'rgba(125, 211, 252, 0.08)');
+                rayGrad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+                ctx.fillStyle = rayGrad;
+                ctx.beginPath();
+                ctx.moveTo(rayX - rayTopW, 0);
+                ctx.lineTo(rayX + rayTopW, 0);
+                ctx.lineTo(rayX + rayBotW + 60, height * 0.82);
+                ctx.lineTo(rayX - rayBotW + 60, height * 0.82);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // 3. Hạt sinh vật phù du (Plankton) phản ứng Parallax theo vận tốc cá
+            const camShiftX = -player.vx * 0.04 * dtSec;
+            const camShiftY = -player.vy * 0.04 * dtSec;
+
+            planktons.forEach(p => {
+                p.x += p.vx * dtSec + camShiftX * p.parallax * 60;
+                p.y += p.vy * dtSec + camShiftY * p.parallax * 60;
+                if (p.x < 0) p.x += width;
+                if (p.x > width) p.x -= width;
+                if (p.y < 0) p.y += height;
+                if (p.y > height) p.y -= height;
+
+                ctx.fillStyle = `rgba(224, 242, 254, ${p.alpha})`;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 4. Đồi cát đáy biển & Rạn san hô nhiều màu sắc
+            ctx.save();
+            const hillGrad = ctx.createLinearGradient(0, height - 60, 0, height);
+            hillGrad.addColorStop(0, '#0f766e');
+            hillGrad.addColorStop(1, '#042f2e');
+            ctx.fillStyle = hillGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, height);
+            ctx.lineTo(0, height - 32);
+            for (let x = 0; x <= width; x += 80) {
+                const waveY = height - 32 + Math.sin(x * 0.008) * 12;
+                ctx.lineTo(x, waveY);
+            }
+            ctx.lineTo(width, height);
+            ctx.closePath();
+            ctx.fill();
+
+            // Vẽ san hô nhánh nghệ thuật
+            corals.forEach(c => {
+                ctx.save();
+                ctx.translate(c.x, height - 22);
+                ctx.strokeStyle = c.color;
+                ctx.lineCap = 'round';
+                ctx.lineWidth = 5;
+                for (let b = 0; b < c.branches; b++) {
+                    const spread = (b - (c.branches - 1) / 2) * 0.42;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.quadraticCurveTo(
+                        Math.sin(spread) * c.size * 0.7,
+                        -c.size * 0.6,
+                        Math.sin(spread * 1.4) * c.size,
+                        -c.size
+                    );
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffffaa';
+                    ctx.beginPath();
+                    ctx.arc(Math.sin(spread * 1.4) * c.size, -c.size, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            });
+
+            // Rong biển mềm mại đung đưa theo dòng hải lưu
+            seaweeds.forEach(sw => {
+                ctx.save();
+                const grad = ctx.createLinearGradient(sw.x, height, sw.x, height - sw.height);
+                grad.addColorStop(0, sw.color);
+                grad.addColorStop(1, sw.tipColor);
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = sw.width;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(sw.x, height - 12);
+                const segH = sw.height / sw.segments;
+                for (let s = 1; s <= sw.segments; s++) {
+                    const sway = Math.sin(time * 0.0022 + sw.phase + s * 0.55) * (s * 3.6);
+                    ctx.lineTo(sw.x + sway, height - 12 - s * segH);
+                }
+                ctx.stroke();
+                ctx.restore();
+            });
+            ctx.restore();
+
+            // 5. Bong bóng nước lấp lánh nổi lên
+            bubbles.forEach(b => {
+                b.y -= b.speed * dtSec;
+                b.wobble += 2.4 * dtSec;
+                const drawX = b.x + Math.sin(b.wobble) * (2.5 + b.layer * 2);
+                if (b.y < -15) {
+                    b.y = height + 15;
+                    b.x = Math.random() * width;
+                }
+
+                ctx.save();
+                ctx.strokeStyle = `rgba(224, 242, 254, ${0.3 + b.layer * 0.3})`;
+                ctx.fillStyle = `rgba(224, 242, 254, ${0.08 + b.layer * 0.08})`;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(drawX, b.y, b.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+                ctx.beginPath();
+                ctx.arc(drawX - b.r * 0.32, b.y - b.r * 0.32, b.r * 0.26, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        /**
+         * ============================================================================
+         * BỘ VẼ CÁ NGHỆ THUẬT (SPINE KINEMATICS + VÂY GÂN BÁN TRONG SUỐT + ÁNH SÁNG 3D)
+         * ============================================================================
+         */
+        function drawFishEntity(context, options) {
+            const {
+                x, y, radius, flipScaleX = 1, tiltAngle = 0,
+                tailPhase = 0, finPhase = 0,
+                primaryColor, secondaryColor, finColor, accentColor,
+                species = 'clownfish',
+                isDangerous = false, isEdible = false, isHunting = false,
+                hasShield = false, isInvulnerable = false,
+                mouthOpen = 0, lookAngle = 0
+            } = options;
+
+            context.save();
+            context.translate(x, y);
+
+            // Hiệu ứng nhấp nháy êm dịu khi bất tử tạm thời
+            if (isInvulnerable) {
+                context.globalAlpha = 0.55 + Math.sin(Date.now() * 0.025) * 0.35;
+            }
+
+            // Vòng cảnh báo nguy hiểm tinh tế (đậm hơn khi cá lớn đang khóa mục tiêu rượt đuổi)
+            if (isDangerous) {
+                context.save();
+                const pulse = 1 + Math.sin(Date.now() * (isHunting ? 0.015 : 0.008)) * 0.06;
+                context.strokeStyle = isHunting ? 'rgba(244, 63, 94, 0.78)' : 'rgba(244, 63, 94, 0.42)';
+                context.lineWidth = isHunting ? 2.6 : 2;
+                context.setLineDash([7, 6]);
+                context.beginPath();
+                context.arc(0, 0, radius * 1.28 * pulse, 0, Math.PI * 2);
+                context.stroke();
+                context.restore();
+            }
+
+            // Vòng sáng xanh ngọc tinh tế gợi ý cá có thể ăn
+            if (isEdible) {
+                context.save();
+                context.strokeStyle = 'rgba(52, 211, 153, 0.25)';
+                context.lineWidth = 1.5;
+                context.beginPath();
+                context.arc(0, 0, radius * 1.22, 0, Math.PI * 2);
+                context.stroke();
+                context.restore();
+            }
+
+            // Lật ngang theo trục X (lưng luôn ở trên, bụng luôn ở dưới) và nghiêng đầu nhẹ theo tiltAngle
+            context.scale(flipScaleX, 1);
+            context.rotate(tiltAngle);
+
+            // Tỷ lệ hình thái theo từng loài cá
+            let lengthMult = 1.45;
+            let heightMult = 0.78;
+            if (species === 'swordfish') { lengthMult = 1.75; heightMult = 0.64; }
+            else if (species === 'shark' || species === 'leviathan' || species === 'megalodon') { lengthMult = 1.74; heightMult = 0.68; }
+            else if (species === 'orca') { lengthMult = 1.68; heightMult = 0.74; }
+            else if (species === 'yellowfin') { lengthMult = 1.65; heightMult = 0.72; }
+            else if (species === 'tropical') { lengthMult = 1.25; heightMult = 0.92; }
+
+            const totalLen = radius * lengthMult * 2;
+            const maxHalfH = radius * heightMult;
+
+            // 1. TÍNH TOÁN HỆ KHỚP XƯƠNG SỐNG UỐN LƯỢN (7 ĐỐT TỪ ĐẦU ĐẾN CUỐNG ĐUÔI)
+            const spineCount = 7;
+            const spine = [];
+            for (let i = 0; i < spineCount; i++) {
+                const t = i / (spineCount - 1);
+                const sx = lerp(totalLen * 0.48, -totalLen * 0.56, t);
+                const waveAmp = Math.pow(t, 1.65) * radius * 0.34;
+                const sy = Math.sin(tailPhase - t * 2.5) * waveAmp;
+
+                let profile;
+                if (t < 0.28) {
+                    profile = Math.sin((t / 0.28) * (Math.PI / 2));
+                } else {
+                    profile = Math.cos(((t - 0.28) / 0.72) * (Math.PI / 2) * 0.88);
+                }
+                const halfThick = Math.max(radius * 0.11, maxHalfH * profile);
+                spine.push({ x: sx, y: sy, r: halfThick, t });
+            }
+
+            const tailBase = spine[spineCount - 1];
+            const tailTipWave = Math.sin(tailPhase - 3.3) * radius * 0.52;
+
+            // 2. VẼ VÂY ĐUÔI BÁN TRONG SUỐT CÓ GÂN VÂY (CAUDAL FIN)
+            context.save();
+            const tailGrad = context.createLinearGradient(tailBase.x, tailBase.y, tailBase.x - radius * 1.1, tailBase.y);
+            tailGrad.addColorStop(0, finColor || primaryColor);
+            tailGrad.addColorStop(1, (finColor || primaryColor) + '66');
+            context.fillStyle = tailGrad;
+            context.strokeStyle = 'rgba(255,255,255,0.35)';
+            context.lineWidth = 1;
+
+            context.beginPath();
+            context.moveTo(tailBase.x, tailBase.y - tailBase.r * 0.85);
+            if (species === 'shark' || species === 'yellowfin' || species === 'swordfish' || species === 'megalodon' || species === 'orca') {
+                context.quadraticCurveTo(
+                    tailBase.x - radius * 0.55,
+                    tailBase.y - maxHalfH * 1.25 + tailTipWave * 0.7,
+                    tailBase.x - radius * 1.05,
+                    tailBase.y - maxHalfH * 1.35 + tailTipWave
+                );
+                context.quadraticCurveTo(
+                    tailBase.x - radius * 0.55,
+                    tailBase.y + tailTipWave * 0.5,
+                    tailBase.x - radius * 0.95,
+                    tailBase.y + maxHalfH * 1.15 + tailTipWave
+                );
+                context.quadraticCurveTo(
+                    tailBase.x - radius * 0.45,
+                    tailBase.y + maxHalfH * 0.95 + tailTipWave * 0.6,
+                    tailBase.x,
+                    tailBase.y + tailBase.r * 0.85
+                );
+            } else if (species === 'lionfish') {
+                context.bezierCurveTo(
+                    tailBase.x - radius * 0.7, tailBase.y - maxHalfH * 1.3 + tailTipWave,
+                    tailBase.x - radius * 1.2, tailBase.y - maxHalfH * 0.5 + tailTipWave,
+                    tailBase.x - radius * 1.15, tailBase.y + tailTipWave
+                );
+                context.bezierCurveTo(
+                    tailBase.x - radius * 1.2, tailBase.y + maxHalfH * 0.5 + tailTipWave,
+                    tailBase.x - radius * 0.7, tailBase.y + maxHalfH * 1.3 + tailTipWave,
+                    tailBase.x, tailBase.y + tailBase.r * 0.85
+                );
+            } else {
+                context.bezierCurveTo(
+                    tailBase.x - radius * 0.5, tailBase.y - maxHalfH * 1.15 + tailTipWave * 0.7,
+                    tailBase.x - radius * 1.05, tailBase.y - maxHalfH * 0.95 + tailTipWave,
+                    tailBase.x - radius * 0.98, tailBase.y + tailTipWave
+                );
+                context.bezierCurveTo(
+                    tailBase.x - radius * 1.05, tailBase.y + maxHalfH * 0.95 + tailTipWave,
+                    tailBase.x - radius * 0.5, tailBase.y + maxHalfH * 1.15 + tailTipWave * 0.7,
+                    tailBase.x, tailBase.y + tailBase.r * 0.85
+                );
+            }
+            context.closePath();
+            context.fill();
+            context.stroke();
+
+            // Gân vây đuôi tinh tế
+            context.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+            context.lineWidth = Math.max(0.8, radius * 0.025);
+            for (let r = -2; r <= 2; r++) {
+                context.beginPath();
+                context.moveTo(tailBase.x, tailBase.y);
+                context.quadraticCurveTo(
+                    tailBase.x - radius * 0.45,
+                    tailBase.y + r * maxHalfH * 0.25 + tailTipWave * 0.5,
+                    tailBase.x - radius * 0.88,
+                    tailBase.y + r * maxHalfH * 0.42 + tailTipWave * 0.9
+                );
+                context.stroke();
+            }
+            context.restore();
+
+            // 3. VÂY LƯNG & VÂY BỤNG (DORSAL & ANAL FINS) BÁM THEO ĐỐT XƯƠNG SỐNG
+            const midSpine = spine[2];
+            const backSpine = spine[4];
+            context.save();
+            context.fillStyle = (finColor || primaryColor) + 'dd';
+            context.strokeStyle = 'rgba(255,255,255,0.3)';
+            context.lineWidth = 1;
+
+            // Vây lưng
+            context.beginPath();
+            context.moveTo(midSpine.x + radius * 0.15, midSpine.y - midSpine.r * 0.85);
+            if (species === 'shark' || species === 'leviathan' || species === 'megalodon' || species === 'orca') {
+                context.quadraticCurveTo(
+                    midSpine.x - radius * 0.05,
+                    midSpine.y - maxHalfH * (species === 'orca' ? 1.95 : 1.75),
+                    backSpine.x + radius * 0.15,
+                    backSpine.y - backSpine.r * 0.85
+                );
+            } else if (species === 'lionfish') {
+                for (let s = 0; s < 5; s++) {
+                    const fx = lerp(midSpine.x + radius * 0.1, backSpine.x, s / 4);
+                    const fy = lerp(midSpine.y - midSpine.r, backSpine.y - backSpine.r, s / 4);
+                    context.lineTo(fx - radius * 0.15, fy - maxHalfH * 0.85 + Math.sin(finPhase + s) * 3);
+                    context.lineTo(fx - radius * 0.08, fy);
+                }
+            } else {
+                context.bezierCurveTo(
+                    midSpine.x, midSpine.y - maxHalfH * 1.45,
+                    backSpine.x, backSpine.y - maxHalfH * 1.25,
+                    backSpine.x - radius * 0.1, backSpine.y - backSpine.r * 0.85
+                );
+            }
+            context.closePath();
+            context.fill();
+            context.stroke();
+
+            // Vây bụng nhỏ phía dưới
+            context.beginPath();
+            context.moveTo(backSpine.x + radius * 0.15, backSpine.y + backSpine.r * 0.8);
+            context.quadraticCurveTo(
+                backSpine.x - radius * 0.1,
+                backSpine.y + maxHalfH * 1.25,
+                backSpine.x - radius * 0.32,
+                backSpine.y + backSpine.r * 0.75
+            );
+            context.closePath();
+            context.fill();
+            context.restore();
+
+            // 4. MŨI KIẾM DÀI (NẾU LÀ CÁ KIẾM)
+            if (species === 'swordfish') {
+                const nose = spine[0];
+                const swordGrad = context.createLinearGradient(nose.x, nose.y, nose.x + radius * 1.15, nose.y);
+                swordGrad.addColorStop(0, primaryColor);
+                swordGrad.addColorStop(1, '#e2e8f0');
+                context.fillStyle = swordGrad;
+                context.beginPath();
+                context.moveTo(nose.x - radius * 0.1, nose.y - radius * 0.11);
+                context.lineTo(nose.x + radius * 1.15, nose.y);
+                context.lineTo(nose.x - radius * 0.1, nose.y + radius * 0.11);
+                context.closePath();
+                context.fill();
+            }
+
+            // 5. DỰNG ĐƯỜNG BAO THÂN CÁ MỀM MẠI TỪ CÁC ĐỐT XƯƠNG SỐNG
+            const topPts = [];
+            const botPts = [];
+            for (let i = 0; i < spineCount; i++) {
+                const curr = spine[i];
+                const prev = spine[Math.max(0, i - 1)];
+                const next = spine[Math.min(spineCount - 1, i + 1)];
+                const dx = next.x - prev.x;
+                const dy = next.y - prev.y;
+                const len = Math.hypot(dx, dy) || 1;
+                const nx = -dy / len;
+                const ny = dx / len;
+
+                topPts.push({ x: curr.x - nx * curr.r, y: curr.y - ny * curr.r });
+                botPts.push({ x: curr.x + nx * curr.r, y: curr.y + ny * curr.r });
+            }
+
+            function traceBodyPath() {
+                context.beginPath();
+                context.moveTo(spine[0].x + radius * 0.12, spine[0].y);
+                context.quadraticCurveTo(spine[0].x + radius * 0.1, topPts[0].y, topPts[1].x, topPts[1].y);
+                for (let i = 1; i < spineCount - 1; i++) {
+                    const xc = (topPts[i].x + topPts[i + 1].x) / 2;
+                    const yc = (topPts[i].y + topPts[i + 1].y) / 2;
+                    context.quadraticCurveTo(topPts[i].x, topPts[i].y, xc, yc);
+                }
+                context.lineTo(topPts[spineCount - 1].x, topPts[spineCount - 1].y);
+                context.lineTo(botPts[spineCount - 1].x, botPts[spineCount - 1].y);
+                for (let i = spineCount - 2; i >= 1; i--) {
+                    const xc = (botPts[i].x + botPts[i - 1].x) / 2;
+                    const yc = (botPts[i].y + botPts[i - 1].y) / 2;
+                    context.quadraticCurveTo(botPts[i].x, botPts[i].y, xc, yc);
+                }
+                context.quadraticCurveTo(spine[0].x + radius * 0.1, botPts[0].y, spine[0].x + radius * 0.12, spine[0].y);
+                context.closePath();
+            }
+
+            // Đổ màu thân cá với Gradient 3D giả lập
+            traceBodyPath();
+            const bodyGrad = context.createLinearGradient(0, -maxHalfH, 0, maxHalfH);
+            bodyGrad.addColorStop(0, accentColor || primaryColor);
+            bodyGrad.addColorStop(0.35, primaryColor);
+            bodyGrad.addColorStop(0.78, secondaryColor || primaryColor);
+            bodyGrad.addColorStop(1, '#ffffff');
+            context.fillStyle = bodyGrad;
+            context.fill();
+
+            // Clip bên trong thân cá để vẽ họa tiết vảy, sọc, mang cá và ánh sáng
+            context.save();
+            traceBodyPath();
+            context.clip();
+
+            if (species === 'clownfish') {
+                [1, 3, 5].forEach((idx, sIdx) => {
+                    const sp = spine[idx];
+                    const stripeW = sIdx === 1 ? radius * 0.24 : radius * 0.16;
+                    context.fillStyle = '#1c1917';
+                    context.fillRect(sp.x - stripeW * 0.65, sp.y - maxHalfH * 1.3, stripeW * 1.3, maxHalfH * 2.6);
+                    context.fillStyle = '#ffffff';
+                    context.fillRect(sp.x - stripeW * 0.45, sp.y - maxHalfH * 1.3, stripeW * 0.9, maxHalfH * 2.6);
+                });
+            } else if (species === 'regal_tang') {
+                // Mảng màu đen đặc trưng trên lưng Cá Đuôi Gai Xanh
+                context.fillStyle = '#0f172a';
+                context.beginPath();
+                context.ellipse(spine[2].x, spine[2].y - maxHalfH * 0.25, radius * 0.72, maxHalfH * 0.45, -0.1, 0, Math.PI * 2);
+                context.fill();
+            } else if (species === 'lionfish') {
+                // Nhiều sọc vằn đỏ - trắng ngà xen kẽ cho Cá Mao Tiên
+                for (let i = 1; i < spineCount; i++) {
+                    const sp = spine[i];
+                    context.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.8)' : 'rgba(76,5,25,0.65)';
+                    context.fillRect(sp.x - radius * 0.08, sp.y - maxHalfH * 1.3, radius * 0.16, maxHalfH * 2.6);
+                }
+            } else if (species === 'orca') {
+                // Mảng trắng đặc trưng sau mắt và bụng của Cá Voi Sát Thủ
+                context.fillStyle = '#ffffff';
+                context.beginPath();
+                context.ellipse(spine[1].x - radius * 0.15, spine[1].y - maxHalfH * 0.35, radius * 0.28, maxHalfH * 0.16, -0.25, 0, Math.PI * 2);
+                context.fill();
+                context.beginPath();
+                context.ellipse(spine[2].x, spine[2].y + maxHalfH * 0.55, totalLen * 0.36, maxHalfH * 0.35, 0, 0, Math.PI * 2);
+                context.fill();
+            } else if (species === 'leviathan' || species === 'megalodon') {
+                // Các đốm phát sáng sinh học (Bioluminescence) hoặc vết sẹo chiến binh dọc thân
+                for (let i = 1; i < spineCount - 1; i++) {
+                    const sp = spine[i];
+                    context.fillStyle = species === 'megalodon' ? '#f43f5e' : '#38bdf8';
+                    context.beginPath();
+                    context.arc(sp.x, sp.y, radius * 0.075, 0, Math.PI * 2);
+                    context.fill();
+                }
+            } else {
+                context.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+                context.lineWidth = 1;
+                for (let row = -1; row <= 1; row++) {
+                    for (let col = 1; col < spineCount - 1; col++) {
+                        const sp = spine[col];
+                        context.beginPath();
+                        context.arc(sp.x, sp.y + row * maxHalfH * 0.35, radius * 0.16, -Math.PI * 0.4, Math.PI * 0.4);
+                        context.stroke();
+                    }
+                }
+            }
+
+            // Ánh sáng phản chiếu bóng bẩy trên sống lưng
+            const highlightGrad = context.createLinearGradient(0, -maxHalfH, 0, 0);
+            highlightGrad.addColorStop(0, 'rgba(255, 255, 255, 0.48)');
+            highlightGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            context.fillStyle = highlightGrad;
+            context.beginPath();
+            context.ellipse(spine[2].x, spine[2].y - maxHalfH * 0.48, totalLen * 0.34, maxHalfH * 0.26, 0, 0, Math.PI * 2);
+            context.fill();
+
+            // Khe mang cá
+            const gillSpine = spine[1];
+            context.strokeStyle = 'rgba(15, 23, 42, 0.38)';
+            context.lineWidth = Math.max(1.2, radius * 0.045);
+            const gillCount = (species === 'shark' || species === 'leviathan' || species === 'megalodon') ? 3 : 1;
+            for (let g = 0; g < gillCount; g++) {
+                const gx = gillSpine.x - g * radius * 0.11;
+                context.beginPath();
+                context.arc(gx, gillSpine.y + maxHalfH * 0.05, maxHalfH * 0.48, -0.55, 0.55);
+                context.stroke();
+            }
+            context.restore();
+
+            // Viền mảnh tinh tế
+            traceBodyPath();
+            context.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+            context.lineWidth = Math.max(1, radius * 0.03);
+            context.stroke();
+
+            // 6. VÂY NGỰC BÊN HÔNG ĐẬP MỀM MẠI
+            const pecAnchor = spine[1];
+            const finSwing = Math.sin(finPhase) * 0.32;
+            context.save();
+            context.translate(pecAnchor.x - radius * 0.08, pecAnchor.y + pecAnchor.r * 0.35);
+            context.rotate(finSwing);
+            const pecGrad = context.createLinearGradient(0, 0, -radius * 0.5, radius * 0.45);
+            pecGrad.addColorStop(0, finColor || primaryColor);
+            pecGrad.addColorStop(1, (finColor || primaryColor) + '77');
+            context.fillStyle = pecGrad;
+            context.strokeStyle = 'rgba(255,255,255,0.35)';
+            context.lineWidth = 0.9;
+            context.beginPath();
+            context.moveTo(0, 0);
+            context.bezierCurveTo(
+                -radius * 0.15, radius * 0.55,
+                -radius * 0.58, radius * 0.48,
+                -radius * 0.48, radius * 0.08
+            );
+            context.closePath();
+            context.fill();
+            context.stroke();
+            context.restore();
+
+            // 7. MẮT BIỂU CẢM CÓ TRÒNG ĐEN LIẾC THEO MỤC TIÊU & ÁNH LONG LANH
+            const head = spine[0];
+            const eyeX = head.x - radius * 0.16;
+            const eyeY = head.y - maxHalfH * 0.24;
+            const eyeR = Math.max(3.2, radius * 0.21);
+
+            context.fillStyle = 'rgba(15, 23, 42, 0.25)';
+            context.beginPath();
+            context.arc(eyeX, eyeY, eyeR * 1.15, 0, Math.PI * 2);
+            context.fill();
+
+            context.fillStyle = species === 'leviathan' ? '#fef08a' : (species === 'megalodon' ? '#fda4af' : '#ffffff');
+            context.beginPath();
+            context.arc(eyeX, eyeY, eyeR, 0, Math.PI * 2);
+            context.fill();
+
+            const pupilOffsetX = Math.cos(lookAngle) * eyeR * 0.22 + eyeR * 0.15;
+            const pupilOffsetY = Math.sin(lookAngle) * eyeR * 0.22;
+            context.fillStyle = '#090d16';
+            context.beginPath();
+            context.arc(eyeX + pupilOffsetX, eyeY + pupilOffsetY, eyeR * 0.54, 0, Math.PI * 2);
+            context.fill();
+
+            context.fillStyle = '#ffffff';
+            context.beginPath();
+            context.arc(eyeX + pupilOffsetX - eyeR * 0.18, eyeY + pupilOffsetY - eyeR * 0.22, eyeR * 0.24, 0, Math.PI * 2);
+            context.fill();
+
+            if (isDangerous || species === 'shark' || species === 'leviathan' || species === 'megalodon') {
+                context.strokeStyle = '#0f172a';
+                context.lineWidth = Math.max(1.6, radius * 0.075);
+                context.lineCap = 'round';
+                context.beginPath();
+                context.moveTo(eyeX - eyeR * 0.9, eyeY - eyeR * 0.95);
+                context.lineTo(eyeX + eyeR * 0.85, eyeY - eyeR * 0.4);
+                context.stroke();
+            }
+
+            // 8. MIỆNG CÁ ĐỚP MỒI MƯỢT MÀ
+            const mouthX = head.x - radius * 0.04;
+            const mouthY = head.y + maxHalfH * 0.22;
+            if (mouthOpen > 0.15) {
+                context.fillStyle = '#7f1d1d';
+                context.beginPath();
+                context.ellipse(mouthX, mouthY, radius * 0.2 * mouthOpen, radius * 0.16 * mouthOpen, 0.2, 0, Math.PI * 2);
+                context.fill();
+
+                if (species === 'shark' || species === 'leviathan' || species === 'megalodon') {
+                    context.fillStyle = '#ffffff';
+                    context.beginPath();
+                    context.moveTo(mouthX - radius * 0.08, mouthY - radius * 0.12 * mouthOpen);
+                    context.lineTo(mouthX - radius * 0.03, mouthY - radius * 0.02 * mouthOpen);
+                    context.lineTo(mouthX + radius * 0.02, mouthY - radius * 0.12 * mouthOpen);
+                    context.fill();
+                }
+            } else {
+                context.strokeStyle = 'rgba(15, 23, 42, 0.6)';
+                context.lineWidth = Math.max(1.3, radius * 0.05);
+                context.lineCap = 'round';
+                context.beginPath();
+                context.arc(mouthX - radius * 0.05, mouthY - radius * 0.05, radius * 0.15, 0.15, Math.PI * 0.65);
+                context.stroke();
+            }
+
+            context.restore();
+
+            // 9. KHIÊN BONG BÓNG LUNG LINH (NẾU CÓ SHIELD)
+            if (hasShield) {
+                context.save();
+                const shieldR = radius * 1.48;
+                const shieldGrad = context.createRadialGradient(x, y, shieldR * 0.5, x, y, shieldR);
+                shieldGrad.addColorStop(0, 'rgba(192, 132, 252, 0.04)');
+                shieldGrad.addColorStop(0.75, 'rgba(168, 85, 247, 0.28)');
+                shieldGrad.addColorStop(1, 'rgba(243, 232, 255, 0.85)');
+                ctx.fillStyle = shieldGrad;
+                context.beginPath();
+                context.arc(x, y, shieldR, 0, Math.PI * 2);
+                context.fill();
+
+                context.fillStyle = 'rgba(255, 255, 255, 0.55)';
+                context.beginPath();
+                context.ellipse(x - shieldR * 0.35, y - shieldR * 0.35, shieldR * 0.22, shieldR * 0.1, -0.6, 0, Math.PI * 2);
+                context.fill();
+                context.restore();
+            }
+
+            // Biểu tượng cảnh báo nhỏ phía trên đầu cá lớn khi đang rượt đuổi
+            if (isHunting) {
+                context.save();
+                const bobY = Math.sin(Date.now() * 0.015) * 3;
+                context.font = `bold ${Math.max(14, Math.round(radius * 0.35))}px 'Fredoka', sans-serif`;
+                context.textAlign = 'center';
+                context.fillStyle = '#fb7185';
+                context.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+                context.lineWidth = 3;
+                const badgeY = y - radius * 1.15 + bobY;
+                context.strokeText('!', x, badgeY);
+                context.fillText('!', x, badgeY);
+                context.restore();
+            }
+        }
+
+        /**
+         * ============================================================================
+         * LOGIC SINH CÁ ĐỊCH, VẬT PHẨM HỖ TRỢ & HIỆU ỨNG HẠT
+         * ============================================================================
+         */
+        function spawnEnemy() {
+            const playerR = player.radius;
+            const rand = Math.random();
+
+            // Phân bổ tỷ lệ hợp lý: ưu tiên nhiều cá nhỏ & cá vừa, giảm tỷ lệ cá khổng lồ
+            let chosenTemplate;
+            if (rand < 0.55) {
+                const smaller = ENEMY_TYPES.filter(t => t.baseRadius < playerR * 0.92);
+                chosenTemplate = smaller.length > 0
+                    ? smaller[Math.floor(Math.random() * smaller.length)]
+                    : ENEMY_TYPES[0];
+            } else if (rand < 0.84) {
+                const medium = ENEMY_TYPES.filter(t => t.baseRadius <= playerR * 1.15);
+                chosenTemplate = medium[Math.floor(Math.random() * medium.length)];
+            } else {
+                const bigger = ENEMY_TYPES.filter(t => t.baseRadius > playerR * 1.05);
+                chosenTemplate = bigger.length > 0
+                    ? bigger[Math.floor(Math.random() * bigger.length)]
+                    : ENEMY_TYPES[ENEMY_TYPES.length - 1];
+            }
+
+            const sizeVariance = 0.88 + Math.random() * 0.24;
+            const radius = chosenTemplate.baseRadius * sizeVariance;
+            const fromLeft = Math.random() < 0.5;
+            const spawnX = fromLeft ? -radius * 3.0 : width + radius * 3.0;
+            let spawnY = 65 + Math.random() * (height - 135);
+
+            // Nếu là cá lớn nguy hiểm, tránh sinh ra ngay trên cùng đường ngang với người chơi
+            if (radius > playerR * 1.04 && Math.abs(spawnY - player.y) < radius + playerR + 55) {
+                if (player.y > height * 0.5) {
+                    spawnY = Math.max(65, player.y - (radius + playerR + 80));
+                } else {
+                    spawnY = Math.min(height - 70, player.y + (radius + playerR + 80));
+                }
+            }
+
+            const color = chosenTemplate.colors[Math.floor(Math.random() * chosenTemplate.colors.length)];
+            const speedMult = 0.82 + Math.random() * 0.34;
+            const startVx = (fromLeft ? 1 : -1) * chosenTemplate.speed * speedMult;
+            const initialDir = fromLeft ? 1 : -1;
+
+            enemies.push({
+                x: spawnX,
+                y: spawnY,
+                vx: startVx,
+                vy: (Math.random() - 0.5) * 18,
+                radius: radius,
+                species: chosenTemplate.type,
+                color: color,
+                score: chosenTemplate.score,
+                xp: chosenTemplate.xp,
+                facingDir: initialDir,
+                flipScaleX: initialDir,
+                tiltAngle: 0,
+                isHunting: false,
+                huntMouthOpen: 0,
+                tailPhase: Math.random() * Math.PI * 2,
+                finPhase: Math.random() * Math.PI * 2,
+                aiTimer: Math.random() * 10
+            });
+        }
+
+        function spawnPowerupItem() {
+            if (powerupItems.length >= 2) return;
+            const template = POWERUP_TYPES[Math.floor(Math.random() * POWERUP_TYPES.length)];
+            powerupItems.push({
+                ...template,
+                x: 80 + Math.random() * (width - 160),
+                y: -30,
+                vy: 1.1 + Math.random() * 0.6,
+                radius: 20,
+                bobPhase: Math.random() * Math.PI * 2
+            });
+        }
+
+        function createEatParticles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+                const spd = 1.5 + Math.random() * 4;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd,
+                    r: 2 + Math.random() * 4,
+                    color: i % 2 === 0 ? color : '#bae6fd',
+                    life: 1.0,
+                    decay: 0.025 + Math.random() * 0.02
+                });
+            }
+        }
+
+        function createFloatingText(x, y, text, color = '#fde047', size = 18) {
+            floatingTexts.push({
+                x, y, text, color, size,
+                vy: -1.4,
+                life: 1.0
+            });
+        }
+
+        /**
+         * ============================================================================
+         * CẬP NHẬT TRẠNG THÁI GAME (GAME LOOP LOGIC)
+         * ============================================================================
+         */
+        function resetGame() {
+            score = 0;
+            xp = 0;
+            levelIndex = 0;
+            lives = 3;
+            fishEatenCount = 0;
+            comboCount = 0;
+            comboTimer = 0;
+            screenShake = 0;
+
+            player.x = width / 2;
+            player.y = height / 2;
+            player.vx = 0;
+            player.vy = 0;
+            player.radius = EVOLUTION_LEVELS[0].radius;
+            player.targetRadius = EVOLUTION_LEVELS[0].radius;
+            player.facingDir = 1;
+            player.flipScaleX = 1;
+            player.tiltAngle = 0;
+            player.stamina = 100;
+            player.isBoosting = false;
+            player.invulnerableTimer = 2000;
+            player.mouthOpen = 0;
+            player.powerups = {};
+
+            camera.x = 0;
+            camera.y = 0;
+            camera.zoom = EVOLUTION_LEVELS[0].zoom;
+            camera.targetZoom = EVOLUTION_LEVELS[0].zoom;
+
+            enemies = [];
+            particles = [];
+            floatingTexts = [];
+            powerupItems = [];
+
+            for (let i = 0; i < 14; i++) {
+                spawnEnemy();
+                enemies[enemies.length - 1].x = Math.random() * width;
+            }
+
+            updateHUD();
+        }
+
+        function hasActivePowerup(id) {
+            return player.powerups[id] && player.powerups[id] > Date.now();
+        }
+
+        function updatePlayer(dt, dtSec) {
+            // Giảm thời gian bất tử
+            if (player.invulnerableTimer > 0) player.invulnerableTimer -= dt;
+
+            // Làm mượt kích thước & Camera Zoom khi tiến hóa
+            player.radius = lerp(player.radius, player.targetRadius, 1 - Math.exp(-8 * dtSec));
+            camera.targetZoom = EVOLUTION_LEVELS[levelIndex].zoom;
+            camera.zoom = lerp(camera.zoom, camera.targetZoom, 1 - Math.exp(-4 * dtSec));
+
+            // Xử lý Combo
+            if (comboTimer > 0) {
+                comboTimer -= dt;
+                if (comboTimer <= 0) {
+                    comboCount = 0;
+                    document.getElementById('comboBadge').classList.add('hidden');
+                }
+            }
+
+            // Kiểm tra trạng thái tăng tốc (Dash / Boost)
+            const wantsBoost = input.boostPressed || input.keys['Space'] || input.keys['ShiftLeft'];
+            if (wantsBoost && player.stamina > 2) {
+                player.isBoosting = true;
+                player.stamina = Math.max(0, player.stamina - 45 * dtSec);
+            } else {
+                player.isBoosting = false;
+                player.stamina = Math.min(100, player.stamina + 24 * dtSec);
+            }
+
+            const speedBoostMult = (player.isBoosting ? 1.82 : 1.0) * (hasActivePowerup('speed') ? 1.35 : 1.0);
+            const maxSpeed = 285 * speedBoostMult;
+
+            let desiredVx = 0;
+            let desiredVy = 0;
+            let hasInput = false;
+
+            // 1. Bàn phím WASD / Mũi tên
+            let keyX = 0;
+            let keyY = 0;
+            if (input.keys['ArrowUp'] || input.keys['KeyW']) keyY -= 1;
+            if (input.keys['ArrowDown'] || input.keys['KeyS']) keyY += 1;
+            if (input.keys['ArrowLeft'] || input.keys['KeyA']) keyX -= 1;
+            if (input.keys['ArrowRight'] || input.keys['KeyD']) keyX += 1;
+
+            if (keyX !== 0 || keyY !== 0) {
+                input.usePointer = false;
+                hasInput = true;
+                const len = Math.hypot(keyX, keyY);
+                desiredVx = (keyX / len) * maxSpeed;
+                desiredVy = (keyY / len) * maxSpeed;
+            }
+            // 2. Virtual Joystick cảm ứng mượt mà trên điện thoại
+            else if (input.touchActive) {
+                const dx = input.touchCurrentX - input.touchStartX;
+                const dy = input.touchCurrentY - input.touchStartY;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 10) {
+                    hasInput = true;
+                    const force = Math.min((dist - 10) / 45, 1);
+                    desiredVx = (dx / dist) * maxSpeed * force;
+                    desiredVy = (dy / dist) * maxSpeed * force;
+                }
+            }
+            // 3. Điều khiển bằng con trỏ chuột: Vùng chết rộng (dist > 28) & giảm tốc êm ái chống quay mòng mòng
+            else if (input.usePointer) {
+                const worldMouseX = (input.mouseX - width / 2) / camera.zoom + width / 2 + camera.x;
+                const worldMouseY = (input.mouseY - height / 2) / camera.zoom + height / 2 + camera.y;
+                const dx = worldMouseX - player.x;
+                const dy = worldMouseY - player.y;
+                const dist = Math.hypot(dx, dy);
+                const deadzone = 28;
+                if (dist > deadzone) {
+                    hasInput = true;
+                    const factor = Math.min((dist - deadzone) / 95, 1);
+                    desiredVx = (dx / dist) * maxSpeed * factor;
+                    desiredVy = (dy / dist) * maxSpeed * factor;
+                }
+            }
+
+            // Vật lý quán tính nước cân bằng giúp cá lướt đầm và không đảo chiều giật cục
+            const accelRate = hasInput ? 7.2 : 5.5;
+            const blend = 1 - Math.exp(-accelRate * dtSec);
+            player.vx = lerp(player.vx, desiredVx, blend);
+            player.vy = lerp(player.vy, desiredVy, blend);
+
+            // Cập nhật vị trí & giới hạn biên màn hình
+            player.x += player.vx * dtSec;
+            player.y += player.vy * dtSec;
+
+            const margin = player.radius * 0.85;
+            if (player.x < margin) { player.x = margin; player.vx = Math.max(0, player.vx); }
+            if (player.x > width - margin) { player.x = width - margin; player.vx = Math.min(0, player.vx); }
+            if (player.y < margin + 8) { player.y = margin + 8; player.vy = Math.max(0, player.vy); }
+            if (player.y > height - margin) { player.y = height - margin; player.vy = Math.min(0, player.vy); }
+
+            // HỆ THỐNG HƯỚNG BƠI CHỐNG LỘN NGƯỢC BỤNG:
+            // Cá chỉ lật ngang trái/phải (flipScaleX) và nghiêng đầu nhẹ [-0.55, +0.55] rad theo độ dốc dọc
+            const currentSpeed = Math.hypot(player.vx, player.vy);
+            if (currentSpeed > 25) {
+                const moveAngle = Math.atan2(player.vy, player.vx);
+                const cosA = Math.cos(moveAngle);
+                // Vùng trễ (hysteresis) ±0.25 chống lật qua lại liên tục khi bơi gần thẳng đứng
+                if (cosA < -0.25) {
+                    player.facingDir = -1;
+                } else if (cosA > 0.25) {
+                    player.facingDir = 1;
+                }
+            }
+
+            // Nội suy lật ngang mượt mà (lưng luôn hướng lên trên mặt nước)
+            player.flipScaleX = lerp(player.flipScaleX, player.facingDir, 1 - Math.exp(-12 * dtSec));
+
+            // Tính góc ngẩng/chúi đầu giới hạn trong khoảng [-0.55, +0.55] rad (~32 độ)
+            const verticalRatio = Math.max(-1, Math.min(1, player.vy / Math.max(160, currentSpeed)));
+            const targetTilt = verticalRatio * 0.55;
+            player.tiltAngle = lerp(player.tiltAngle, targetTilt, 1 - Math.exp(-10 * dtSec));
+
+            // Nhịp vẫy đuôi & quạt vây tỷ lệ thuận với tốc độ bơi
+            const speedRatio = currentSpeed / 260;
+            player.tailPhase += (7.0 + speedRatio * 13) * dtSec;
+            player.finPhase += (5.8 + speedRatio * 9.5) * dtSec;
+
+            // Camera theo dõi đàn hồi nhẹ tạo cảm giác không gian rộng mở
+            const targetCamX = (player.x - width / 2) * 0.14;
+            const targetCamY = (player.y - height / 2) * 0.14;
+            camera.x = lerp(camera.x, targetCamX, 1 - Math.exp(-5 * dtSec));
+            camera.y = lerp(camera.y, targetCamY, 1 - Math.exp(-5 * dtSec));
+
+            // Vệt bong bóng nước khi Dash (Bơi nhanh)
+            if (player.isBoosting && Math.random() < 0.65) {
+                const swimAngle = Math.atan2(player.vy, player.vx);
+                const tailOffsetX = -Math.cos(swimAngle) * player.radius * 1.2;
+                const tailOffsetY = -Math.sin(swimAngle) * player.radius * 1.2;
+                particles.push({
+                    x: player.x + tailOffsetX + (Math.random() - 0.5) * player.radius * 0.5,
+                    y: player.y + tailOffsetY + (Math.random() - 0.5) * player.radius * 0.5,
+                    vx: -player.vx * 0.2 + (Math.random() - 0.5) * 40,
+                    vy: -30 - Math.random() * 50,
+                    r: 2 + Math.random() * 3.8,
+                    color: '#e0f2fe',
+                    life: 0.95,
+                    decay: 1.6
+                });
+            }
+        }
+
+        function updateEnemies(dt, dtSec) {
+            const maxEnemies = Math.min(25, Math.floor((width * height) / 39000) + 12);
+            if (enemies.length < maxEnemies && Math.random() < 3.4 * dtSec) {
+                spawnEnemy();
+            }
+
+            const magnetActive = hasActivePowerup('magnet');
+            let targetMouthOpen = 0;
+
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const e = enemies[i];
+                if (!e) continue;
+                e.aiTimer += 2.0 * dtSec;
+
+                const dx = player.x - e.x;
+                const dy = player.y - e.y;
+                const dist = Math.hypot(dx, dy);
+
+                const canEatEnemy = player.radius >= e.radius * 0.96;
+                const isDangerEnemy = e.radius > player.radius * 1.04;
+                e.isHunting = false;
+                let targetEnemyMouth = 0;
+
+                // Hành vi AI:
+                // 1. Nam châm hút cá bé về phía người chơi
+                if (magnetActive && canEatEnemy && dist < 280) {
+                    const pull = 260 * dtSec;
+                    e.x += (dx / dist) * pull;
+                    e.y += (dy / dist) * pull;
+                }
+                // 2. Cá lớn rượt đuổi người chơi nhưng rượt CHẬM (115 - 145 px/s < 285 px/s của người chơi)
+                else if (isDangerEnemy && dist < 270 && player.invulnerableTimer <= 0) {
+                    e.isHunting = true;
+                    targetEnemyMouth = dist < e.radius + player.radius + 70 ? 0.85 : 0.35;
+                    const chaseAngle = Math.atan2(dy, dx);
+                    // Tốc độ rượt vừa phải theo kích thước cá (115 - 145 px/s), đủ tạo kịch tính nhưng vẫn dễ lách/chạy thoát
+                    const chaseSpeed = Math.min(145, Math.max(115, 152 - e.radius * 0.38));
+                    e.vx = lerp(e.vx, Math.cos(chaseAngle) * chaseSpeed, 1 - Math.exp(-2.6 * dtSec));
+                    e.vy = lerp(e.vy, Math.sin(chaseAngle) * chaseSpeed, 1 - Math.exp(-2.6 * dtSec));
+                }
+                // 3. Cá bé né nhẹ khi người chơi đến gần
+                else if (canEatEnemy && dist < 125) {
+                    const fleeAngle = Math.atan2(-dy, -dx);
+                    const fleeSpeed = 125;
+                    e.vx = lerp(e.vx, Math.cos(fleeAngle) * fleeSpeed, 1 - Math.exp(-2.5 * dtSec));
+                    e.vy = lerp(e.vy, Math.sin(fleeAngle) * fleeSpeed, 1 - Math.exp(-2.5 * dtSec));
+                }
+                // 4. Cá lớn trong đại dương săn đuổi cá AI nhỏ hơn để thế giới sống động
+                else {
+                    let prey = null;
+                    let minPreyDist = 200;
+                    for (let j = 0; j < enemies.length; j++) {
+                        if (i === j) continue;
+                        const other = enemies[j];
+                        if (e.radius > other.radius * 1.35) {
+                            const pDist = Math.hypot(other.x - e.x, other.y - e.y);
+                            if (pDist < minPreyDist) {
+                                minPreyDist = pDist;
+                                prey = other;
+                            }
+                        }
+                    }
+
+                    if (prey) {
+                        const huntAngle = Math.atan2(prey.y - e.y, prey.x - e.x);
+                        const aiHuntSpeed = 122;
+                        e.vx = lerp(e.vx, Math.cos(huntAngle) * aiHuntSpeed, 1 - Math.exp(-2.2 * dtSec));
+                        e.vy = lerp(e.vy, Math.sin(huntAngle) * aiHuntSpeed, 1 - Math.exp(-2.2 * dtSec));
+                        if (minPreyDist < e.radius + prey.radius + 35) targetEnemyMouth = 0.75;
+                    } else {
+                        // Bơi tuần tra tự nhiên theo luồng nước
+                        e.vy = lerp(e.vy, Math.sin(e.aiTimer) * 24, 1 - Math.exp(-3 * dtSec));
+                    }
+                }
+
+                e.x += e.vx * dtSec;
+                e.y += e.vy * dtSec;
+
+                // Nội suy hướng lật ngang & góc nghiêng đầu chống lộn ngược cho cá AI
+                const eSpeed = Math.hypot(e.vx, e.vy);
+                if (eSpeed > 10) {
+                    const eMoveAng = Math.atan2(e.vy, e.vx);
+                    const eCos = Math.cos(eMoveAng);
+                    if (eCos < -0.25) e.facingDir = -1;
+                    else if (eCos > 0.25) e.facingDir = 1;
+                }
+                e.flipScaleX = lerp(e.flipScaleX, e.facingDir, 1 - Math.exp(-11 * dtSec));
+                const eVertRatio = Math.max(-1, Math.min(1, e.vy / Math.max(100, eSpeed)));
+                e.tiltAngle = lerp(e.tiltAngle, eVertRatio * 0.5, 1 - Math.exp(-9 * dtSec));
+                e.huntMouthOpen = lerp(e.huntMouthOpen, targetEnemyMouth, 1 - Math.exp(-12 * dtSec));
+
+                e.tailPhase += (7 + (eSpeed / 120) * 9) * dtSec;
+                e.finPhase += 6 * dtSec;
+
+                // Mở miệng người chơi mượt mà khi lại gần cá nhỏ
+                if (canEatEnemy && dist < player.radius + e.radius + 45) {
+                    targetMouthOpen = 1;
+                }
+
+                // Xóa cá bơi ra ngoài màn hình quá xa (chỉ xóa khi đi ra hẳn ngoài biên)
+                if ((e.vx > 0 && e.x > width + e.radius * 4.5) || (e.vx < 0 && e.x < -e.radius * 4.5)) {
+                    enemies.splice(i, 1);
+                    continue;
+                }
+
+                // Kiểm tra va chạm giữa Người chơi & Cá AI
+                const eatHitDist = (player.radius + e.radius) * 0.82;
+                const dangerHitDist = (player.radius + e.radius) * 0.58;
+
+                if (canEatEnemy && dist < eatHitDist) {
+                    handleEatFish(e, i);
+                    continue;
+                } else if (isDangerEnemy && dist < dangerHitDist && player.invulnerableTimer <= 0) {
+                    if (hasActivePowerup('shield')) {
+                        delete player.powerups['shield'];
+                        player.invulnerableTimer = 1500;
+                        e.vx = -e.vx * 1.1;
+                        screenShake = 10;
+                        sound.playHurt();
+                        createFloatingText(player.x, player.y - 30, '🛡️ Khiên đã đỡ đòn!', '#d8b4fe', 18);
+                    } else {
+                        handlePlayerHurt(e);
+                    }
+                }
+            }
+
+            // Cá lớn ăn cá AI nhỏ hơn trong đại dương (tạo hiệu ứng bọt nước sinh động)
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const predator = enemies[i];
+                if (!predator) continue;
+                for (let j = enemies.length - 1; j >= 0; j--) {
+                    if (i === j) continue;
+                    const prey = enemies[j];
+                    if (!prey) continue;
+                    if (predator.radius > prey.radius * 1.35) {
+                        const d = Math.hypot(predator.x - prey.x, predator.y - prey.y);
+                        if (d < (predator.radius + prey.radius) * 0.65) {
+                            createEatParticles(prey.x, prey.y, prey.color, 6);
+                            enemies.splice(j, 1);
+                            if (j < i) i--;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            player.mouthOpen = lerp(player.mouthOpen, targetMouthOpen, 1 - Math.exp(-16 * dtSec));
+        }
+
+        function handleEatFish(enemy, index) {
+            enemies.splice(index, 1);
+            fishEatenCount++;
+
+            // Tính Combo
+            comboCount++;
+            comboTimer = 2400;
+            const comboMultiplier = Math.min(1 + Math.floor(comboCount / 3) * 0.5, 4);
+            const doubleMultiplier = hasActivePowerup('double') ? 2 : 1;
+
+            const gainedScore = Math.round(enemy.score * comboMultiplier * doubleMultiplier);
+            const gainedXp = enemy.xp;
+
+            score += gainedScore;
+            xp += gainedXp;
+
+            // Hồi một chút thể lực khi ăn cá
+            player.stamina = Math.min(100, player.stamina + 8);
+
+            // Âm thanh & Hiệu ứng
+            sound.playEat(comboCount);
+            createEatParticles(enemy.x, enemy.y, enemy.color, 14);
+            createFloatingText(
+                enemy.x,
+                enemy.y - 10,
+                `+${gainedScore}${doubleMultiplier > 1 ? ' (x2)' : ''}`,
+                doubleMultiplier > 1 ? '#facc15' : '#ffffff',
+                18
+            );
+
+            if (comboCount >= 2) {
+                const badge = document.getElementById('comboBadge');
+                const comboText = document.getElementById('comboText');
+                badge.classList.remove('hidden');
+                comboText.textContent = `Combo x${comboCount}!`;
+            }
+
+            // Kiểm tra lên cấp tiến hóa
+            checkLevelUp();
+            updateHUD();
+        }
+
+        function checkLevelUp() {
+            const currentLvl = EVOLUTION_LEVELS[levelIndex];
+            if (levelIndex < EVOLUTION_LEVELS.length - 1 && xp >= currentLvl.nextXp) {
+                levelIndex++;
+                const newLvl = EVOLUTION_LEVELS[levelIndex];
+                player.targetRadius = newLvl.radius;
+                player.invulnerableTimer = 1500;
+
+                sound.playLevelUp();
+                createEatParticles(player.x, player.y, '#fde047', 26);
+                createFloatingText(player.x, player.y - 40, `🎉 TIẾN HÓA: ${newLvl.title.toUpperCase()}!`, '#38bdf8', 22);
+            }
+        }
+
+        function handlePlayerHurt(enemy) {
+            lives--;
+            screenShake = 16;
+            sound.playHurt();
+            createEatParticles(player.x, player.y, '#f43f5e', 20);
+            comboCount = 0;
+            document.getElementById('comboBadge').classList.add('hidden');
+            updateHUD();
+
+            if (lives <= 0) {
+                triggerGameOver(enemy);
+            } else {
+                player.invulnerableTimer = 2400;
+                const pushAngle = Math.atan2(player.y - enemy.y, player.x - enemy.x);
+                player.vx = Math.cos(pushAngle) * 280;
+                player.vy = Math.sin(pushAngle) * 280;
+                createFloatingText(player.x, player.y - 25, '💔 Cẩn thận cá lớn!', '#fda4af', 18);
+            }
+        }
+
+        function updatePowerups(dtSec) {
+            if (Math.random() < 0.14 * dtSec) {
+                spawnPowerupItem();
+            }
+
+            for (let i = powerupItems.length - 1; i >= 0; i--) {
+                const p = powerupItems[i];
+                p.y += p.vy * 60 * dtSec;
+                p.bobPhase += 3.5 * dtSec;
+                const drawX = p.x + Math.sin(p.bobPhase) * 14;
+
+                if (p.y > height + 40) {
+                    powerupItems.splice(i, 1);
+                    continue;
+                }
+
+                const dist = Math.hypot(player.x - drawX, player.y - p.y);
+                if (dist < player.radius + p.radius + 6) {
+                    player.powerups[p.id] = Date.now() + p.duration;
+                    sound.playPowerup();
+                    createEatParticles(drawX, p.y, p.color, 18);
+                    createFloatingText(drawX, p.y - 20, `${p.icon} ${p.name}!`, p.color, 20);
+                    powerupItems.splice(i, 1);
+                }
+            }
+        }
+
+        function updateParticlesAndTexts(dtSec) {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx * 60 * dtSec;
+                pt.y += pt.vy * 60 * dtSec;
+                pt.life -= pt.decay * 60 * dtSec;
+                if (pt.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * 60 * dtSec;
+                ft.life -= 1.05 * dtSec;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * VẼ TOÀN BỘ KHUNG HÌNH (RENDER VỚI CAMERA ZOOM & PARALLAX)
+         * ============================================================================
+         */
+        function render(time, dtSec) {
+            ctx.save();
+
+            // Rung màn hình nhẹ khi va chạm
+            if (screenShake > 0) {
+                const sx = (Math.random() - 0.5) * screenShake;
+                const sy = (Math.random() - 0.5) * screenShake;
+                ctx.translate(sx, sy);
+                screenShake *= Math.pow(0.05, dtSec);
+                if (screenShake < 0.4) screenShake = 0;
+            }
+
+            // 1. Nền đại dương Parallax
+            drawOceanBackground(time, dtSec);
+
+            // Áp dụng Camera Zoom & Theo dõi mượt mà cho lớp thực thể đại dương
+            ctx.save();
+            ctx.translate(width / 2, height / 2);
+            ctx.scale(camera.zoom, camera.zoom);
+            ctx.translate(-width / 2 - camera.x, -height / 2 - camera.y);
+
+            // 2. Vật phẩm hỗ trợ rơi từ trên xuống
+            powerupItems.forEach(p => {
+                const drawX = p.x + Math.sin(p.bobPhase) * 14;
+                ctx.save();
+                const glow = ctx.createRadialGradient(drawX, p.y, 4, drawX, p.y, p.radius * 1.6);
+                glow.addColorStop(0, 'rgba(255,255,255,0.9)');
+                glow.addColorStop(0.5, p.color + '88');
+                glow.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(drawX, p.y, p.radius * 1.6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+                ctx.strokeStyle = p.color;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(drawX, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '20px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(p.icon, drawX, p.y + 1);
+                ctx.restore();
+            });
+
+            // 3. Các loài cá AI
+            enemies.forEach(e => {
+                const isDangerous = gameState === 'PLAYING' && e.radius > player.radius * 1.04;
+                const isEdible = gameState === 'PLAYING' && player.radius >= e.radius * 0.96;
+                drawFishEntity(ctx, {
+                    x: e.x,
+                    y: e.y,
+                    radius: e.radius,
+                    flipScaleX: e.flipScaleX,
+                    tiltAngle: e.tiltAngle,
+                    tailPhase: e.tailPhase,
+                    finPhase: e.finPhase,
+                    primaryColor: e.color,
+                    secondaryColor: '#f8fafc',
+                    finColor: e.color,
+                    species: e.species,
+                    isDangerous,
+                    isEdible,
+                    isHunting: e.isHunting,
+                    mouthOpen: e.huntMouthOpen
+                });
+            });
+
+            // 4. Cá của người chơi
+            if (gameState === 'PLAYING' || gameState === 'PAUSED') {
+                drawFishEntity(ctx, {
+                    x: player.x,
+                    y: player.y,
+                    radius: player.radius,
+                    flipScaleX: player.flipScaleX,
+                    tiltAngle: player.tiltAngle,
+                    tailPhase: player.tailPhase,
+                    finPhase: player.finPhase,
+                    primaryColor: selectedSkin.primary,
+                    secondaryColor: selectedSkin.secondary,
+                    finColor: selectedSkin.fin,
+                    accentColor: selectedSkin.accent,
+                    species: selectedSkin.species,
+                    hasShield: hasActivePowerup('shield'),
+                    isInvulnerable: player.invulnerableTimer > 0,
+                    mouthOpen: player.mouthOpen
+                });
+            }
+
+            // 5. Hiệu ứng hạt bong bóng & vảy lấp lánh
+            particles.forEach(pt => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, pt.life);
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // 6. Chữ bay lên (+10, Tiến hóa...)
+            floatingTexts.forEach(ft => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.life);
+                ctx.font = `bold ${ft.size}px 'Fredoka', sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
+                ctx.lineWidth = 4;
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            });
+
+            ctx.restore(); // Kết thúc lớp Camera Zoom
+
+            // 7. Vẽ Joystick ảo trực quan trên màn hình cảm ứng
+            if (gameState === 'PLAYING' && input.touchActive) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(186, 230, 253, 0.4)';
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(input.touchStartX, input.touchStartY, 45, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                const dx = input.touchCurrentX - input.touchStartX;
+                const dy = input.touchCurrentY - input.touchStartY;
+                const dist = Math.hypot(dx, dy);
+                const clampedDist = Math.min(dist, 45);
+                const ang = Math.atan2(dy, dx);
+                const knobX = input.touchStartX + Math.cos(ang) * clampedDist;
+                const knobY = input.touchStartY + Math.sin(ang) * clampedDist;
+
+                ctx.fillStyle = 'rgba(125, 211, 252, 0.7)';
+                ctx.beginPath();
+                ctx.arc(knobX, knobY, 18, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        /**
+         * ============================================================================
+         * CẬP NHẬT GIAO DIỆN HUD & MÀN HÌNH UI
+         * ============================================================================
+         */
+        function updateHUD() {
+            document.getElementById('scoreDisplay').textContent = score.toLocaleString('vi-VN');
+
+            const livesEl = document.getElementById('livesContainer');
+            livesEl.textContent = lives > 0 ? '❤️'.repeat(lives) + '🖤'.repeat(Math.max(0, 3 - lives)) : '💔';
+
+            const currentLvl = EVOLUTION_LEVELS[levelIndex];
+            const prevXp = levelIndex === 0 ? 0 : EVOLUTION_LEVELS[levelIndex - 1].nextXp;
+            document.getElementById('levelLabel').textContent = `Cấp ${currentLvl.level}: ${currentLvl.title}`;
+
+            if (levelIndex >= EVOLUTION_LEVELS.length - 1) {
+                document.getElementById('xpLabel').textContent = 'TỐI ĐA';
+                document.getElementById('xpBar').style.width = '100%';
+            } else {
+                const progress = Math.min(100, Math.max(0, ((xp - prevXp) / (currentLvl.nextXp - prevXp)) * 100));
+                document.getElementById('xpLabel').textContent = `${xp} / ${currentLvl.nextXp}`;
+                document.getElementById('xpBar').style.width = `${progress}%`;
+            }
+        }
+
+        function updateDynamicBars() {
+            const staminaBar = document.getElementById('staminaBar');
+            staminaBar.style.width = `${player.stamina}%`;
+            if (player.isBoosting) {
+                staminaBar.className = 'h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full';
+            } else {
+                staminaBar.className = 'h-full bg-gradient-to-r from-sky-400 to-indigo-400 rounded-full';
+            }
+
+            const activeContainer = document.getElementById('activePowerups');
+            const now = Date.now();
+            let html = '';
+            POWERUP_TYPES.forEach(p => {
+                if (player.powerups[p.id] && player.powerups[p.id] > now) {
+                    const remainSec = Math.ceil((player.powerups[p.id] - now) / 1000);
+                    html += `
+                        <div class="bg-slate-900/80 border border-white/25 rounded-xl px-2.5 py-1 text-xs font-bold flex items-center gap-1 shadow">
+                            <span>${p.icon}</span>
+                            <span class="text-white">${remainSec}s</span>
+                        </div>
+                    `;
+                }
+            });
+            activeContainer.innerHTML = html;
+        }
+
+        function triggerGameOver(killerFish) {
+            gameState = 'GAMEOVER';
+
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('fishEatFish_highScore', highScore.toString());
+            }
+
+            document.getElementById('hudLayer').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.remove('hidden');
+
+            document.getElementById('finalScore').textContent = score.toLocaleString('vi-VN');
+            document.getElementById('finalHighScore').textContent = highScore.toLocaleString('vi-VN');
+            document.getElementById('finalFishEaten').textContent = fishEatenCount;
+            document.getElementById('finalLevel').textContent = `Cấp ${EVOLUTION_LEVELS[levelIndex].level}`;
+        }
+
+        /**
+         * ============================================================================
+         * VÒNG LẶP CHÍNH (MAIN ANIMATION LOOP)
+         * ============================================================================
+         */
+        let lastTime = 0;
+        function gameLoop(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const dt = Math.min(timestamp - lastTime, 50);
+            const dtSec = dt / 1000;
+            lastTime = timestamp;
+
+            if (gameState === 'MENU') {
+                if (enemies.length < 13 && Math.random() < 3 * dtSec) spawnEnemy();
+                enemies.forEach((e, idx) => {
+                    e.x += e.vx * dtSec;
+                    e.tailPhase += 8.5 * dtSec;
+                    e.finPhase += 6.5 * dtSec;
+                    if ((e.vx > 0 && e.x > width + 120) || (e.vx < 0 && e.x < -120)) {
+                        enemies.splice(idx, 1);
+                    }
+                });
+                render(timestamp, dtSec);
+            } else if (gameState === 'PLAYING') {
+                updatePlayer(dt, dtSec);
+                updateEnemies(dt, dtSec);
+                updatePowerups(dtSec);
+                updateParticlesAndTexts(dtSec);
+                updateDynamicBars();
+                render(timestamp, dtSec);
+            } else if (gameState === 'PAUSED') {
+                render(timestamp, 0);
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        /**
+         * ============================================================================
+         * KHỞI TẠO GIAO DIỆN CHỌN CÁ & SỰ KIỆN TƯƠNG TÁC ĐA NỀN TẢNG
+         * ============================================================================
+         */
+        function renderFishSelector() {
+            const container = document.getElementById('fishSelector');
+            container.innerHTML = '';
+
+            PLAYER_SKINS.forEach(skin => {
+                const isSelected = skin.id === selectedSkin.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `p-2 rounded-2xl border-2 flex flex-col items-center transition cursor-pointer ${
+                    isSelected
+                        ? 'bg-sky-500/35 border-yellow-300 scale-105 shadow-lg'
+                        : 'bg-slate-900/60 border-sky-400/25 hover:border-sky-300/60'
+                }`;
+
+                const previewCanvas = document.createElement('canvas');
+                previewCanvas.width = 136;
+                previewCanvas.height = 92;
+                previewCanvas.style.width = '68px';
+                previewCanvas.style.height = '46px';
+                const pCtx = previewCanvas.getContext('2d');
+                pCtx.scale(2, 2);
+                drawFishEntity(pCtx, {
+                    x: 36,
+                    y: 23,
+                    radius: 14,
+                    flipScaleX: 1,
+                    tiltAngle: 0,
+                    tailPhase: 0.7,
+                    finPhase: 0.5,
+                    primaryColor: skin.primary,
+                    secondaryColor: skin.secondary,
+                    finColor: skin.fin,
+                    accentColor: skin.accent,
+                    species: skin.species
+                });
+
+                const label = document.createElement('span');
+                label.className = 'text-[11px] sm:text-xs font-bold text-white mt-1';
+                label.textContent = skin.name;
+
+                btn.appendChild(previewCanvas);
+                btn.appendChild(label);
+
+                btn.addEventListener('click', () => {
+                    selectedSkin = skin;
+                    sound.init();
+                    sound.playEat(1);
+                    renderFishSelector();
+                });
+
+                container.appendChild(btn);
+            });
+        }
+
+        function setupEventListeners() {
+            window.addEventListener('resize', resizeCanvas);
+
+            // --- Bàn phím (Laptop) ---
+            window.addEventListener('keydown', e => {
+                input.keys[e.code] = true;
+                if (e.code === 'Escape' || e.code === 'KeyP') {
+                    if (gameState === 'PLAYING') pauseGame();
+                    else if (gameState === 'PAUSED') resumeGame();
+                }
+            });
+            window.addEventListener('keyup', e => {
+                input.keys[e.code] = false;
+            });
+
+            // --- Chuột (Laptop) ---
+            canvas.addEventListener('mousemove', e => {
+                if (gameState !== 'PLAYING') return;
+                input.mouseX = e.clientX;
+                input.mouseY = e.clientY;
+                input.usePointer = true;
+            });
+
+            canvas.addEventListener('mousedown', e => {
+                if (gameState !== 'PLAYING') return;
+                if (e.button === 0) {
+                    input.mouseX = e.clientX;
+                    input.mouseY = e.clientY;
+                    input.usePointer = true;
+                    input.boostPressed = true;
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                input.boostPressed = false;
+            });
+
+            // --- Cảm ứng đa điểm (Điện thoại & Máy tính bảng) ---
+            canvas.addEventListener('touchstart', e => {
+                if (gameState !== 'PLAYING') return;
+                e.preventDefault();
+                const touch = e.changedTouches[0];
+                input.touchActive = true;
+                input.usePointer = false;
+                input.touchStartX = touch.clientX;
+                input.touchStartY = touch.clientY;
+                input.touchCurrentX = touch.clientX;
+                input.touchCurrentY = touch.clientY;
+            }, { passive: false });
+
+            canvas.addEventListener('touchmove', e => {
+                if (gameState !== 'PLAYING') return;
+                e.preventDefault();
+                const touch = e.changedTouches[0];
+                input.touchCurrentX = touch.clientX;
+                input.touchCurrentY = touch.clientY;
+            }, { passive: false });
+
+            canvas.addEventListener('touchend', e => {
+                e.preventDefault();
+                if (e.touches.length === 0) {
+                    input.touchActive = false;
+                }
+            }, { passive: false });
+
+            // --- Nút Boost cảm ứng trên màn hình ---
+            const boostBtn = document.getElementById('mobileBoostBtn');
+            boostBtn.addEventListener('touchstart', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                input.boostPressed = true;
+                boostBtn.classList.add('active');
+            }, { passive: false });
+
+            boostBtn.addEventListener('touchend', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                input.boostPressed = false;
+                boostBtn.classList.remove('active');
+            }, { passive: false });
+
+            boostBtn.addEventListener('mousedown', e => {
+                e.stopPropagation();
+                input.boostPressed = true;
+                boostBtn.classList.add('active');
+            });
+
+            boostBtn.addEventListener('mouseup', e => {
+                e.stopPropagation();
+                input.boostPressed = false;
+                boostBtn.classList.remove('active');
+            });
+
+            // --- Các nút điều hướng UI ---
+            document.getElementById('startBtn').addEventListener('click', startNewGame);
+            document.getElementById('playAgainBtn').addEventListener('click', startNewGame);
+            document.getElementById('restartFromPauseBtn').addEventListener('click', startNewGame);
+
+            document.getElementById('backToMenuBtn').addEventListener('click', () => {
+                gameState = 'MENU';
+                document.getElementById('gameOverScreen').classList.add('hidden');
+                document.getElementById('hudLayer').classList.add('hidden');
+                document.getElementById('highScoreStart').textContent = highScore.toLocaleString('vi-VN');
+                document.getElementById('startScreen').classList.remove('hidden');
+            });
+
+            document.getElementById('pauseBtn').addEventListener('click', pauseGame);
+            document.getElementById('resumeBtn').addEventListener('click', resumeGame);
+
+            document.getElementById('soundToggleBtn').addEventListener('click', () => {
+                sound.init();
+                const isMuted = sound.toggleMute();
+                document.getElementById('soundToggleBtn').textContent = isMuted ? '🔇' : '🔊';
+            });
+        }
+
+        function startNewGame() {
+            sound.init();
+            sound.startAmbientBubbles();
+            resetGame();
+            gameState = 'PLAYING';
+
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('pauseScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('hudLayer').classList.remove('hidden');
+        }
+
+        function pauseGame() {
+            if (gameState !== 'PLAYING') return;
+            gameState = 'PAUSED';
+            input.boostPressed = false;
+            input.touchActive = false;
+            document.getElementById('pauseScreen').classList.remove('hidden');
+        }
+
+        function resumeGame() {
+            if (gameState !== 'PAUSED') return;
+            gameState = 'PLAYING';
+            lastTime = performance.now();
+            document.getElementById('pauseScreen').classList.add('hidden');
+        }
+
+        // Khởi chạy ứng dụng khi tải xong trang
+        window.onload = function () {
+            resizeCanvas();
+            initEnvironment();
+            renderFishSelector();
+            document.getElementById('highScoreStart').textContent = highScore.toLocaleString('vi-VN');
+            setupEventListeners();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
