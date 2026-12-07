@@ -88,7 +88,7 @@ const COL=[
  {n:'Trắng',h:'#eee',f:'grayscale(1) brightness(1.9)'}
 ];
 const NAMES=['Henry','Gloria','Erin','Gary','Ray','Hùng','Lan','Tâm'],BLD=['🏠','🏡','🏪','🏫','🏢','⛪','🏘️'];
-const H=10000,CAP=24,KEY='parkwar2',EXP=[800,4000,20000];
+const H=3600000,CAP=24,KEY='parkwar2',EXP=[800,4000,20000];
 const F=[['f0','Minh'],['f1','Lan'],['f2','Tuấn']],LS=['mine','f0','f1','f2'];
 const $=s=>document.querySelector(s);
 let S=null,V='mine',lastV='',sel=null,tt,bc=1,AC=null,cool=0,cs=null;
@@ -111,6 +111,7 @@ const sellP=t=>t?Math.round(CARS[t].p*.6):30;
 const ci=(t,c)=>`<span class="c" style="filter:${COL[c].f}">${CARS[t].e}</span>`;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function fmt(n){n=Math.floor(n);return n<1000?''+n:n<1e6?(n/1e3).toFixed(n<1e4?1:0)+'k':n<1e9?(n/1e6).toFixed(n<1e7?2:n<1e8?1:0)+'M':(n/1e9).toFixed(2)+'B'}
+const fmtd=n=>n<10?n.toFixed(2):fmt(n);
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2400)}
 function sfx(k){
   if(S.mute)return;
@@ -158,7 +159,7 @@ function render(){
   if(V==='shop'){
     const ex=(S.lots.mine.length-6)/2;
     const own=t=>Object.entries(S.inv).reduce((s,[k,n])=>s+(pk(k)[0]===t?n:0),0)+LS.reduce((s,L)=>s+S.lots[L].filter(c=>c&&!c.v&&c.t===t).length,0);
-    body=`<div class="ttl"><strong>Cửa hàng</strong><span>1 giờ game = 10 giây · tối đa 24 giờ/xe</span></div>
+    body=`<div class="ttl"><strong>Cửa hàng</strong><span>Tính theo giờ thật · tối đa 24 giờ/xe</span></div>
     <div class="sw"><span>Màu xe:</span>${COL.map((k,j)=>`<button class="dot${bc===j?' on':''}" style="background:${k.h}" data-a="col" data-c="${j}" aria-label="${k.n}"></button>`).join('')}</div>`+
     CARS.map((k,t)=>t).filter(t=>t).sort((a,b)=>CARS[b].p-CARS[a].p).map(t=>{const k=CARS[t];return `<div class="row">${ci(t,bc)}<div><strong>${k.n}</strong><small>Kiếm ${fmt(k.r)}/giờ · đang có ${own(t)}</small></div><button class="btn" data-a="buy" data-t="${t}" ${S.money<k.p?'disabled':''}>${fmt(k.p)}</button></div>`}).join('')+
     (ex<3?`<div class="row"><span class="c">🅿️</span><div><strong>Mở rộng bãi</strong><small>Thêm 2 chỗ đỗ (tối đa 12)</small></div><button class="btn" data-a="exp" ${S.money<EXP[ex]?'disabled':''}>${fmt(EXP[ex])}</button></div>`:'');
@@ -170,23 +171,29 @@ function render(){
   }
   const g=Object.entries(S.inv).sort((a,b)=>CARS[pk(b[0])[0]].p-CARS[pk(a[0])[0]].p).map(([k,n])=>{const[t,c]=pk(k);return `<button class="ch${sel===k?' on':''}" data-a="sel" data-k="${k}">${ci(t,c)}<small>×${n}</small></button>`}).join('');
   const sb=sel!=null?`<button class="btn sell" data-a="sell">${cs===sel?'Chạm lần nữa: bán':'Bán'} $${fmt(sellP(pk(sel)[0]))}</button>`:'';
-  $('#app').innerHTML=`<div class="top"><h1>Cuộc Chiến Đỗ Xe</h1><span><span id="money"></span><button class="mt" data-a="mute" aria-label="Bật tắt âm thanh">${S.mute?'🔇':'🔊'}</button></span></div><div class="tabs">${tabs}</div><main>${body}</main><div class="garage">${g||'<span class="e">Garage trống. Vào cửa hàng để mua xe.</span>'}${sb}</div>`;
-  if(same){const w=$('.wrap'),mm=$('main');if(w)w.scrollLeft=sl;if(mm)mm.scrollTop=st}
+  const html=`<div class="top"><h1>Cuộc Chiến Đỗ Xe</h1><span><span id="money"></span><button class="mt" data-a="mute" aria-label="Bật tắt âm thanh">${S.mute?'🔇':'🔊'}</button></span></div><div class="tabs">${tabs}</div><main>${body}</main><div class="garage">${g||'<span class="e">Garage trống. Vào cửa hàng để mua xe.</span>'}${sb}</div>`;
+  const A=$('#app');
+  if(html!==A._h){const gs=$('.garage'),ts=$('.tabs'),gl=gs?gs.scrollLeft:0,tl=ts?ts.scrollLeft:0;A._h=html;A.innerHTML=html;$('.garage').scrollLeft=gl;$('.tabs').scrollLeft=tl;if(same){const w=$('.wrap'),mm=$('main');if(w)w.scrollLeft=sl;if(mm)mm.scrollTop=st}}
   tick();
 }
 function tick(){
   const m=$('#money');if(m)m.textContent='$'+fmt(S.money);
   document.querySelectorAll('.sp.mine').forEach(el=>{
     const L=el.dataset.l,c=S.lots[L][el.dataset.i];if(!c)return;
-    el.querySelector('[data-p]').textContent='+'+fmt(pend(c,L));
+    el.querySelector('[data-p]').textContent='+'+fmtd(pend(c,L));
     const p=Math.min(1,(Date.now()-c.since)/(CAP*H));
     el.querySelector('[data-b]').style.width=p*100+'%';
     el.classList.toggle('full',p>=1);
   });
-  if(V==='shop')document.querySelectorAll('.btn[data-a=buy]').forEach(b=>b.disabled=S.money<CARS[b.dataset.t].p);
+  if(V==='shop'){document.querySelectorAll('.btn[data-a=buy]').forEach(b=>b.disabled=S.money<CARS[b.dataset.t].p);const xb=$('.btn[data-a=exp]');if(xb)xb.disabled=S.money<EXP[(S.lots.mine.length-6)/2]}
+}
+function upd(L,i){
+  if(V!==L)return;
+  const el=document.querySelector(`.sp[data-l="${L}"][data-i="${i}"]`);if(!el)return;
+  const t=document.createElement('div');t.innerHTML=slot(L,i,S.lots[L][i]);el.replaceWith(t.firstElementChild);$('#app')._h=null;tick();
 }
 function logic(){
-  const now=Date.now(),m=S.lots.mine;let d=false;
+  const now=Date.now(),m=S.lots.mine;let d=false;const snap=LS.map(L=>S.lots[L].slice()),inv0=JSON.stringify(S.inv);
   m.forEach((c,i)=>{if(c&&c.v&&c.exp<now){m[i]=null;d=true}});
   const emp=m.map((c,i)=>c?-1:i).filter(i=>i>=0),vis=m.filter(c=>c&&c.v).length;
   if(emp.length&&vis<3&&Math.random()<.1){const i=emp[Math.random()*emp.length|0];m[i]=mkNpc('mine',i,Math.random()*4|0,{exp:now+40000+Math.random()*30000});d=true;toast('Có xe lạ đỗ vào bãi của bạn!')}
@@ -196,11 +203,13 @@ function logic(){
     a.forEach((c,i)=>{
       if(!c||c.v)return;
       if(viol(L,i,c)&&Math.random()<.02){ticket(L,i,c);d=true;return}
-      if(L!=='mine'&&Math.random()<.0025){toast(`Xe ${CARS[c.t].e} bị kéo đi! Mất ${fmt(pend(c,L))}`);sfx('bad');inc(c.t,c.c);a[i]=null;d=true}
+      if(L!=='mine'&&Math.random()<.00002){toast(`Xe ${CARS[c.t].e} bị kéo đi! Mất ${fmt(pend(c,L))}`);sfx('bad');inc(c.t,c.c);a[i]=null;d=true}
     });
     if(L!=='mine'&&Math.random()<.12){const i=Math.random()*a.length|0,c=a[i];if(!c){a[i]=mkNpc(L,i,Math.random()*5|0);d=true}else if(c.v){a[i]=null;d=true}}
   });
-  if(d)render();
+  if(!d)return;
+  LS.forEach((L,k)=>S.lots[L].forEach((c,i)=>{if(c!==snap[k][i])upd(L,i)}));
+  if(JSON.stringify(S.inv)!==inv0)render();
 }
 $('#app').addEventListener('click',e=>{
   const a=e.target.closest('[data-a]');
@@ -211,7 +220,7 @@ $('#app').addEventListener('click',e=>{
     else if(k==='col'){bc=+a.dataset.c;render()}
     else if(k==='buy'){const t=+a.dataset.t;if(S.money>=CARS[t].p){S.money-=CARS[t].p;inc(t,bc);toast(`${CARS[t].n} ${COL[bc].n} đã vào garage`);sfx('buy');render();save()}}
     else if(k==='exp'){const ex=(S.lots.mine.length-6)/2;if(S.money>=EXP[ex]){S.money-=EXP[ex];S.lots.mine.push(null,null);S.signs.mine.push(6,6);toast('Bãi có thêm 2 chỗ');sfx('buy');render();save()}}
-    else if(k==='all'){let s=0;S.lots.mine.forEach(c=>{if(c&&!c.v){s+=pend(c,'mine');c.since=Date.now()}});S.money+=s;toast(s?`Thu được $${fmt(s)}`:'Chưa có tiền để thu');if(s)sfx('cash');tick();save()}
+    else if(k==='all'){let s=0;S.lots.mine.forEach(c=>{if(c&&!c.v){s+=pend(c,'mine');c.since=Date.now()}});S.money+=s;toast(s?`Thu được $${fmtd(s)}`:'Chưa có tiền để thu');if(s)sfx('cash');tick();save()}
     else if(k==='sell'){if(sel==null||!S.inv[sel])return;if(cs!==sel){cs=sel;render();return}const t=pk(sel)[0],v=sellP(t);S.money+=v;dec(sel);toast(CARS[t].n+' đã bán, nhận $'+fmt(v));sfx('cash');cs=null;render();save()}
     else if(k==='mute'){S.mute=!S.mute;render();save();sfx('buy')}
     return;
@@ -233,7 +242,7 @@ $('#app').addEventListener('click',e=>{
     else if(sel==null)cite(L,i);
     else steal(L,i);
   }else{
-    const p=pend(c,L);S.money+=p;inc(c.t,c.c);S.lots[L][i]=null;toast(`Thu $${fmt(p)}, xe về garage`);sfx('cash');render();save();
+    const p=pend(c,L);S.money+=p;inc(c.t,c.c);S.lots[L][i]=null;toast(`Thu $${fmtd(p)}, xe về garage`);sfx('cash');render();save();
   }
 });
 (function init(){
