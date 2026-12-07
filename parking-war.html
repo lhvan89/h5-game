@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuộc Chiến Đỗ Xe</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--asp:#1f2227;--panel:#2b2f36;--line:#f2c230;--paint:#e9e6dc;--red:#e5483b;--cash:#3ddc97;--mute:#9aa0a8;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--asp);color:var(--paint);font:16px/1.4 Barlow,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;height:100%;margin:0 auto;display:flex;flex-direction:column}
+.top{padding:12px 14px 6px;display:flex;align-items:baseline;justify-content:space-between}
+.top h1{margin:0;font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.02em}
+#money{font:700 34px 'Barlow Condensed',sans-serif;color:var(--cash)}
+.mt{background:none;border:0;font-size:20px;color:inherit;padding:0 0 0 10px;vertical-align:middle}
+.tabs{display:flex;gap:6px;padding:4px 14px 10px;overflow-x:auto}
+.tabs button{flex:none;background:var(--panel);color:var(--paint);border:0;border-radius:8px;padding:8px 14px;font:600 15px Barlow,sans-serif}
+.tabs button.on{background:var(--line);color:#1f2227}
+main{flex:1;overflow-y:auto;padding:0 14px 12px}
+.ttl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 10px}
+.ttl span{color:var(--mute);font-size:14px}
+.btn{background:var(--cash);color:#10261c;border:0;border-radius:8px;padding:8px 12px;font:700 14px Barlow,sans-serif}
+.btn:disabled{background:#3a3f47;color:#777}
+.wrap{overflow-x:auto;border-radius:10px}
+.street{display:flex;width:max-content}
+.sp{width:96px;flex:none;cursor:pointer;display:flex;flex-direction:column}
+.bd{height:46px;background:#5da34a;font-size:34px;text-align:center;line-height:52px;overflow:hidden}
+.sg{height:58px;background:#5da34a;display:flex;justify-content:center;position:relative}
+.sg::after{content:'';position:absolute;bottom:0;left:50%;width:5px;height:12px;background:#2a2a2a;transform:translateX(-50%)}
+.bo{width:84px;height:46px;margin-top:0;background:#fff;border:2px solid #d33;border-radius:5px;text-align:center;overflow:hidden;color:#222;z-index:1}
+.bo i{display:block;height:6px}
+.bo b{display:block;font:700 13px/1.15 'Barlow Condensed',sans-serif;letter-spacing:.03em}
+.wk{height:10px;background:#bdbdbd}
+.rd{height:132px;background:#3a3f47;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding-bottom:6px}
+.sp+.sp .rd{border-left:3px dashed rgba(255,255,255,.5)}
+.sp.e.pick .rd{background:#4a5560}
+.c{font-size:46px;line-height:1}
+.rd em{font:700 15px Barlow,sans-serif;font-style:normal;color:var(--cash)}
+.rd small{font:600 12px Barlow,sans-serif;color:#cfd3d8;text-align:center}
+.rd .bad,.rd em.tw{color:var(--red)}
+.rd em.mu{color:#e6c04a}
+.pp{font:700 40px 'Barlow Condensed',sans-serif;color:rgba(255,255,255,.18);margin-bottom:34px}
+.bar{width:70%;height:5px;background:#555b64;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--cash)}
+.sp.full .bar i{background:var(--line)}
+.hint{margin:12px 0 0;color:var(--mute);font-size:14px}
+.sw{display:flex;gap:10px;margin:0 0 12px;align-items:center}
+.sw span{color:var(--mute);font-size:14px}
+.dot{width:30px;height:30px;border-radius:50%;border:3px solid transparent;padding:0}
+.dot.on{border-color:#fff}
+.row{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.row .c{font-size:34px}
+.row div{flex:1}
+.row strong{display:block;font:700 18px 'Barlow Condensed',sans-serif}
+.row small{color:var(--mute)}
+.garage{display:flex;gap:8px;padding:10px 14px;background:var(--panel);overflow-x:auto;align-items:center;min-height:68px}
+.garage .e{color:var(--mute);font-size:14px}
+.ch{flex:none;display:flex;align-items:center;gap:4px;background:var(--asp);border:2px solid transparent;border-radius:10px;padding:4px 10px;color:var(--paint)}
+.ch.on{border-color:var(--line)}
+.ch .c{font-size:30px}
+.sell{background:var(--red);color:#fff;flex:none;margin-left:auto}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center;z-index:5}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<script>
+const CARS=[
+ {n:'Xe cũ',e:'🚗',p:0,r:20},{n:'Xe máy',e:'🛵',p:150,r:35},{n:'Taxi',e:'🚕',p:500,r:70},
+ {n:'Xe van',e:'🚐',p:1200,r:140},{n:'SUV',e:'🚙',p:2500,r:280},{n:'Bán tải',e:'🛻',p:8000,r:900},
+ {n:'Xe tải',e:'🚚',p:15000,r:1700},{n:'Xe cứu hỏa',e:'🚒',p:30000,r:3900},{n:'Xe thể thao',e:'🏎️',p:60000,r:8000},
+ {n:'Xe sang',e:'🚘',p:120000,r:16000},{n:'Xe buýt du lịch',e:'🚌',p:200000,r:28000},{n:'Siêu xe Lynx',e:'🏎️',p:500000,r:70000},
+ {n:'Siêu xe Viper',e:'🏎️',p:800000,r:110000},{n:'Siêu xe Phantom',e:'🏎️',p:1200000,r:175000},{n:'Limousine',e:'🚘',p:1600000,r:235000},
+ {n:'Siêu xe Apex',e:'🏎️',p:3000000,r:450000},{n:'Siêu xe Zenith',e:'🏎️',p:5000000,r:780000},{n:'Xe sang Royal',e:'🚘',p:7000000,r:1100000},
+ {n:'Trực thăng',e:'🚁',p:2000000,r:300000},{n:'Máy bay riêng',e:'🛩️',p:10000000,r:1600000},{n:'Du thuyền',e:'🛥️',p:20000000,r:3300000},
+ {n:'Tên lửa',e:'🚀',p:80000000,r:14000000},{n:'Đĩa bay',e:'🛸',p:300000000,r:55000000}
+];
+const COL=[
+ {n:'Vàng',h:'#f2c230',f:'sepia(1) hue-rotate(8deg) saturate(4) brightness(1.15)'},
+ {n:'Đỏ',h:'#e5483b',f:'sepia(1) hue-rotate(-42deg) saturate(5)'},
+ {n:'Xanh lá',h:'#3dbf5a',f:'sepia(1) hue-rotate(80deg) saturate(3.5)'},
+ {n:'Xanh dương',h:'#3b82e0',f:'sepia(1) hue-rotate(172deg) saturate(4)'},
+ {n:'Đen',h:'#333',f:'grayscale(1) brightness(.45) contrast(1.3)'},
+ {n:'Trắng',h:'#eee',f:'grayscale(1) brightness(1.9)'}
+];
+const NAMES=['Henry','Gloria','Erin','Gary','Ray','Hùng','Lan','Tâm'],BLD=['🏠','🏡','🏪','🏫','🏢','⛪','🏘️'];
+const H=10000,CAP=24,KEY='parkwar2',EXP=[800,4000,20000];
+const F=[['f0','Minh'],['f1','Lan'],['f2','Tuấn']],LS=['mine','f0','f1','f2'];
+const $=s=>document.querySelector(s);
+let S=null,V='mine',lastV='',sel=null,tt,bc=1,AC=null,cool=0,cs=null;
+const mkSigns=n=>Array.from({length:n},()=>[0,1,2,3,4,5,6,6,7][Math.random()*9|0]);
+const fresh=()=>({money:100,inv:{'0-0':1,'0-1':1},lots:{mine:Array(6).fill(null),f0:Array(6).fill(null),f1:Array(6).fill(null),f2:Array(6).fill(null)},signs:{mine:Array(6).fill(6),f0:mkSigns(6),f1:mkSigns(6),f2:mkSigns(6)}});
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.lots)S=fresh();
+if(Array.isArray(S.inv)){const o=S.inv;S.inv={};o.forEach((n,t)=>{if(n)S.inv[t+'-'+(Math.random()*6|0)]=n})}
+LS.forEach(L=>S.lots[L].forEach(c=>{if(c&&c.c==null)c.c=Math.random()*6|0}));
+if(!S.signs){S.signs={mine:Array(S.lots.mine.length).fill(6)};F.forEach(([L])=>S.signs[L]=mkSigns(6))}
+const pk=k=>k.split('-').map(Number);
+const inc=(t,c)=>{const k=t+'-'+c;S.inv[k]=(S.inv[k]||0)+1};
+const dec=k=>{S.inv[k]--;if(!S.inv[k])delete S.inv[k]};
+const viol=(L,i,c)=>{const g=S.signs[L][i];return g===7||(g<6&&c.c!==g)};
+const mkNpc=(L,i,t,x)=>{const g=S.signs[L][i];return{t,c:g<6&&Math.random()<.45?g:Math.random()*6|0,v:1,o:Math.random()*8|0,...x}};
+const mult=L=>L==='mine'?1:1.5;
+const pend=(c,L)=>Math.min(Date.now()-c.since,CAP*H)/H*CARS[c.t].r*mult(L);
+const reward=(c,L,i)=>Math.round((30+CARS[c.t].r*.5)*(viol(L,i,c)?2:1));
+const sellP=t=>t?Math.round(CARS[t].p*.6):30;
+const ci=(t,c)=>`<span class="c" style="filter:${COL[c].f}">${CARS[t].e}</span>`;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function fmt(n){n=Math.floor(n);return n<1000?''+n:n<1e6?(n/1e3).toFixed(n<1e4?1:0)+'k':n<1e9?(n/1e6).toFixed(n<1e7?2:n<1e8?1:0)+'M':(n/1e9).toFixed(2)+'B'}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2400)}
+function sfx(k){
+  if(S.mute)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    const P={park:[[180,0,.12,'triangle'],[120,.06,.12,'triangle']],cash:[[880,0,.08,'square'],[1320,.08,.16,'square']],buy:[[523,0,.08,'triangle'],[659,.08,.08,'triangle'],[784,.16,.18,'triangle']],bad:[[160,0,.25,'sawtooth'],[110,.14,.28,'sawtooth']],steal:[[440,0,.07,'square'],[554,.07,.07,'square'],[659,.14,.07,'square'],[880,.21,.14,'square']]}[k]||[];
+    P.forEach(([f,t,d,w])=>{const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=w;o.frequency.value=f;g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d+.02)});
+  }catch(e){}
+}
+function steal(L,i){
+  const c=S.lots[L][i],now=Date.now(),[t,col]=pk(sel);
+  if(now<cool){toast('Chờ vài giây rồi cướp tiếp');return}
+  cool=now+3000;
+  const ch=Math.max(.1,Math.min(.9,.4+Math.log(CARS[t].r/CARS[c.t].r)/Math.log(2.2)*.1));
+  if(Math.random()<ch){dec(sel);S.lots[L][i]={t,c:col,since:now};toast('Cướp chỗ thành công! (tỉ lệ '+Math.round(ch*100)+'%)');sfx('steal')}
+  else{const f=Math.min(S.money,Math.round(CARS[t].r*.3+20));S.money-=f;toast('Bị phát hiện! Phạt $'+fmt(f));sfx('bad')}
+  render();save();
+}
+function cite(L,i){
+  const c=S.lots[L][i];
+  if(!viol(L,i,c)){toast('Xe này đỗ đúng biển, không phạt được');sfx('bad');return}
+  const r=reward(c,L,i);S.money+=r;S.lots[L][i]=null;toast('Đã phạt xe sai biển, thưởng $'+fmt(r));sfx('cash');render();save();
+}
+function ticket(L,i,c){
+  const p=pend(c,L),f=Math.min(S.money+p,Math.round(CARS[c.t].r*.25+20));
+  S.money+=p-f;inc(c.t,c.c);S.lots[L][i]=null;toast(`Bị phạt $${fmt(f)}: xe ${COL[c.c].n} đỗ sai biển! Xe về garage`);sfx('bad');
+}
+const sgn=g=>g===6?['ĐỖ','TỰ DO','#3dbf5a']:g===7?['CẤM','ĐỖ','#e5483b']:['CHỈ XE',COL[g].n.toUpperCase(),COL[g].h];
+function slot(L,i,c){
+  const [a,b,h]=sgn(S.signs[L][i]),bd=BLD[(i*3+LS.indexOf(L)*2)%BLD.length];
+  const head=`<div class="bd">${bd}</div><div class="sg" data-l="${L}" data-i="${i}"><div class="bo"><i style="background:${h}"></i><b>${a}</b><b>${b}</b></div></div><div class="wk"></div>`;
+  const d=`data-l="${L}" data-i="${i}"`;
+  if(!c)return `<div class="sp e${sel!=null?' pick':''}" ${d}>${head}<div class="rd"><span class="pp">P</span></div></div>`;
+  if(c.v)return `<div class="sp" ${d}>${head}<div class="rd"><em class="${L==='mine'?'tw':'mu'}">${L==='mine'?'Kéo +'+fmt(reward(c,L,i)):'Phạt / cướp'}</em>${ci(c.t,c.c)}<small>${NAMES[c.o|0]}</small></div></div>`;
+  const bad=viol(L,i,c);
+  return `<div class="sp mine" ${d}>${head}<div class="rd"><em data-p>+0</em>${ci(c.t,c.c)}<span class="bar"><i data-b></i></span><small class="${bad?'bad':''}">${bad?'⚠ Sai biển':'Của tôi'}</small></div></div>`;
+}
+function render(){
+  if(sel!=null&&!S.inv[sel])sel=null;
+  const w0=$('.wrap'),sl=w0?w0.scrollLeft:0,m0=$('main'),st=m0?m0.scrollTop:0,same=lastV===V;lastV=V;
+  const tabs=[['mine','Bãi của tôi'],...F.map(([L,n])=>[L,'Bãi '+n]),['shop','Cửa hàng']]
+    .map(([v,n])=>`<button class="${V===v?'on':''}" data-a="tab" data-v="${v}">${n}</button>`).join('');
+  let body='';
+  if(V==='shop'){
+    const ex=(S.lots.mine.length-6)/2;
+    const own=t=>Object.entries(S.inv).reduce((s,[k,n])=>s+(pk(k)[0]===t?n:0),0)+LS.reduce((s,L)=>s+S.lots[L].filter(c=>c&&!c.v&&c.t===t).length,0);
+    body=`<div class="ttl"><strong>Cửa hàng</strong><span>1 giờ game = 10 giây · tối đa 24 giờ/xe</span></div>
+    <div class="sw"><span>Màu xe:</span>${COL.map((k,j)=>`<button class="dot${bc===j?' on':''}" style="background:${k.h}" data-a="col" data-c="${j}" aria-label="${k.n}"></button>`).join('')}</div>`+
+    CARS.map((k,t)=>t).filter(t=>t).sort((a,b)=>CARS[b].p-CARS[a].p).map(t=>{const k=CARS[t];return `<div class="row">${ci(t,bc)}<div><strong>${k.n}</strong><small>Kiếm ${fmt(k.r)}/giờ · đang có ${own(t)}</small></div><button class="btn" data-a="buy" data-t="${t}" ${S.money<k.p?'disabled':''}>${fmt(k.p)}</button></div>`}).join('')+
+    (ex<3?`<div class="row"><span class="c">🅿️</span><div><strong>Mở rộng bãi</strong><small>Thêm 2 chỗ đỗ (tối đa 12)</small></div><button class="btn" data-a="exp" ${S.money<EXP[ex]?'disabled':''}>${fmt(EXP[ex])}</button></div>`:'');
+  }else{
+    const mine=V==='mine',f=F.find(x=>x[0]===V);
+    body=`<div class="ttl"><strong>${mine?'Bãi của tôi · '+S.lots.mine.length+' chỗ':'Bãi của '+f[1]}</strong>${mine?'<button class="btn" data-a="all">Thu tất cả</button>':'<span>Thu ×1.5 · có thể bị kéo xe</span>'}</div>
+    <div class="wrap"><div class="street">${S.lots[V].map((c,i)=>slot(V,i,c)).join('')}</div></div>
+    <p class="hint">${sel!=null?'Chạm vào chỗ trống để đỗ xe đã chọn. Đỗ sai màu biển có thể bị phạt.':'Chọn xe ở garage rồi chạm vào chỗ trống để đỗ. Chạm xe của bạn để thu tiền và lấy xe về.'}${mine?' Chạm vào biển để đổi quy định của bãi. Xe lạ đỗ sai biển thì chạm để phạt, thưởng gấp đôi.':' Chạm xe lạ đỗ sai biển để phạt lấy thưởng. Chọn xe rồi chạm xe lạ để cướp chỗ, nhưng xe của bạn cũng phải hợp biển.'}</p>`;
+  }
+  const g=Object.entries(S.inv).sort((a,b)=>CARS[pk(b[0])[0]].p-CARS[pk(a[0])[0]].p).map(([k,n])=>{const[t,c]=pk(k);return `<button class="ch${sel===k?' on':''}" data-a="sel" data-k="${k}">${ci(t,c)}<small>×${n}</small></button>`}).join('');
+  const sb=sel!=null?`<button class="btn sell" data-a="sell">${cs===sel?'Chạm lần nữa: bán':'Bán'} $${fmt(sellP(pk(sel)[0]))}</button>`:'';
+  $('#app').innerHTML=`<div class="top"><h1>Cuộc Chiến Đỗ Xe</h1><span><span id="money"></span><button class="mt" data-a="mute" aria-label="Bật tắt âm thanh">${S.mute?'🔇':'🔊'}</button></span></div><div class="tabs">${tabs}</div><main>${body}</main><div class="garage">${g||'<span class="e">Garage trống. Vào cửa hàng để mua xe.</span>'}${sb}</div>`;
+  if(same){const w=$('.wrap'),mm=$('main');if(w)w.scrollLeft=sl;if(mm)mm.scrollTop=st}
+  tick();
+}
+function tick(){
+  const m=$('#money');if(m)m.textContent='$'+fmt(S.money);
+  document.querySelectorAll('.sp.mine').forEach(el=>{
+    const L=el.dataset.l,c=S.lots[L][el.dataset.i];if(!c)return;
+    el.querySelector('[data-p]').textContent='+'+fmt(pend(c,L));
+    const p=Math.min(1,(Date.now()-c.since)/(CAP*H));
+    el.querySelector('[data-b]').style.width=p*100+'%';
+    el.classList.toggle('full',p>=1);
+  });
+  if(V==='shop')document.querySelectorAll('.btn[data-a=buy]').forEach(b=>b.disabled=S.money<CARS[b.dataset.t].p);
+}
+function logic(){
+  const now=Date.now(),m=S.lots.mine;let d=false;
+  m.forEach((c,i)=>{if(c&&c.v&&c.exp<now){m[i]=null;d=true}});
+  const emp=m.map((c,i)=>c?-1:i).filter(i=>i>=0),vis=m.filter(c=>c&&c.v).length;
+  if(emp.length&&vis<3&&Math.random()<.1){const i=emp[Math.random()*emp.length|0];m[i]=mkNpc('mine',i,Math.random()*4|0,{exp:now+40000+Math.random()*30000});d=true;toast('Có xe lạ đỗ vào bãi của bạn!')}
+  const pkd=m.map((c,i)=>c&&!c.v?i:-1).filter(i=>i>=0);
+  if(pkd.length&&Math.random()<.015){const i=pkd[Math.random()*pkd.length|0],c=m[i],p=pend(c,'mine');S.money+=p;inc(c.t,c.c);m[i]=mkNpc('mine',i,Math.random()*5|0,{exp:now+40000+Math.random()*30000});d=true;toast('Xe lạ cướp chỗ của bạn! Xe về garage, thu $'+fmt(p));sfx('bad')}
+  LS.forEach(L=>{const a=S.lots[L];
+    a.forEach((c,i)=>{
+      if(!c||c.v)return;
+      if(viol(L,i,c)&&Math.random()<.02){ticket(L,i,c);d=true;return}
+      if(L!=='mine'&&Math.random()<.0025){toast(`Xe ${CARS[c.t].e} bị kéo đi! Mất ${fmt(pend(c,L))}`);sfx('bad');inc(c.t,c.c);a[i]=null;d=true}
+    });
+    if(L!=='mine'&&Math.random()<.12){const i=Math.random()*a.length|0,c=a[i];if(!c){a[i]=mkNpc(L,i,Math.random()*5|0);d=true}else if(c.v){a[i]=null;d=true}}
+  });
+  if(d)render();
+}
+$('#app').addEventListener('click',e=>{
+  const a=e.target.closest('[data-a]');
+  if(a){
+    const k=a.dataset.a;if(k!=='sell')cs=null;
+    if(k==='tab'){V=a.dataset.v;render()}
+    else if(k==='sel'){const q=a.dataset.k;sel=sel===q?null:q;render()}
+    else if(k==='col'){bc=+a.dataset.c;render()}
+    else if(k==='buy'){const t=+a.dataset.t;if(S.money>=CARS[t].p){S.money-=CARS[t].p;inc(t,bc);toast(`${CARS[t].n} ${COL[bc].n} đã vào garage`);sfx('buy');render();save()}}
+    else if(k==='exp'){const ex=(S.lots.mine.length-6)/2;if(S.money>=EXP[ex]){S.money-=EXP[ex];S.lots.mine.push(null,null);S.signs.mine.push(6,6);toast('Bãi có thêm 2 chỗ');sfx('buy');render();save()}}
+    else if(k==='all'){let s=0;S.lots.mine.forEach(c=>{if(c&&!c.v){s+=pend(c,'mine');c.since=Date.now()}});S.money+=s;toast(s?`Thu được $${fmt(s)}`:'Chưa có tiền để thu');if(s)sfx('cash');tick();save()}
+    else if(k==='sell'){if(sel==null||!S.inv[sel])return;if(cs!==sel){cs=sel;render();return}const t=pk(sel)[0],v=sellP(t);S.money+=v;dec(sel);toast(CARS[t].n+' đã bán, nhận $'+fmt(v));sfx('cash');cs=null;render();save()}
+    else if(k==='mute'){S.mute=!S.mute;render();save();sfx('buy')}
+    return;
+  }
+  const sg=e.target.closest('.sg');
+  if(sg){
+    const L=sg.dataset.l,i=+sg.dataset.i;
+    if(L==='mine'){S.signs.mine[i]=(S.signs.mine[i]+1)%8;sfx('park');render();save()}
+    else{const [x,y]=sgn(S.signs[L][i]);toast('Biển: '+x+' '+y)}
+    return;
+  }
+  const el=e.target.closest('.sp');if(!el)return;cs=null;
+  const L=el.dataset.l,i=+el.dataset.i,c=S.lots[L][i];
+  if(!c){
+    if(sel==null){toast('Chọn xe ở garage trước');return}
+    const [t,col]=pk(sel);dec(sel);S.lots[L][i]={t,c:col,since:Date.now()};sfx('park');render();save();
+  }else if(c.v){
+    if(L==='mine'){const r=reward(c,L,i);S.money+=r;S.lots[L][i]=null;toast(`Đã kéo xe lạ đi, thưởng $${fmt(r)}`);sfx('cash');render();save()}
+    else if(sel==null)cite(L,i);
+    else steal(L,i);
+  }else{
+    const p=pend(c,L);S.money+=p;inc(c.t,c.c);S.lots[L][i]=null;toast(`Thu $${fmt(p)}, xe về garage`);sfx('cash');render();save();
+  }
+});
+(function init(){
+  const now=Date.now(),m=S.lots.mine;
+  m.forEach((c,i)=>{if(c&&c.v&&c.exp<now)m[i]=null});
+  F.forEach(([L])=>S.lots[L].forEach((c,i,a)=>{if(!c&&Math.random()<.5)a[i]=mkNpc(L,i,Math.random()*5|0)}));
+})();
+setInterval(tick,250);
+setInterval(logic,1000);
+setInterval(save,3000);
+document.addEventListener('visibilitychange',save);
+render();
+</script>
+</body>
+</html>

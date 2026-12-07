@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Retro Arcade Hub - Bộ Sưu Tập 9 Game Kinh Điển</title>
+    <title>Retro Arcade Hub - Bộ Sưu Tập 11 Game Kinh Điển</title>
     <!-- Tải Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Tải Font chữ Inter và Orbitron (cho tiêu đề phong cách Arcade) -->
@@ -124,7 +124,7 @@
                 <!-- Các nút lọc thể loại -->
                 <div class="flex flex-wrap items-center justify-center gap-1.5 w-full md:w-auto" id="filterButtons">
                     <button data-filter="all" class="filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-gradient-to-r from-purple-600 to-cyan-600 text-white shadow-lg transition cursor-pointer">
-                        Tất cả (9)
+                        Tất cả (11)
                     </button>
                     <button data-filter="puzzle" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 transition cursor-pointer">
                         🧠 Trí tuệ
@@ -137,6 +137,9 @@
                     </button>
                     <button data-filter="survival" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 transition cursor-pointer">
                         🌊 Sinh tồn
+                    </button>
+                    <button data-filter="farm" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 transition cursor-pointer">
+                        🌱 Nông trại
                     </button>
                     <button data-filter="favorite" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/70 text-rose-400 hover:bg-slate-700/80 transition cursor-pointer">
                         ❤️ Yêu thích (<span id="favCount">0</span>)
@@ -176,7 +179,7 @@
                 <div>
                     <h4 class="text-sm font-semibold text-white mb-1">Hướng dẫn kích hoạt trò chơi</h4>
                     <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                        Hãy đặt toàn bộ 9 file HTML của các trò chơi (<code class="text-cyan-400 bg-slate-900 px-1.5 py-0.5 rounded">8-puzzle.html</code>, <code class="text-cyan-400 bg-slate-900 px-1.5 py-0.5 rounded">fishing-frenzy.html</code>, v.v.) vào <strong>cùng một thư mục</strong> với file <code class="text-purple-400 bg-slate-900 px-1.5 py-0.5 rounded">home.html</code> này để bấm chơi ngay.
+                        Hãy đặt toàn bộ 11 file HTML của các trò chơi (<code class="text-cyan-400 bg-slate-900 px-1.5 py-0.5 rounded">8-puzzle.html</code>, <code class="text-cyan-400 bg-slate-900 px-1.5 py-0.5 rounded">fishing-frenzy.html</code>, v.v.) vào <strong>cùng một thư mục</strong> với file <code class="text-purple-400 bg-slate-900 px-1.5 py-0.5 rounded">home.html</code> này để bấm chơi ngay.
                     </p>
                 </div>
             </div>
@@ -449,6 +452,69 @@
                         <circle cx="11" cy="24" r="2" fill="#bae6fd" opacity="0.85"/>
                         <circle cx="9" cy="18" r="1.4" fill="#bae6fd" opacity="0.65"/>
                     </svg>`
+            },
+            {
+                id: 'parking-war',
+                title: 'Cuộc chiến đỗ xe',
+                category: 'classic',
+                categoryName: 'Cổ điển',
+                badge: 'Mới',
+                badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+                defaultFile: 'parking-war.html',
+                description: 'Điều khiển và đỗ xe để kiếm tiền theo thời gian. Mua thêm những chiếc xe sang đắt tiền và phát triển bãi đỗ xe của bạn.',
+                accentColor: '#f59e0b',
+                glowColor: 'rgba(245, 158, 11, 0.25)',
+                gradient: 'from-amber-500 to-orange-600',
+                svgIcon: `
+                    <svg viewBox="0 0 64 64" class="w-12 h-12">
+                        <rect x="7" y="23" width="50" height="27" rx="8" fill="#f59e0b"/>
+                        <path d="M16 23 L22 12 H42 L49 23" fill="#fcd34d"/>
+                        <rect x="20" y="16" width="23" height="9" rx="3" fill="#0f172a"/>
+                        <circle cx="19" cy="49" r="6" fill="#1e293b"/>
+                        <circle cx="45" cy="49" r="6" fill="#1e293b"/>
+                    </svg>`
+            },
+            {
+                id: 'happy-farm',
+                title: 'Nông trại vui vẻ',
+                category: 'farm',
+                categoryName: 'Nông trại',
+                badge: 'Mới',
+                badgeColor: 'bg-green-500/20 text-green-300 border-green-500/30',
+                defaultFile: 'happy-farm.html',
+                description: 'Xây dựng nông trại, trồng trọt, chăm sóc cây cà phê và phát triển khu vườn của bạn.',
+                accentColor: '#22c55e',
+                glowColor: 'rgba(34, 197, 94, 0.25)',
+                gradient: 'from-green-500 to-emerald-600',
+                svgIcon: `
+                        <svg viewBox="0 0 64 64" class="w-12 h-12">
+                            <!-- Thân cây non -->
+                            <path d="M32 52 Q31 42 32 32"
+                                stroke="#92400e" stroke-width="3"
+                                fill="none" stroke-linecap="round"/>
+
+                            <!-- Lá bên trái -->
+                            <path d="M32 39 Q13 37 17 20 Q31 20 32 39Z"
+                                fill="#86efac"/>
+
+                            <!-- Lá bên phải -->
+                            <path d="M32 32 Q34 12 49 16 Q51 31 32 32Z"
+                                fill="#22c55e"/>
+
+                            <!-- Gân lá -->
+                            <path d="M32 38 Q25 29 19 23"
+                                stroke="#16a34a" stroke-width="1.2"
+                                fill="none"/>
+                            <path d="M32 31 Q39 23 46 19"
+                                stroke="#15803d" stroke-width="1.2"
+                                fill="none"/>
+
+                            <!-- Đất -->
+                            <path d="M18 52 Q32 48 46 52"
+                                stroke="#92400e" stroke-width="3"
+                                fill="none" stroke-linecap="round"/>
+                        </svg>
+                        `
             }
         ];
 

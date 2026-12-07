@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Flower Farm 🌸</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', system-ui, sans-serif;
+      background: linear-gradient(165deg, #c8e6c9 0%, #a5d6a7 35%, #81c784 70%, #66bb6a 100%);
+      min-height: 100vh;
+      color: #1b5e20;
+      padding: 10px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(ellipse 120px 40px at 15% 12%, rgba(255,255,255,0.45) 0%, transparent 70%),
+        radial-gradient(ellipse 160px 50px at 75% 8%, rgba(255,255,255,0.35) 0%, transparent 70%),
+        radial-gradient(ellipse 100px 35px at 45% 5%, rgba(255,255,255,0.3) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container { max-width: 1140px; margin: 0 auto; position: relative; z-index: 1; }
+
+    header {
+      text-align: center;
+      margin-bottom: 12px;
+      background: linear-gradient(180deg, #fff 0%, #f1f8e9 100%);
+      padding: 14px 18px;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1), inset 0 1px 0 #fff;
+      border: 2px solid #a5d6a7;
+    }
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #2e7d32, #43a047, #66bb6a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    .stats span {
+      background: #fff;
+      padding: 6px 13px;
+      border-radius: 20px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+      border: 1.5px solid #c8e6c9;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .tab {
+      padding: 9px 18px;
+      border: none;
+      border-radius: 22px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+      transition: all 0.18s;
+      border: 2px solid transparent;
+    }
+    .tab.active {
+      background: linear-gradient(180deg, #66bb6a, #43a047);
+      color: white;
+      border-color: #2e7d32;
+      transform: translateY(-1px);
+    }
+    .tab:hover:not(.active) { background: #e8f5e9; border-color: #a5d6a7; }
+
+    .main {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 14px;
+    }
+    @media (max-width: 860px) {
+      .main { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: linear-gradient(180deg, #ffffff 0%, #f9fbe7 100%);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1), inset 0 1px 0 #fff;
+      border: 2px solid #c8e6c9;
+    }
+    .panel h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #2e7d32;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ========== 3D FARM GRID ========== */
+    .farm-wrapper {
+      perspective: 1000px;
+      padding: 10px 6px 24px;
+    }
+    .farm-grid {
+      display: grid;
+      gap: 8px;
+      transform: rotateX(6deg);
+      transform-style: preserve-3d;
+    }
+
+    .plot {
+      aspect-ratio: 1;
+      position: relative;
+      cursor: pointer;
+      border-radius: 14px 14px 10px 10px;
+      transition: transform 0.15s, filter 0.15s;
+      transform-style: preserve-3d;
+      user-select: none;
+      overflow: hidden;
+    }
+    .plot:hover { transform: translateY(-5px) scale(1.05); filter: brightness(1.06); }
+    .plot:active { transform: translateY(-1px) scale(1.01); }
+
+    .plot-soil {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px 14px 10px 10px;
+      background: linear-gradient(160deg, #8d6e63 0%, #6d4c41 40%, #5d4037 100%);
+      box-shadow:
+        0 7px 0 #4e342e,
+        0 10px 14px rgba(0,0,0,0.28),
+        inset 0 2px 5px rgba(255,255,255,0.12);
+      border: 2px solid #5d4037;
+    }
+    .plot.empty .plot-soil {
+      background: linear-gradient(160deg, #a1887f 0%, #8d6e63 45%, #6d4c41 100%);
+    }
+
+    .plot.locked .plot-soil {
+      background: linear-gradient(160deg, #bdbdbd, #9e9e9e);
+      box-shadow: 0 5px 0 #757575, 0 7px 10px rgba(0,0,0,0.2);
+      border-color: #757575;
+    }
+    .plot.locked { cursor: not-allowed; opacity: 0.85; }
+    .plot.locked:hover { transform: none; filter: none; }
+
+    /* Canvas hoa */
+    .plot-canvas {
+      position: absolute;
+      inset: 4%;
+      width: 92%;
+      height: 92%;
+      z-index: 3;
+      pointer-events: none;
+      border-radius: 8px;
+    }
+    .plot.ready .plot-canvas {
+      animation: flowerBounce 1s ease-in-out infinite;
+    }
+    @keyframes flowerBounce {
+      0%,100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.04); }
+    }
+    .plot.thirsty .plot-canvas {
+      filter: saturate(0.7) brightness(0.95);
+    }
+    .plot.pest .plot-canvas {
+      filter: hue-rotate(-15deg) saturate(0.85);
+    }
+
+    .badge {
+      position: absolute;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 6px;
+      z-index: 5;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      pointer-events: none;
+    }
+    .badge.timer {
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.7);
+      color: #fff;
+    }
+    .badge.water {
+      top: 4px;
+      left: 4px;
+      background: #0288d1;
+      color: #fff;
+    }
+    .badge.pest {
+      top: 4px;
+      right: 4px;
+      background: #c62828;
+      color: #fff;
+      font-size: 0.75rem;
+      animation: shake 0.4s ease infinite;
+    }
+    @keyframes shake {
+      0%,100% { transform: rotate(0); }
+      25% { transform: rotate(-8deg); }
+      75% { transform: rotate(8deg); }
+    }
+    .badge.ready-label {
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #f9a825;
+      color: #fff;
+      font-size: 0.6rem;
+    }
+
+    .plot.growing .plot-soil {
+      background: linear-gradient(160deg, #7cb342 0%, #558b2f 50%, #33691e 100%);
+      box-shadow: 0 7px 0 #1b5e20, 0 10px 14px rgba(0,0,0,0.22), inset 0 2px 5px rgba(255,255,255,0.15);
+      border-color: #33691e;
+    }
+    .plot.thirsty .plot-soil {
+      background: linear-gradient(160deg, #aed581 0%, #9ccc65 50%, #7cb342 100%);
+      box-shadow: 0 7px 0 #558b2f, 0 10px 14px rgba(0,0,0,0.2);
+      border-color: #7cb342;
+    }
+    .plot.pest .plot-soil {
+      background: linear-gradient(160deg, #ef9a9a 0%, #e57373 50%, #c62828 100%);
+      box-shadow: 0 7px 0 #b71c1c, 0 10px 16px rgba(198,40,40,0.35);
+      border-color: #c62828;
+    }
+    .plot.ready .plot-soil {
+      background: linear-gradient(160deg, #ffee58 0%, #fdd835 40%, #fbc02d 100%);
+      box-shadow: 0 7px 0 #f9a825, 0 0 18px rgba(255,193,7,0.55), 0 10px 16px rgba(0,0,0,0.2);
+      border-color: #f9a825;
+      animation: glow 1.3s ease infinite;
+    }
+    @keyframes glow {
+      0%,100% { box-shadow: 0 7px 0 #f9a825, 0 0 12px rgba(255,193,7,0.4), 0 10px 16px rgba(0,0,0,0.2); }
+      50% { box-shadow: 0 7px 0 #f9a825, 0 0 24px rgba(255,193,7,0.75), 0 10px 16px rgba(0,0,0,0.2); }
+    }
+
+    .plot.empty .plot-soil::after {
+      content: '';
+      position: absolute;
+      inset: 12%;
+      background: radial-gradient(circle, rgba(0,0,0,0.14) 1.5px, transparent 1.7px);
+      background-size: 9px 9px;
+      border-radius: 8px;
+      opacity: 0.55;
+    }
+
+    .tool-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .tool-btn {
+      flex: 1;
+      min-width: 68px;
+      padding: 8px 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 2px solid #c8e6c9;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .tool-btn.selected {
+      border-color: #43a047;
+      background: linear-gradient(180deg, #c8e6c9, #a5d6a7);
+      color: #1b5e20;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(67,160,71,0.3);
+    }
+    .tool-btn:hover:not(.selected) { background: #f1f8e9; }
+
+    .seed-list, .tool-list, .inv-list, .friend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      background: #fff;
+      border-radius: 12px;
+      cursor: pointer;
+      border: 2px solid #e8f5e9;
+      transition: all 0.15s;
+      font-size: 0.88rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+    }
+    .item:hover { background: #f1f8e9; border-color: #a5d6a7; transform: translateX(2px); }
+    .item.selected {
+      border-color: #43a047;
+      background: linear-gradient(90deg, #e8f5e9, #c8e6c9);
+      box-shadow: 0 2px 8px rgba(67,160,71,0.2);
+    }
+    .item .icon { font-size: 1.5rem; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.15)); }
+    .item .info { flex: 1; line-height: 1.3; }
+    .item .price { font-weight: 800; color: #e65100; white-space: nowrap; }
+
+    .btn {
+      display: inline-block;
+      padding: 9px 14px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.15s;
+      width: 100%;
+      margin-top: 7px;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.15);
+    }
+    .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.15); }
+    .btn-green { background: linear-gradient(180deg, #66bb6a, #43a047); color: #fff; }
+    .btn-green:hover { filter: brightness(1.05); }
+    .btn-blue { background: linear-gradient(180deg, #42a5f5, #1e88e5); color: #fff; }
+    .btn-blue:hover { filter: brightness(1.05); }
+    .btn-orange { background: linear-gradient(180deg, #ffa726, #fb8c00); color: #fff; }
+    .btn-orange:hover { filter: brightness(1.05); }
+    .btn-purple { background: linear-gradient(180deg, #ab47bc, #8e24aa); color: #fff; }
+    .btn-red { background: linear-gradient(180deg, #ef5350, #e53935); color: #fff; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; filter: none; }
+
+    .msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: linear-gradient(180deg, #fffde7, #fff8e1);
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 44px;
+      text-align: center;
+      line-height: 1.4;
+      border: 1.5px solid #ffe082;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .help {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: #555;
+      line-height: 1.45;
+      background: #f5f5f5;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .friend-farm { display: none; }
+    .friend-farm.active { display: block; }
+    .friend-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .friend-card {
+      background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.15s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .friend-card:hover { border-color: #42a5f5; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(33,150,243,0.2); }
+    .friend-card .name { font-weight: 800; font-size: 1rem; }
+    .friend-card .meta { font-size: 0.8rem; color: #546e7a; margin-top: 2px; }
+
+    .hidden { display: none !important; }
+
+    footer {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.8rem;
+      opacity: 0.75;
+      font-weight: 600;
+    }
+
+    .seed-list::-webkit-scrollbar, .inv-list::-webkit-scrollbar { width: 5px; }
+    .seed-list::-webkit-scrollbar-thumb, .inv-list::-webkit-scrollbar-thumb {
+      background: #a5d6a7; border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🌸 Happy Flower Farm</h1>
+      <div class="stats">
+        <span>💰 <strong id="money">600</strong></span>
+        <span>⭐ <strong id="score">0</strong></span>
+        <span>💧 <strong id="waterCan">6</strong></span>
+        <span>🧴 <strong id="pesticide">4</strong></span>
+        <span>📏 <strong id="landSize">5×5</strong></span>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="farm">🏡 Nông trại</button>
+      <button class="tab" data-tab="shop">🛒 Cửa hàng</button>
+      <button class="tab" data-tab="friends">👥 Bạn bè</button>
+      <button class="tab" data-tab="expand">📐 Mở rộng</button>
+    </div>
+
+    <div class="main">
+      <div class="panel">
+        <div id="myFarmView">
+          <h2>🏡 Nông trại của bạn</h2>
+          <div class="tool-bar">
+            <button class="tool-btn selected" data-tool="plant">🌱 Trồng</button>
+            <button class="tool-btn" data-tool="water">💧 Tưới</button>
+            <button class="tool-btn" data-tool="pest">🧴 Diệt sâu</button>
+            <button class="tool-btn" data-tool="harvest">✂️ Thu hoạch</button>
+          </div>
+          <div class="farm-wrapper">
+            <div class="farm-grid" id="farm"></div>
+          </div>
+          <div class="msg" id="msg">Chọn công cụ + hạt giống, rồi click vào mảnh đất để trồng nhé!</div>
+        </div>
+
+        <div id="friendFarmView" class="friend-farm">
+          <div class="friend-header">
+            <h2 id="friendName">Trại bạn bè</h2>
+            <button class="btn btn-blue" style="width:auto;margin:0;padding:8px 14px" id="backHome">← Về nhà</button>
+          </div>
+          <p style="font-size:0.85rem;margin-bottom:8px;color:#555;font-weight:600">Giúp tưới nước hoặc diệt sâu để nhận thưởng & tăng tình bạn.</p>
+          <div class="farm-wrapper">
+            <div class="farm-grid" id="friendFarm"></div>
+          </div>
+          <div class="msg" id="friendMsg">Click vào ô có sâu hoặc cần nước để giúp bạn!</div>
+        </div>
+      </div>
+
+      <div class="panel" id="sidePanel">
+        <div id="tab-shop" class="hidden">
+          <h2>🛒 Cửa hàng hạt giống</h2>
+          <div class="seed-list" id="seeds"></div>
+          <h2 style="margin-top:16px">🧰 Vật phẩm</h2>
+          <div class="tool-list">
+            <div class="item" id="buyWater">
+              <span class="icon">💧</span>
+              <div class="info"><strong>Bình nước</strong><br><span style="font-size:0.78rem">+5 lần tưới</span></div>
+              <span class="price">40💰</span>
+            </div>
+            <div class="item" id="buyPest">
+              <span class="icon">🧴</span>
+              <div class="info"><strong>Thuốc trừ sâu</strong><br><span style="font-size:0.78rem">+3 lần diệt sâu</span></div>
+              <span class="price">50💰</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-farm">
+          <h2>🌱 Hạt giống</h2>
+          <div class="seed-list" id="seedSelect"></div>
+          <h2 style="margin-top:16px">🎒 Kho hoa</h2>
+          <div class="inv-list" id="inventory"></div>
+          <button class="btn btn-orange" id="sellAll">💰 Bán tất cả hoa</button>
+          <div class="help">
+            <strong>Hướng dẫn:</strong><br>
+            • Chọn công cụ phía trên lưới đất<br>
+            • Trồng → Tưới định kỳ → Diệt sâu nếu có<br>
+            • Hoa chín (vàng + nhảy) → Thu hoạch<br>
+            • Thời gian tính bằng giờ thật (lâu nhất 24g)<br>
+            • Thiếu nước / bị sâu sẽ giảm giá bán
+          </div>
+        </div>
+
+        <div id="tab-friends" class="hidden">
+          <h2>👥 Bạn bè</h2>
+          <div class="friend-list" id="friendList"></div>
+          <div class="help" style="margin-top:10px">
+            Thăm bạn, giúp tưới / diệt sâu → nhận xu + điểm tình bạn.
+          </div>
+        </div>
+
+        <div id="tab-expand" class="hidden">
+          <h2>📐 Mở rộng đất</h2>
+          <p style="font-size:0.9rem;margin-bottom:10px;font-weight:600">Hiện tại: <strong id="currentSize">5×5</strong></p>
+          <div id="expandOptions"></div>
+          <div class="help" style="margin-top:12px">
+            Mở rộng đất tốn xu. Đất lớn hơn = trồng nhiều hoa hơn.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>Happy Flower Farm • Hoa vẽ Canvas • Đất 3D • Tưới nước • Sâu bệnh • Bạn bè</footer>
+  </div>
+
+  <script>
+    // time = số giờ thật để chín. Cây càng đắt / bán cao → càng lâu.
+    const FLOWERS = [
+      { id: 'daisy',     name: 'Cúc họa mi',   icon: '🌼', price: 20,  sell: 42,  time: 0.5,  xp: 5,  waterNeed: 2 },
+      { id: 'tulip',     name: 'Tulip',        icon: '🌷', price: 35,  sell: 75,  time: 1,    xp: 8,  waterNeed: 2 },
+      { id: 'sun',       name: 'Hướng dương',  icon: '🌻', price: 50,  sell: 110, time: 1.5,  xp: 11, waterNeed: 2 },
+      { id: 'carnation', name: 'Cẩm chướng',   icon: '🌺', price: 70,  sell: 155, time: 2.5,  xp: 14, waterNeed: 3 },
+      { id: 'rose',      name: 'Hoa hồng',     icon: '🌹', price: 90,  sell: 200, time: 3.5,  xp: 18, waterNeed: 3 },
+      { id: 'lavender',  name: 'Oải hương',    icon: '💜', price: 110, sell: 250, time: 5,    xp: 22, waterNeed: 3 },
+      { id: 'lily',      name: 'Hoa ly',       icon: '🤍', price: 140, sell: 320, time: 7,    xp: 28, waterNeed: 3 },
+      { id: 'orchid',    name: 'Lan hồ điệp',  icon: '🪷', price: 180, sell: 420, time: 9,    xp: 35, waterNeed: 4 },
+      { id: 'cherry',    name: 'Hoa anh đào',  icon: '🌸', price: 220, sell: 520, time: 12,   xp: 42, waterNeed: 4 },
+      { id: 'lotus',     name: 'Hoa sen',      icon: '🪷', price: 280, sell: 680, time: 15,   xp: 52, waterNeed: 4 },
+      { id: 'peony',     name: 'Mẫu đơn',      icon: '💐', price: 350, sell: 880, time: 18,   xp: 65, waterNeed: 5 },
+      { id: 'queen',     name: 'Hoa Đế Vương', icon: '👑', price: 450, sell: 1200,time: 24,   xp: 90, waterNeed: 5 },
+    ];
+
+    const FRIENDS = [
+      { id: 'mai',   name: 'Mai Anh',   avatar: '👩‍🌾', friendship: 25 },
+      { id: 'long',  name: 'Minh Long', avatar: '👨‍🌾', friendship: 18 },
+      { id: 'huong', name: 'Hương',     avatar: '👧',   friendship: 12 },
+      { id: 'tuan',  name: 'Tuấn',      avatar: '👦',   friendship: 8  },
+    ];
+
+    const EXPAND_LEVELS = [
+      { size: 5, cost: 0 },
+      { size: 6, cost: 350 },
+      { size: 7, cost: 900 },
+    ];
+
+    let money = 600;
+    let score = 0;
+    let waterCan = 6;
+    let pesticide = 4;
+    let landSize = 5;
+    let selectedSeed = 'daisy';
+    let currentTool = 'plant';
+    let plots = [];
+    let inventory = {};
+    let friendsData = {};
+    let currentFriend = null;
+    let soundEnabled = true;
+
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    function playTone(freq, duration, type = 'sine', vol = 0.14) {
+      if (!soundEnabled) return;
+      try {
+        ensureAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch(e) {}
+    }
+    function sfx(name) {
+      if (!soundEnabled) return;
+      switch(name) {
+        case 'plant':   playTone(340, 0.1, 'triangle'); setTimeout(() => playTone(460, 0.1, 'triangle'), 70); break;
+        case 'water':   playTone(620, 0.07, 'sine'); setTimeout(() => playTone(520, 0.1, 'sine'), 50); break;
+        case 'pest':    playTone(170, 0.14, 'sawtooth'); setTimeout(() => playTone(130, 0.1, 'sawtooth'), 90); break;
+        case 'harvest': playTone(540, 0.09, 'square'); setTimeout(() => playTone(720, 0.14, 'square'), 80); break;
+        case 'coin':    playTone(900, 0.07, 'sine'); setTimeout(() => playTone(1150, 0.11, 'sine'), 60); break;
+        case 'error':   playTone(140, 0.18, 'sawtooth'); break;
+        case 'level':   playTone(440, 0.09); setTimeout(() => playTone(554, 0.09), 90); setTimeout(() => playTone(659, 0.14), 180); break;
+        case 'click':   playTone(720, 0.035, 'sine', 0.07); break;
+      }
+    }
+
+    function createEmptyPlot() {
+      return { state: 'empty', flower: null, plantedAt: 0, readyAt: 0, water: 0, maxWater: 0, hasPest: false, lastWater: 0 };
+    }
+
+    // Chuyển milliseconds còn lại → chuỗi "2g 15p" hoặc "45p"
+    function formatRemain(ms) {
+      if (ms <= 0) return 'CHÍN!';
+      const totalMin = Math.ceil(ms / 60000);
+      if (totalMin < 60) return totalMin + 'p';
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return m > 0 ? `${h}g ${m}p` : `${h}g`;
+    }
+
+    // time (giờ) → milliseconds
+    function hoursToMs(h) {
+      return h * 3600 * 1000;
+    }
+
+    // ========== VẼ HOA BẰNG CANVAS ==========
+    function drawPetal(ctx, x, y, len, width, angle, color, tipColor) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      const grad = ctx.createLinearGradient(0, 0, 0, -len);
+      grad.addColorStop(0, color);
+      grad.addColorStop(1, tipColor || color);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(width, -len * 0.4, 0, -len);
+      ctx.quadraticCurveTo(-width, -len * 0.4, 0, 0);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFlowerOnCanvas(canvas, flowerId, stage) {
+      // stage: 'growing' | 'ready'
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h * 0.48;
+      ctx.clearRect(0, 0, w, h);
+
+      const scale = stage === 'ready' ? 1 : 0.62;
+      const s = Math.min(w, h) * 0.42 * scale;
+
+      // stem
+      ctx.strokeStyle = '#2e7d32';
+      ctx.lineWidth = Math.max(2, s * 0.08);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + s * 0.15);
+      ctx.quadraticCurveTo(cx + s * 0.08, cy + s * 0.55, cx, h * 0.92);
+      ctx.stroke();
+
+      // leaf
+      ctx.fillStyle = '#43a047';
+      ctx.beginPath();
+      ctx.ellipse(cx + s * 0.22, cy + s * 0.45, s * 0.22, s * 0.1, 0.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      const drawCenter = (r, c1, c2) => {
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        g.addColorStop(0, c1);
+        g.addColorStop(1, c2);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      switch (flowerId) {
+        case 'daisy': {
+          const n = 12;
+          for (let i = 0; i < n; i++) {
+            drawPetal(ctx, cx, cy, s * 0.95, s * 0.22, (i / n) * Math.PI * 2, '#fffde7', '#fff9c4');
+          }
+          drawCenter(s * 0.28, '#ffeb3b', '#f9a825');
+          break;
+        }
+        case 'tulip': {
+          ctx.fillStyle = '#e91e63';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy + s * 0.35);
+          ctx.bezierCurveTo(cx - s * 0.55, cy + s * 0.1, cx - s * 0.5, cy - s * 0.7, cx, cy - s * 0.85);
+          ctx.bezierCurveTo(cx + s * 0.5, cy - s * 0.7, cx + s * 0.55, cy + s * 0.1, cx, cy + s * 0.35);
+          ctx.fill();
+          // inner highlight
+          ctx.fillStyle = 'rgba(255,255,255,0.25)';
+          ctx.beginPath();
+          ctx.ellipse(cx - s * 0.12, cy - s * 0.15, s * 0.12, s * 0.35, -0.2, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+        case 'sun': {
+          const n = 16;
+          for (let i = 0; i < n; i++) {
+            drawPetal(ctx, cx, cy, s * 1.05, s * 0.2, (i / n) * Math.PI * 2, '#ffeb3b', '#fbc02d');
+          }
+          drawCenter(s * 0.38, '#5d4037', '#3e2723');
+          // seeds dots
+          ctx.fillStyle = '#3e2723';
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(a) * s * 0.18, cy + Math.sin(a) * s * 0.18, s * 0.04, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          break;
+        }
+        case 'carnation': {
+          const n = 14;
+          for (let i = 0; i < n; i++) {
+            const a = (i / n) * Math.PI * 2;
+            drawPetal(ctx, cx, cy, s * 0.85, s * 0.28, a, '#f48fb1', '#ec407a');
+          }
+          for (let i = 0; i < 8; i++) {
+            drawPetal(ctx, cx, cy, s * 0.55, s * 0.2, (i / 8) * Math.PI * 2 + 0.2, '#f8bbd0', '#f48fb1');
+          }
+          drawCenter(s * 0.18, '#ad1457', '#880e4f');
+          break;
+        }
+        case 'rose': {
+          // layered rose
+          const layers = [
+            { n: 7, r: 0.95, c: '#c62828' },
+            { n: 6, r: 0.72, c: '#e53935' },
+            { n: 5, r: 0.5, c: '#ef5350' },
+            { n: 4, r: 0.32, c: '#ef9a9a' },
+          ];
+          layers.forEach((L, li) => {
+            for (let i = 0; i < L.n; i++) {
+              const a = (i / L.n) * Math.PI * 2 + li * 0.3;
+              drawPetal(ctx, cx, cy, s * L.r, s * 0.26, a, L.c, '#ffcdd2');
+            }
+          });
+          drawCenter(s * 0.12, '#b71c1c', '#880e4f');
+          break;
+        }
+        case 'lavender': {
+          // multiple spikes
+          for (let spike = -1; spike <= 1; spike++) {
+            const ox = cx + spike * s * 0.28;
+            for (let i = 0; i < 7; i++) {
+              const yy = cy + s * 0.25 - i * s * 0.13;
+              ctx.fillStyle = i % 2 ? '#7e57c2' : '#9575cd';
+              ctx.beginPath();
+              ctx.ellipse(ox, yy, s * 0.14, s * 0.1, 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          break;
+        }
+        case 'lily': {
+          const n = 6;
+          for (let i = 0; i < n; i++) {
+            const a = (i / n) * Math.PI * 2;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(a);
+            const g = ctx.createLinearGradient(0, 0, 0, -s);
+            g.addColorStop(0, '#fff');
+            g.addColorStop(0.7, '#f5f5f5');
+            g.addColorStop(1, '#e0e0e0');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(s * 0.35, -s * 0.4, 0, -s * 1.05);
+            ctx.quadraticCurveTo(-s * 0.35, -s * 0.4, 0, 0);
+            ctx.fill();
+            // stripe
+            ctx.strokeStyle = '#f48fb1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, -s * 0.1);
+            ctx.lineTo(0, -s * 0.85);
+            ctx.stroke();
+            ctx.restore();
+          }
+          drawCenter(s * 0.15, '#ffeb3b', '#f9a825');
+          break;
+        }
+        case 'orchid': {
+          // orchid-like
+          drawPetal(ctx, cx, cy, s * 0.9, s * 0.4, -0.4, '#ce93d8', '#ab47bc');
+          drawPetal(ctx, cx, cy, s * 0.9, s * 0.4, 0.4, '#ce93d8', '#ab47bc');
+          drawPetal(ctx, cx, cy, s * 0.7, s * 0.35, Math.PI - 0.3, '#e1bee7', '#ce93d8');
+          drawPetal(ctx, cx, cy, s * 0.7, s * 0.35, Math.PI + 0.3, '#e1bee7', '#ce93d8');
+          // lip
+          ctx.fillStyle = '#f48fb1';
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + s * 0.25, s * 0.28, s * 0.18, 0, 0, Math.PI * 2);
+          ctx.fill();
+          drawCenter(s * 0.12, '#fff', '#f8bbd0');
+          break;
+        }
+        case 'cherry': {
+          const n = 5;
+          for (let i = 0; i < n; i++) {
+            drawPetal(ctx, cx, cy, s * 0.9, s * 0.32, (i / n) * Math.PI * 2, '#f8bbd0', '#f48fb1');
+          }
+          drawCenter(s * 0.2, '#fff', '#fce4ec');
+          // tiny yellow
+          ctx.fillStyle = '#ffeb3b';
+          ctx.beginPath();
+          ctx.arc(cx, cy, s * 0.08, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+        case 'lotus': {
+          const n = 8;
+          for (let i = 0; i < n; i++) {
+            drawPetal(ctx, cx, cy + s * 0.05, s * 0.95, s * 0.28, (i / n) * Math.PI * 2, '#f8bbd0', '#e91e63');
+          }
+          for (let i = 0; i < 6; i++) {
+            drawPetal(ctx, cx, cy + s * 0.05, s * 0.6, s * 0.22, (i / 6) * Math.PI * 2 + 0.25, '#fce4ec', '#f48fb1');
+          }
+          drawCenter(s * 0.22, '#ffeb3b', '#f9a825');
+          break;
+        }
+        case 'peony': {
+          for (let layer = 0; layer < 3; layer++) {
+            const n = 10 - layer * 2;
+            const rr = 1 - layer * 0.22;
+            for (let i = 0; i < n; i++) {
+              drawPetal(ctx, cx, cy, s * rr, s * 0.3, (i / n) * Math.PI * 2 + layer * 0.2,
+                layer === 0 ? '#f48fb1' : layer === 1 ? '#ec407a' : '#ad1457', '#f8bbd0');
+            }
+          }
+          drawCenter(s * 0.16, '#880e4f', '#4a148c');
+          break;
+        }
+        case 'queen': {
+          // royal flower - gold + purple
+          const n = 12;
+          for (let i = 0; i < n; i++) {
+            drawPetal(ctx, cx, cy, s * 1.05, s * 0.24, (i / n) * Math.PI * 2, '#ffd54f', '#ffb300');
+          }
+          for (let i = 0; i < 8; i++) {
+            drawPetal(ctx, cx, cy, s * 0.7, s * 0.2, (i / 8) * Math.PI * 2 + 0.2, '#7e57c2', '#5e35b1');
+          }
+          drawCenter(s * 0.28, '#fff8e1', '#ffd54f');
+          // crown sparkle
+          ctx.fillStyle = '#fff';
+          ctx.beginPath();
+          ctx.arc(cx, cy - s * 0.15, s * 0.06, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+        default: {
+          // generic
+          for (let i = 0; i < 8; i++) {
+            drawPetal(ctx, cx, cy, s * 0.9, s * 0.22, (i / 8) * Math.PI * 2, '#81c784', '#a5d6a7');
+          }
+          drawCenter(s * 0.25, '#ffeb3b', '#f9a825');
+        }
+      }
+    }
+
+    function initPlots(size) {
+      const total = size * size;
+      const old = plots;
+      plots = [];
+      for (let i = 0; i < total; i++) {
+        if (old[i] && old[i].state !== 'empty') plots.push({ ...old[i] });
+        else plots.push(createEmptyPlot());
+      }
+    }
+
+    function initFriends() {
+      FRIENDS.forEach(f => {
+        if (!friendsData[f.id]) {
+          friendsData[f.id] = {
+            friendship: f.friendship,
+            plots: Array(9).fill(null).map(() => {
+              if (Math.random() < 0.6) {
+                const fl = FLOWERS[Math.floor(Math.random() * 5)];
+                const now = Date.now();
+                const progress = 0.25 + Math.random() * 0.55;
+                return {
+                  state: Math.random() < 0.22 ? 'ready' : 'growing',
+                  flower: fl.id,
+                  plantedAt: now - hoursToMs(fl.time) * progress,
+                  readyAt: now + hoursToMs(fl.time) * (1 - progress),
+                  water: Math.floor(Math.random() * fl.waterNeed),
+                  maxWater: fl.waterNeed,
+                  hasPest: Math.random() < 0.28,
+                  lastWater: now
+                };
+              }
+              return createEmptyPlot();
+            })
+          };
+        }
+      });
+    }
+
+    const farmEl = document.getElementById('farm');
+    const friendFarmEl = document.getElementById('friendFarm');
+    const msgEl = document.getElementById('msg');
+    const friendMsgEl = document.getElementById('friendMsg');
+
+    function renderFarm(targetEl, plotArr, size, isFriend = false) {
+      targetEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+      targetEl.innerHTML = '';
+      const now = Date.now();
+
+      plotArr.forEach((p, i) => {
+        const el = document.createElement('div');
+        let stateClass = p.state;
+        if (p.state === 'growing' && p.water < p.maxWater) stateClass = 'thirsty';
+        if (p.hasPest) stateClass = 'pest';
+        el.className = `plot ${stateClass}`;
+
+        const soil = document.createElement('div');
+        soil.className = 'plot-soil';
+        el.appendChild(soil);
+
+        if (p.state !== 'empty' && p.flower) {
+          const canvas = document.createElement('canvas');
+          canvas.className = 'plot-canvas';
+          // resolution cao để nét
+          const sizePx = 120;
+          canvas.width = sizePx;
+          canvas.height = sizePx;
+          const stage = (p.state === 'ready') ? 'ready' : 'growing';
+          drawFlowerOnCanvas(canvas, p.flower, stage);
+          el.appendChild(canvas);
+
+          if (p.state === 'growing' || stateClass === 'thirsty') {
+            const remainMs = Math.max(0, p.readyAt - now);
+            const badge = document.createElement('span');
+            badge.className = 'badge timer';
+            badge.textContent = formatRemain(remainMs);
+            el.appendChild(badge);
+          }
+          if (p.state === 'ready') {
+            const badge = document.createElement('span');
+            badge.className = 'badge ready-label';
+            badge.textContent = 'CHÍN!';
+            el.appendChild(badge);
+          }
+          if (p.maxWater > 0) {
+            const wb = document.createElement('span');
+            wb.className = 'badge water';
+            wb.textContent = `${p.water}/${p.maxWater}`;
+            el.appendChild(wb);
+          }
+          if (p.hasPest) {
+            const pb = document.createElement('span');
+            pb.className = 'badge pest';
+            pb.textContent = '🐛';
+            el.appendChild(pb);
+          }
+        }
+
+        el.addEventListener('click', () => {
+          if (isFriend) onFriendPlotClick(i);
+          else onPlotClick(i);
+        });
+        targetEl.appendChild(el);
+      });
+    }
+
+    function onPlotClick(index) {
+      const p = plots[index];
+      sfx('click');
+
+      if (currentTool === 'plant') {
+        if (p.state !== 'empty') { showMsg('Ô này đã có cây rồi!'); sfx('error'); return; }
+        const f = FLOWERS.find(x => x.id === selectedSeed);
+        if (!f) return;
+        if (money < f.price) { showMsg('Không đủ xu! Bán hoa hoặc giúp bạn bè nhé.'); sfx('error'); return; }
+        money -= f.price;
+        const now = Date.now();
+        plots[index] = {
+          state: 'growing', flower: f.id, plantedAt: now,
+          readyAt: now + hoursToMs(f.time), water: 0, maxWater: f.waterNeed,
+          hasPest: false, lastWater: now
+        };
+        showMsg(`Đã trồng ${f.icon} ${f.name}! Sẽ chín sau ${f.time} giờ. Nhớ tưới nước nhé 💧`);
+        sfx('plant');
+      }
+      else if (currentTool === 'water') {
+        if (p.state === 'empty' || p.state === 'ready') { showMsg('Không cần tưới ô này.'); return; }
+        if (waterCan <= 0) { showMsg('Hết nước! Mua thêm ở Cửa hàng.'); sfx('error'); return; }
+        if (p.water >= p.maxWater) { showMsg('Cây đã đủ nước rồi ✨'); return; }
+        waterCan--;
+        p.water++;
+        p.lastWater = Date.now();
+        // Tưới giảm ~8–12 phút thời gian còn lại (tối đa 15% remaining)
+        const remain = p.readyAt - Date.now();
+        if (remain > 5 * 60000) {
+          const reduce = Math.min(12 * 60000, remain * 0.12);
+          p.readyAt -= reduce;
+        }
+        showMsg(`💧 Tưới thành công! (${p.water}/${p.maxWater})`);
+        sfx('water');
+      }
+      else if (currentTool === 'pest') {
+        if (!p.hasPest) { showMsg('Ô này không có sâu.'); return; }
+        if (pesticide <= 0) { showMsg('Hết thuốc! Mua thêm ở Cửa hàng.'); sfx('error'); return; }
+        pesticide--;
+        p.hasPest = false;
+        showMsg('🧴 Đã diệt sâu! Cây khỏe lại rồi.');
+        sfx('pest');
+      }
+      else if (currentTool === 'harvest') {
+        if (p.state !== 'ready') {
+          if (p.state === 'growing' || p.state === 'thirsty') {
+            const remainMs = Math.max(0, p.readyAt - Date.now());
+            showMsg(`Còn ${formatRemain(remainMs)} nữa mới chín.`);
+          } else showMsg('Không có gì để thu hoạch.');
+          return;
+        }
+        const f = FLOWERS.find(x => x.id === p.flower);
+        let sellMult = 1, xpMult = 1;
+        if (p.water < p.maxWater) { sellMult = 0.6; xpMult = 0.6; showMsg(`Hoa thiếu nước → giá còn 60%`); }
+        else if (p.hasPest) { sellMult = 0.4; xpMult = 0.4; showMsg(`Hoa bị sâu → giá còn 40%`); }
+        else showMsg(`Thu hoạch ${f.icon} ${f.name}! +${Math.round(f.xp * xpMult)}⭐`);
+        inventory[f.id] = (inventory[f.id] || 0) + 1;
+        score += Math.round(f.xp * xpMult);
+        plots[index] = createEmptyPlot();
+        sfx('harvest');
+      }
+      updateUI();
+      saveGame();
+    }
+
+    function onFriendPlotClick(index) {
+      if (!currentFriend) return;
+      const data = friendsData[currentFriend];
+      const p = data.plots[index];
+      sfx('click');
+
+      if (p.hasPest) {
+        if (pesticide <= 0) { friendMsgEl.textContent = 'Bạn hết thuốc trừ sâu rồi!'; sfx('error'); return; }
+        pesticide--;
+        p.hasPest = false;
+        data.friendship = Math.min(100, data.friendship + 3);
+        money += 8; score += 2;
+        friendMsgEl.textContent = `Đã diệt sâu giúp bạn! +8 xu, +3 tình bạn`;
+        sfx('pest'); sfx('coin');
+      } else if (p.state === 'growing' && p.water < p.maxWater) {
+        if (waterCan <= 0) { friendMsgEl.textContent = 'Bạn hết nước rồi!'; sfx('error'); return; }
+        waterCan--;
+        p.water = p.maxWater;
+        data.friendship = Math.min(100, data.friendship + 2);
+        money += 5; score += 1;
+        friendMsgEl.textContent = `Đã tưới giúp bạn! +5 xu, +2 tình bạn`;
+        sfx('water'); sfx('coin');
+      } else {
+        friendMsgEl.textContent = 'Ô này không cần giúp.';
+      }
+      updateUI();
+      renderFriendFarm();
+      saveGame();
+    }
+
+    function tick() {
+      const now = Date.now();
+      let changed = false;
+      plots.forEach(p => {
+        if (p.state === 'growing' || p.state === 'thirsty') {
+          // Thiếu nước quá 2 giờ → chậm thêm ~3 phút mỗi lần check
+          if (p.water < p.maxWater && now - p.lastWater > 2 * 3600 * 1000) {
+            p.readyAt += 3 * 60000;
+          }
+          if (now >= p.readyAt) { p.state = 'ready'; changed = true; }
+          // Xác suất sâu rất thấp vì thời gian thực (khoảng vài % mỗi giờ)
+          if (!p.hasPest && Math.random() < 0.00015) {
+            p.hasPest = true; changed = true;
+            showMsg('⚠️ Có sâu xuất hiện trên một cây!');
+          }
+        }
+      });
+      Object.values(friendsData).forEach(fd => {
+        fd.plots.forEach(p => {
+          if ((p.state === 'growing' || p.state === 'thirsty') && now >= p.readyAt) p.state = 'ready';
+          if (p.state === 'growing' && !p.hasPest && Math.random() < 0.00008) p.hasPest = true;
+        });
+      });
+      if (changed) { updateUI(); saveGame(); }
+      else if (!currentFriend) renderFarm(farmEl, plots, landSize, false);
+    }
+
+    function updateUI() {
+      document.getElementById('money').textContent = money;
+      document.getElementById('score').textContent = score;
+      document.getElementById('waterCan').textContent = waterCan;
+      document.getElementById('pesticide').textContent = pesticide;
+      document.getElementById('landSize').textContent = `${landSize}×${landSize}`;
+      document.getElementById('currentSize').textContent = `${landSize}×${landSize}`;
+
+      if (!currentFriend) renderFarm(farmEl, plots, landSize, false);
+
+      const invEl = document.getElementById('inventory');
+      invEl.innerHTML = '';
+      let has = false;
+      FLOWERS.forEach(f => {
+        const c = inventory[f.id] || 0;
+        if (c > 0) {
+          has = true;
+          const div = document.createElement('div');
+          div.className = 'item';
+          div.innerHTML = `<span class="icon">${f.icon}</span>
+            <div class="info"><strong>${f.name}</strong> ×${c}<br><span style="font-size:0.76rem">Bán ${f.sell}💰</span></div>`;
+          invEl.appendChild(div);
+        }
+      });
+      if (!has) invEl.innerHTML = '<div style="color:#888;font-size:0.85rem;padding:8px">Chưa có hoa nào</div>';
+
+      document.querySelectorAll('#seedSelect .item').forEach(el => {
+        el.classList.toggle('selected', el.dataset.id === selectedSeed);
+      });
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.tool === currentTool);
+      });
+      renderExpand();
+      renderFriendsList();
+    }
+
+    function showMsg(t) { msgEl.textContent = t; }
+
+    function buildSeedLists() {
+      const makeItem = (f, container, selectable) => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.dataset.id = f.id;
+        div.innerHTML = `
+          <span class="icon">${f.icon}</span>
+          <div class="info">
+            <strong>${f.name}</strong><br>
+            <span style="font-size:0.76rem">⏱${f.time}g • 💧${f.waterNeed} • +${f.xp}⭐</span>
+          </div>
+          <span class="price">${f.price}💰</span>`;
+        if (selectable) {
+          div.addEventListener('click', () => {
+            selectedSeed = f.id;
+            currentTool = 'plant';
+            updateUI();
+            sfx('click');
+            showMsg(`Chọn ${f.name}. Dùng công cụ Trồng rồi click mảnh đất trống.`);
+          });
+        }
+        container.appendChild(div);
+      };
+      const seedsEl = document.getElementById('seeds');
+      const selectEl = document.getElementById('seedSelect');
+      seedsEl.innerHTML = '';
+      selectEl.innerHTML = '';
+      FLOWERS.forEach(f => {
+        makeItem(f, seedsEl, false);
+        makeItem(f, selectEl, true);
+      });
+    }
+
+    document.getElementById('buyWater').addEventListener('click', () => {
+      if (money < 40) { showMsg('Không đủ xu!'); sfx('error'); return; }
+      money -= 40; waterCan += 5;
+      showMsg('Đã mua +5 bình nước 💧'); sfx('coin');
+      updateUI(); saveGame();
+    });
+    document.getElementById('buyPest').addEventListener('click', () => {
+      if (money < 50) { showMsg('Không đủ xu!'); sfx('error'); return; }
+      money -= 50; pesticide += 3;
+      showMsg('Đã mua +3 thuốc trừ sâu 🧴'); sfx('coin');
+      updateUI(); saveGame();
+    });
+    document.getElementById('sellAll').addEventListener('click', () => {
+      let total = 0, count = 0;
+      FLOWERS.forEach(f => {
+        const c = inventory[f.id] || 0;
+        if (c > 0) { total += c * f.sell; count += c; inventory[f.id] = 0; }
+      });
+      if (count === 0) { showMsg('Kho trống!'); return; }
+      money += total;
+      showMsg(`Bán ${count} bông hoa → +${total} xu 💰`); sfx('coin');
+      updateUI(); saveGame();
+    });
+
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTool = btn.dataset.tool;
+        updateUI();
+        sfx('click');
+        const names = { plant: 'Trồng cây', water: 'Tưới nước', pest: 'Diệt sâu', harvest: 'Thu hoạch' };
+        showMsg(`Công cụ: ${names[currentTool]}`);
+      });
+    });
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const name = tab.dataset.tab;
+        ['farm','shop','friends','expand'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+        });
+        sfx('click');
+      });
+    });
+
+    function renderFriendsList() {
+      const list = document.getElementById('friendList');
+      list.innerHTML = '';
+      FRIENDS.forEach(f => {
+        const data = friendsData[f.id] || { friendship: f.friendship };
+        const card = document.createElement('div');
+        card.className = 'friend-card';
+        card.innerHTML = `
+          <div class="name">${f.avatar} ${f.name}</div>
+          <div class="meta">Tình bạn: ${data.friendship}/100 • Click để thăm trại</div>`;
+        card.addEventListener('click', () => visitFriend(f.id));
+        list.appendChild(card);
+      });
+    }
+
+    function visitFriend(id) {
+      currentFriend = id;
+      document.getElementById('myFarmView').classList.add('hidden');
+      document.getElementById('friendFarmView').classList.add('active');
+      const f = FRIENDS.find(x => x.id === id);
+      document.getElementById('friendName').textContent = `${f.avatar} Trại của ${f.name}`;
+      friendMsgEl.textContent = 'Click ô có 🐛 hoặc cần nước để giúp bạn!';
+      renderFriendFarm();
+      sfx('click');
+    }
+
+    function renderFriendFarm() {
+      if (!currentFriend) return;
+      const data = friendsData[currentFriend];
+      renderFarm(friendFarmEl, data.plots, 3, true);
+    }
+
+    document.getElementById('backHome').addEventListener('click', () => {
+      currentFriend = null;
+      document.getElementById('myFarmView').classList.remove('hidden');
+      document.getElementById('friendFarmView').classList.remove('active');
+      updateUI();
+      sfx('click');
+    });
+
+    function renderExpand() {
+      const box = document.getElementById('expandOptions');
+      box.innerHTML = '';
+      EXPAND_LEVELS.forEach(lv => {
+        if (lv.size <= landSize) return;
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.style.flexDirection = 'column';
+        div.style.alignItems = 'stretch';
+        div.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="icon">📐</span>
+            <div class="info"><strong>${lv.size}×${lv.size}</strong> (${lv.size*lv.size} ô)</div>
+            <span class="price">${lv.cost}💰</span>
+          </div>`;
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-purple';
+        btn.style.marginTop = '6px';
+        btn.textContent = money >= lv.cost ? 'Mở rộng ngay' : 'Không đủ xu';
+        btn.disabled = money < lv.cost;
+        btn.addEventListener('click', () => {
+          if (money < lv.cost) return;
+          money -= lv.cost;
+          landSize = lv.size;
+          initPlots(landSize);
+          showMsg(`Đã mở rộng đất lên ${lv.size}×${lv.size}! 🎉`);
+          sfx('level');
+          updateUI();
+          saveGame();
+        });
+        div.appendChild(btn);
+        box.appendChild(div);
+      });
+      if (landSize >= 7) {
+        box.innerHTML = '<div style="color:#2e7d32;font-weight:800;padding:8px">Đã đạt kích thước tối đa 7×7! 🏆</div>';
+      }
+    }
+
+    function saveGame() {
+      const data = {
+        money, score, waterCan, pesticide, landSize,
+        selectedSeed, plots, inventory, friendsData, savedAt: Date.now()
+      };
+      localStorage.setItem('happyFlowerFarm_v5', JSON.stringify(data));
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem('happyFlowerFarm_v5');
+        if (!raw) {
+          initPlots(5);
+          initFriends();
+          return;
+        }
+        const data = JSON.parse(raw);
+        money = data.money ?? 600;
+        score = data.score ?? 0;
+        waterCan = data.waterCan ?? 6;
+        pesticide = data.pesticide ?? 4;
+        landSize = data.landSize ?? 5;
+        selectedSeed = data.selectedSeed || 'daisy';
+        inventory = data.inventory || {};
+        friendsData = data.friendsData || {};
+        initFriends();
+        if (data.plots && data.plots.length === landSize * landSize) {
+          const now = Date.now();
+          plots = data.plots.map(p => {
+            if (p.state === 'growing' && now >= p.readyAt) p.state = 'ready';
+            return p;
+          });
+        } else {
+          initPlots(landSize);
+        }
+      } catch (e) {
+        initPlots(5);
+        initFriends();
+      }
+    }
+
+    function init() {
+      loadGame();
+      buildSeedLists();
+      updateUI();
+      setInterval(tick, 1000);
+      document.body.addEventListener('click', () => ensureAudio(), { once: true });
+    }
+    init();
+  </script>
+</body>
+</html>
