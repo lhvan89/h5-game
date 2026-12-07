@@ -63,11 +63,23 @@ main{flex:1;overflow-y:auto;padding:0 14px 12px}
 .sell{background:var(--red);color:#fff;flex:none;margin-left:auto}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center;z-index:5}
 #toast.on{opacity:1}
+#dlg{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
+#dlg[hidden]{display:none}
+.box{background:var(--panel);border-radius:14px;padding:16px;width:100%;max-width:360px}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.hd strong{font:700 22px 'Barlow Condensed',sans-serif}
+.hd button{background:none;border:0;color:inherit;font-size:20px}
+.ln{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0}
+.ln input[type=range]{flex:1;max-width:160px}
+.ln input[type=checkbox]{width:22px;height:22px}
+.rs{background:var(--red);color:#fff;width:100%;margin-top:6px}
+.box p{color:var(--mute);font-size:13px;margin:8px 0 0}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="toast"></div>
+<div id="dlg" hidden><div class="box" role="dialog" aria-label="Cài đặt"><div class="hd"><strong>Cài đặt</strong><button data-d="x" aria-label="Đóng">✕</button></div><label class="ln"><span>Âm thanh</span><input type="checkbox" id="snd"></label><label class="ln"><span>Âm lượng <b id="vl"></b></span><input type="range" id="vol" min="0" max="100"></label><button class="btn rs" id="rst">Đặt lại game</button><p>Xoá toàn bộ tiền, xe và tiến trình, đưa game về mặc định. Cài đặt âm thanh được giữ nguyên.</p></div></div>
 <script>
 const CARS=[
  {n:'Xe cũ',e:'🚗',p:0,r:20},{n:'Xe máy',e:'🛵',p:150,r:35},{n:'Taxi',e:'🚕',p:500,r:70},
@@ -88,12 +100,12 @@ const COL=[
  {n:'Trắng',h:'#eee',f:'grayscale(1) brightness(1.9)'}
 ];
 const NAMES=['Henry','Gloria','Erin','Gary','Ray','Hùng','Lan','Tâm'],BLD=['🏠','🏡','🏪','🏫','🏢','⛪','🏘️'];
-const H=3600000,CAP=24,KEY='parkwar2',EXP=[800,4000,20000];
+const H=3600000,CAP=24,KEY='parkwar3',EXP=[1500,8000,40000];
 const F=[['f0','Minh'],['f1','Lan'],['f2','Tuấn']],LS=['mine','f0','f1','f2'];
 const $=s=>document.querySelector(s);
 let S=null,V='mine',lastV='',sel=null,tt,bc=1,AC=null,cool=0,cs=null;
 const mkSigns=n=>Array.from({length:n},()=>[0,1,2,3,4,5,6,6,7][Math.random()*9|0]);
-const fresh=()=>({money:100,inv:{'0-0':1,'0-1':1},lots:{mine:Array(6).fill(null),f0:Array(6).fill(null),f1:Array(6).fill(null),f2:Array(6).fill(null)},signs:{mine:Array(6).fill(6),f0:mkSigns(6),f1:mkSigns(6),f2:mkSigns(6)}});
+const fresh=()=>({money:250,inv:{'0-0':1,'0-1':1},lots:{mine:Array(6).fill(null),f0:Array(6).fill(null),f1:Array(6).fill(null),f2:Array(6).fill(null)},signs:{mine:Array(6).fill(6),f0:mkSigns(6),f1:mkSigns(6),f2:mkSigns(6)}});
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.lots)S=fresh();
 if(Array.isArray(S.inv)){const o=S.inv;S.inv={};o.forEach((n,t)=>{if(n)S.inv[t+'-'+(Math.random()*6|0)]=n})}
@@ -103,10 +115,10 @@ const pk=k=>k.split('-').map(Number);
 const inc=(t,c)=>{const k=t+'-'+c;S.inv[k]=(S.inv[k]||0)+1};
 const dec=k=>{S.inv[k]--;if(!S.inv[k])delete S.inv[k]};
 const viol=(L,i,c)=>{const g=S.signs[L][i];return g===7||(g<6&&c.c!==g)};
-const mkNpc=(L,i,t,x)=>{const g=S.signs[L][i];return{t,c:g<6&&Math.random()<.45?g:Math.random()*6|0,v:1,o:Math.random()*8|0,...x}};
+const mkNpc=(L,i,t,x)=>{const g=S.signs[L][i];return{t:Math.random()*(L==='mine'?12:18)|0,c:g<6&&Math.random()<.45?g:Math.random()*6|0,v:1,o:Math.random()*8|0,...x}};
 const mult=L=>L==='mine'?1:1.5;
 const pend=(c,L)=>Math.min(Date.now()-c.since,CAP*H)/H*CARS[c.t].r*mult(L);
-const reward=(c,L,i)=>Math.round((30+CARS[c.t].r*.5)*(viol(L,i,c)?2:1));
+const reward=(c,L,i)=>Math.round((10+CARS[c.t].r*4)*(viol(L,i,c)?2:1));
 const sellP=t=>t?Math.round(CARS[t].p*.6):30;
 const ci=(t,c)=>`<span class="c" style="filter:${COL[c].f}">${CARS[t].e}</span>`;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -114,21 +126,21 @@ function fmt(n){n=Math.floor(n);return n<1000?''+n:n<1e6?(n/1e3).toFixed(n<1e4?1
 const fmtd=n=>n<10?n.toFixed(2):fmt(n);
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2400)}
 function sfx(k){
-  if(S.mute)return;
+  if(S.mute||S.vol===0)return;const vv=S.vol==null?.6:S.vol;
   try{
     AC=AC||new (window.AudioContext||window.webkitAudioContext)();
     if(AC.state==='suspended')AC.resume();
     const P={park:[[180,0,.12,'triangle'],[120,.06,.12,'triangle']],cash:[[880,0,.08,'square'],[1320,.08,.16,'square']],buy:[[523,0,.08,'triangle'],[659,.08,.08,'triangle'],[784,.16,.18,'triangle']],bad:[[160,0,.25,'sawtooth'],[110,.14,.28,'sawtooth']],steal:[[440,0,.07,'square'],[554,.07,.07,'square'],[659,.14,.07,'square'],[880,.21,.14,'square']]}[k]||[];
-    P.forEach(([f,t,d,w])=>{const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=w;o.frequency.value=f;g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d+.02)});
+    P.forEach(([f,t,d,w])=>{const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=w;o.frequency.value=f;g.gain.setValueAtTime(.25*vv,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d+.02)});
   }catch(e){}
 }
 function steal(L,i){
   const c=S.lots[L][i],now=Date.now(),[t,col]=pk(sel);
   if(now<cool){toast('Chờ vài giây rồi cướp tiếp');return}
   cool=now+3000;
-  const ch=Math.max(.1,Math.min(.9,.4+Math.log(CARS[t].r/CARS[c.t].r)/Math.log(2.2)*.1));
+  const ch=Math.max(.1,Math.min(.9,.4+Math.log(CARS[t].r/CARS[c.t].r)/Math.log(1.3)*.025));
   if(Math.random()<ch){dec(sel);S.lots[L][i]={t,c:col,since:now};toast('Cướp chỗ thành công! (tỉ lệ '+Math.round(ch*100)+'%)');sfx('steal')}
-  else{const f=Math.min(S.money,Math.round(CARS[t].r*.3+20));S.money-=f;toast('Bị phát hiện! Phạt $'+fmt(f));sfx('bad')}
+  else{const f=Math.min(S.money,Math.round(CARS[t].r*1.5+10));S.money-=f;toast('Bị phát hiện! Phạt $'+fmt(f));sfx('bad')}
   render();save();
 }
 function cite(L,i){
@@ -137,7 +149,7 @@ function cite(L,i){
   const r=reward(c,L,i);S.money+=r;S.lots[L][i]=null;toast('Đã phạt xe sai biển, thưởng $'+fmt(r));sfx('cash');render();save();
 }
 function ticket(L,i,c){
-  const p=pend(c,L),f=Math.min(S.money+p,Math.round(CARS[c.t].r*.25+20));
+  const p=pend(c,L),f=Math.min(S.money+p,Math.round(CARS[c.t].r*2+10));
   S.money+=p-f;inc(c.t,c.c);S.lots[L][i]=null;toast(`Bị phạt $${fmt(f)}: xe ${COL[c.c].n} đỗ sai biển! Xe về garage`);sfx('bad');
 }
 const sgn=g=>g===6?['ĐỖ','TỰ DO','#3dbf5a']:g===7?['CẤM','ĐỖ','#e5483b']:['CHỈ XE',COL[g].n.toUpperCase(),COL[g].h];
@@ -161,7 +173,7 @@ function render(){
     const own=t=>Object.entries(S.inv).reduce((s,[k,n])=>s+(pk(k)[0]===t?n:0),0)+LS.reduce((s,L)=>s+S.lots[L].filter(c=>c&&!c.v&&c.t===t).length,0);
     body=`<div class="ttl"><strong>Cửa hàng</strong><span>Tính theo giờ thật · tối đa 24 giờ/xe</span></div>
     <div class="sw"><span>Màu xe:</span>${COL.map((k,j)=>`<button class="dot${bc===j?' on':''}" style="background:${k.h}" data-a="col" data-c="${j}" aria-label="${k.n}"></button>`).join('')}</div>`+
-    CARS.map((k,t)=>t).filter(t=>t).sort((a,b)=>CARS[b].p-CARS[a].p).map(t=>{const k=CARS[t];return `<div class="row">${ci(t,bc)}<div><strong>${k.n}</strong><small>Kiếm ${fmt(k.r)}/giờ · đang có ${own(t)}</small></div><button class="btn" data-a="buy" data-t="${t}" ${S.money<k.p?'disabled':''}>${fmt(k.p)}</button></div>`}).join('')+
+    CARS.map((k,t)=>t).filter(t=>t).sort((a,b)=>CARS[b].p-CARS[a].p).map(t=>{const k=CARS[t];return `<div class="row">${ci(t,bc)}<div><strong>${k.n}</strong><small>Kiếm ${fmtd(k.r)}/giờ · đang có ${own(t)}</small></div><button class="btn" data-a="buy" data-t="${t}" ${S.money<k.p?'disabled':''}>${fmt(k.p)}</button></div>`}).join('')+
     (ex<3?`<div class="row"><span class="c">🅿️</span><div><strong>Mở rộng bãi</strong><small>Thêm 2 chỗ đỗ (tối đa 12)</small></div><button class="btn" data-a="exp" ${S.money<EXP[ex]?'disabled':''}>${fmt(EXP[ex])}</button></div>`:'');
   }else{
     const mine=V==='mine',f=F.find(x=>x[0]===V);
@@ -171,7 +183,7 @@ function render(){
   }
   const g=Object.entries(S.inv).sort((a,b)=>CARS[pk(b[0])[0]].p-CARS[pk(a[0])[0]].p).map(([k,n])=>{const[t,c]=pk(k);return `<button class="ch${sel===k?' on':''}" data-a="sel" data-k="${k}">${ci(t,c)}<small>×${n}</small></button>`}).join('');
   const sb=sel!=null?`<button class="btn sell" data-a="sell">${cs===sel?'Chạm lần nữa: bán':'Bán'} $${fmt(sellP(pk(sel)[0]))}</button>`:'';
-  const html=`<div class="top"><h1>Cuộc Chiến Đỗ Xe</h1><span><span id="money"></span><button class="mt" data-a="mute" aria-label="Bật tắt âm thanh">${S.mute?'🔇':'🔊'}</button></span></div><div class="tabs">${tabs}</div><main>${body}</main><div class="garage">${g||'<span class="e">Garage trống. Vào cửa hàng để mua xe.</span>'}${sb}</div>`;
+  const html=`<div class="top"><h1>Cuộc Chiến Đỗ Xe</h1><span><span id="money"></span><button class="mt" data-a="set" aria-label="Cài đặt">⚙️</button></span></div><div class="tabs">${tabs}</div><main>${body}</main><div class="garage">${g||'<span class="e">Garage trống. Vào cửa hàng để mua xe.</span>'}${sb}</div>`;
   const A=$('#app');
   if(html!==A._h){const gs=$('.garage'),ts=$('.tabs'),gl=gs?gs.scrollLeft:0,tl=ts?ts.scrollLeft:0;A._h=html;A.innerHTML=html;$('.garage').scrollLeft=gl;$('.tabs').scrollLeft=tl;if(same){const w=$('.wrap'),mm=$('main');if(w)w.scrollLeft=sl;if(mm)mm.scrollTop=st}}
   tick();
@@ -222,7 +234,7 @@ $('#app').addEventListener('click',e=>{
     else if(k==='exp'){const ex=(S.lots.mine.length-6)/2;if(S.money>=EXP[ex]){S.money-=EXP[ex];S.lots.mine.push(null,null);S.signs.mine.push(6,6);toast('Bãi có thêm 2 chỗ');sfx('buy');render();save()}}
     else if(k==='all'){let s=0;S.lots.mine.forEach(c=>{if(c&&!c.v){s+=pend(c,'mine');c.since=Date.now()}});S.money+=s;toast(s?`Thu được $${fmtd(s)}`:'Chưa có tiền để thu');if(s)sfx('cash');tick();save()}
     else if(k==='sell'){if(sel==null||!S.inv[sel])return;if(cs!==sel){cs=sel;render();return}const t=pk(sel)[0],v=sellP(t);S.money+=v;dec(sel);toast(CARS[t].n+' đã bán, nhận $'+fmt(v));sfx('cash');cs=null;render();save()}
-    else if(k==='mute'){S.mute=!S.mute;render();save();sfx('buy')}
+    else if(k==='set')openSet();
     return;
   }
   const sg=e.target.closest('.sg');
@@ -245,11 +257,22 @@ $('#app').addEventListener('click',e=>{
     const p=pend(c,L);S.money+=p;inc(c.t,c.c);S.lots[L][i]=null;toast(`Thu $${fmtd(p)}, xe về garage`);sfx('cash');render();save();
   }
 });
-(function init(){
+function init(){
   const now=Date.now(),m=S.lots.mine;
   m.forEach((c,i)=>{if(c&&c.v&&c.exp<now)m[i]=null});
   F.forEach(([L])=>S.lots[L].forEach((c,i,a)=>{if(!c&&Math.random()<.5)a[i]=mkNpc(L,i,Math.random()*5|0)}));
-})();
+}
+init();
+let rs=false;
+const dlg=$('#dlg');
+function openSet(){const v=S.vol==null?60:Math.round(S.vol*100);$('#snd').checked=!S.mute;$('#vol').value=v;$('#vl').textContent=v+'%';rs=false;$('#rst').textContent='Đặt lại game';dlg.hidden=false}
+function resetGame(){const m=S.mute,v=S.vol;try{localStorage.removeItem(KEY)}catch(e){}S=fresh();S.mute=m;S.vol=v;V='mine';sel=null;cs=null;init();$('#app')._h=null;render();save()}
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-d]'))dlg.hidden=true});
+$('#snd').addEventListener('change',e=>{S.mute=!e.target.checked;save();sfx('buy')});
+$('#vol').addEventListener('input',e=>{S.vol=e.target.value/100;$('#vl').textContent=e.target.value+'%'});
+$('#vol').addEventListener('change',()=>{save();sfx('cash')});
+$('#rst').addEventListener('click',e=>{if(!rs){rs=true;e.target.textContent='Chạm lần nữa để xoá hết và chơi lại';return}resetGame();dlg.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dlg.hidden=true});
 setInterval(tick,250);
 setInterval(logic,1000);
 setInterval(save,3000);
